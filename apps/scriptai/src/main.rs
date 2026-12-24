@@ -35,6 +35,9 @@ fn main() -> eframe::Result {
         .with_fullsize_content_view(true)
         .with_titlebar_shown(false)
         .with_title_shown(false);
+    // an empty one: without it eframe puts its own logo over the app's in the Dock
+    #[cfg(target_os = "macos")]
+    let viewport = viewport.with_icon(egui::IconData::default());
     #[cfg(not(target_os = "macos"))]
     let viewport = match eframe::icon_data::from_png_bytes(include_bytes!("../../../tools/brand/window.png")) {
         Ok(i) => viewport.with_icon(i),

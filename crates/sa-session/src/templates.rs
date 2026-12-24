@@ -9,7 +9,7 @@ impl Session {
     pub fn from_template(t: Template) -> Session {
         let mut p = Project::blank(new_uid());
         let mut side = Side { settings: Settings { template: t, ..Default::default() }, ..Default::default() };
-        let today = chrono::Local::now().format("%-d %B %Y").to_string();
+        let today = Session::today();
         match t {
             Template::Film => {
                 side.title_page = TitlePage { draft: "Draft 1".into(), date: today, ..Default::default() };
@@ -38,6 +38,16 @@ impl Session {
         let mut s = Session::new(p);
         s.place_cursor(sa_model::Pos::new(0, end), false);
         s
+    }
+
+    /// The date as a title page has it.
+    pub fn today() -> String {
+        chrono::Local::now().format("%-d %B %Y").to_string()
+    }
+
+    /// Nothing is written on the pages yet.
+    pub fn is_empty_script(&self) -> bool {
+        self.project.paras.iter().all(|p| p.text.trim().is_empty())
     }
 
     /// Set up a script nobody has typed in yet (the writer's name, paper): not an Undo step.

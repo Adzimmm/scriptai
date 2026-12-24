@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 const MAX_BYTES: usize = 32 << 20;
 
-fn decode(bytes: &[u8]) -> Result<String, FdxError> {
+pub fn decode(bytes: &[u8]) -> Result<String, FdxError> {
     if bytes.len() > MAX_BYTES {
         return Err(FdxError::NotFdx);
     }

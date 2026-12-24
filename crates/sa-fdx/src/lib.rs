@@ -2,6 +2,7 @@
 
 mod read;
 mod shared;
+mod template;
 #[cfg(test)]
 mod tests;
 mod write;
@@ -21,6 +22,14 @@ pub enum FdxError {
 /// stay on the paragraph (`Foreign`), unknown top-level XML in `side.fdx`.
 pub fn read(bytes: &[u8], uid: &str) -> Result<Project, FdxError> {
     read::read(bytes, uid)
+}
+
+pub use template::has_title_page;
+
+/// Read a template (`.fdxt`) as a new script: its beats become Acts and Idea Cards, and the names on its title page,
+/// which only show where to write, are left out.
+pub fn read_template(bytes: &[u8], uid: &str) -> Result<Project, FdxError> {
+    template::read(bytes, uid)
 }
 
 #[derive(Clone, Debug)]

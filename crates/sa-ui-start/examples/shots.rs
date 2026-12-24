@@ -124,6 +124,84 @@ fn main() {
             sa_kit::set_glass(None);
         }
     }
+    for (name, dark, n, at) in [
+        ("own-light", false, 20, Do::Wait),
+        ("own-dark", true, 20, Do::Move(pos2(600.0, 300.0))),
+        ("own-scrolled", false, 20, Do::Scroll(pos2(600.0, 300.0), -560.0)),
+        ("own-first", false, 20, Do::Wait),
+        ("own-least", false, 20, Do::Wait),
+    ] {
+        if name.contains(&only) {
+            let t = |i: usize| sa_file::Own {
+                group: ["Script", "TV", "Structure"][i / 7].into(),
+                name: ["Stage play", "Radio play with music", "Three acts", "Five acts", "Comic", "Sitcom", "Podcast"]
+                    [i % 7]
+                    .into(),
+                path: format!("/{i}").into(),
+            };
+            let mut start = Start::with((0..n).map(t).collect());
+            start.arrived = true;
+            for (i, t) in start.templates.iter().enumerate().filter(|x| x.0 != 6) {
+                let say = |e, t: &str| (e, t.to_string());
+                use sa_model::Element as E;
+                let peek = match i % 4 {
+                    0 => sa_ui_start::Peek {
+                        lines: vec![
+                            say(E::SceneHeading, "int. lighthouse - night"),
+                            say(
+                                E::Action,
+                                "Rain hammers the windows. PAK MAN pours oil into an old lantern. His hands shake.",
+                            ),
+                            say(E::Character, "Aina"),
+                            say(E::Dialogue, "Pak Man, is the big lamp dead? They are sending people in the morning."),
+                            say(E::Action, &"She looks up at the iron stairs. ".repeat(20)),
+                        ],
+                        ..Default::default()
+                    },
+                    1 => Default::default(),
+                    2 => sa_ui_start::Peek {
+                        acts: [
+                            ("Beginning", 29.0),
+                            ("The middle, where all goes wrong", 60.0),
+                            ("Turn", 1.0),
+                            ("End", 30.0),
+                        ]
+                        .map(|a| (a.0.into(), a.1))
+                        .into(),
+                        ..Default::default()
+                    },
+                    _ => sa_ui_start::Peek {
+                        cards: [
+                            "1. You",
+                            "2. Need",
+                            "3. Go",
+                            "4. Search",
+                            "5. Find",
+                            "6. Take the thing",
+                            "7. Return",
+                            "8. Change",
+                        ]
+                        .map(Into::into)
+                        .into(),
+                        ..Default::default()
+                    },
+                };
+                start.peeks.insert(t.path.clone(), sa_ui_start::Peek { titled: i % 7 != 0, ..peek });
+            }
+            if dark {
+                start.say("20 templates added.".into());
+            }
+            let recent = if name == "own-first" { vec![] } else { recents() };
+            let size = if name == "own-least" { (760.0, 480.0) } else { big };
+            sa_kit::set_glass((name == "own-first").then_some([0x2F, 0x86, 0xE8]));
+            Shot::new(size.0, size.1).dark(dark).then(at).then(Do::Wait).run(
+                format!("target/shots/sa-ui-start/{name}.png"),
+                |ui| {
+                    start.show(ui, &[], &recent, None);
+                },
+            );
+        }
+    }
     for c in cases.into_iter().filter(|c| c.name.contains(&only)) {
         let mut start = Start::default();
         let recent: Vec<_> = recents().into_iter().take(c.recent).collect();

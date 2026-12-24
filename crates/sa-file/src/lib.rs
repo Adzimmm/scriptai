@@ -15,6 +15,7 @@ mod load;
 mod recovery;
 mod save;
 mod store;
+mod templates;
 #[cfg(test)]
 mod tests;
 mod util;
@@ -24,6 +25,7 @@ pub use load::load;
 pub use recovery::{Unsaved, find_unsaved, ignore, recover};
 pub use save::{changed_outside, save};
 pub use store::{Recent, add_recent, back_up, recents};
+pub use templates::{Own, add_templates, remove_template, templates};
 
 /// `major.minor` of the file format. A larger major is opened read only.
 pub const FORMAT: (u32, u32) = (1, 0);
@@ -117,5 +119,9 @@ impl Home {
     }
     pub fn backups(&self) -> PathBuf {
         self.0.join("Backups")
+    }
+    /// The writer's own templates.
+    pub fn templates(&self) -> PathBuf {
+        self.0.join("Templates")
     }
 }

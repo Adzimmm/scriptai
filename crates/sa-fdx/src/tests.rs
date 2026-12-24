@@ -328,3 +328,37 @@ fn breaks_count_after_empty_paragraphs_and_xml_stays_outside_dual() {
     assert!(x.find("<Odd/>").unwrap() < x.find("<DualDialogue").unwrap(), "{x}");
     assert_eq!(load(&x).paras, p.paras);
 }
+
+#[test]
+fn a_template_brings_its_acts_and_cards() {
+    let beat = |id: &str, title: &str, text: &str, part: &str| {
+        format!(
+            "<ListItem Id=\"{id}\" Title=\"{title}\" Type=\"Beat\" Color=\"#FFFFFFFFFFFF\">{part}<Content><Paragraph><Text>{text}</Text></Paragraph></Content></ListItem>"
+        )
+    };
+    let part = |from, long| format!("<SubordinateTo Level=\"Outline 1\" Number=\"{from}\" Length=\"{long}\"/>");
+    let x = format!(
+        "<FinalDraft DocumentType=\"Script\" Template=\"Yes\" Version=\"5\"><Content>\
+         <Paragraph Type=\"Outline 1\"><Text>One</Text></Paragraph>\
+         <Paragraph Type=\"Summary\"><Text>It  begins.</Text></Paragraph>\
+         <Paragraph Type=\"Summary\"><Text>Only here.</Text></Paragraph></Content>\
+         <TitlePage><Content><Paragraph><Text>Script Title</Text></Paragraph></Content></TitlePage>\
+         <ListItems>{}{}{}{}<ListItem Type=\"PeerLink\"/></ListItems>\
+         <DisplayBoards><DisplayBoard Type=\"Beat\"><Item Id=\"c\" Left=\"20\" Top=\"20\"/><Item Id=\"d\" Left=\"60\" Top=\"30\"/>\
+         </DisplayBoard></DisplayBoards></FinalDraft>",
+        beat("b", "Two", "It ends.", &part(30, 60)),
+        beat("a", "One", "It begins.", &part(0, 30)),
+        beat("c", "Idea", "", ""),
+        beat("d", "Other", "", ""),
+    );
+    let p = crate::read_template(x.as_bytes(), "u").unwrap();
+    let acts: Vec<_> = p.side.acts.iter().map(|a| (a.name.as_str(), a.text.as_str(), a.pages)).collect();
+    assert_eq!(acts, [("One", "It begins.", 30.0), ("Two", "It ends.", 60.0)]);
+    let cards: Vec<_> = p.side.cards.iter().map(|c| c.title.as_str()).collect();
+    assert_eq!(cards, ["Idea", "Other", "Notes"]);
+    assert_eq!(p.side.cards[2].text, "Only here.");
+    assert!(p.side.cards[1].y >= p.side.cards[0].y + 132.0, "no card lies on another");
+    assert_eq!((p.paras.len(), p.paras[0].text.as_str()), (1, ""));
+    assert!(p.side.title_page.is_empty());
+    assert!(!write(&p, &FdxOptions::default()).contains("Template=\"Yes\""));
+}

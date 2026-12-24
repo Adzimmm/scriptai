@@ -1,5 +1,6 @@
 //! The first screen: recover, start new, import, open.
 
+mod own;
 mod pages;
 mod recent;
 mod welcome;
@@ -8,8 +9,10 @@ use egui::{
     Align, Event as Input, Frame, Id, Key, Layout, Margin, Modifiers, Rect, Sense, Stroke, Ui, UiBuilder,
     ViewportCommand, pos2, vec2,
 };
+pub use own::Peeks;
+pub use pages::Peek;
 use pages::Preview;
-use sa_file::{Recent, Unsaved};
+use sa_file::{Own, Recent, Unsaved};
 use sa_kit::{Button, Face, Icon, Kind, Language, Who, font, language, line, pal, tr, trf};
 use sa_model::Template;
 use std::path::{Path, PathBuf};
@@ -17,6 +20,11 @@ pub use welcome::Welcome;
 
 pub enum Event {
     New(Template),
+    /// One of the writer's own templates.
+    NewFrom(Own),
+    /// The dialog that picks templates to add.
+    AddTemplates,
+    RemoveTemplate(PathBuf),
     /// The Open dialog; also what "Choose file…" does (the app sorts out import or open by the file's type).
     Choose,
     Open(PathBuf),
@@ -37,14 +45,24 @@ const HEAD: f32 = 38.0;
 /// The super's place over the templates, in a window high enough for it.
 const SUPER: f32 = 58.0;
 const SUPER_FROM: f32 = 640.0;
+/// What is seen of the row under the four pages.
+const PEEP: f32 = 56.0;
 /// The least there is under the strips: small pages with their names, and two old scripts.
-const LEAST: f32 = HEAD + pages::LEAST * pages::A4 + pages::CAPTION + 112.0 + FOOT;
+const LEAST: f32 = PEEP + HEAD + pages::LEAST * pages::A4 + pages::CAPTION + 112.0 + FOOT;
 /// Unsaved scripts shown before the list scrolls.
 const STRIPS: usize = 3;
 
 #[derive(Default)]
 pub struct Start {
     paste: Option<String>,
+    /// The writer's own templates; the app keeps this right.
+    pub templates: Vec<Own>,
+    /// What each of them begins with, as far as it is read.
+    pub peeks: Peeks,
+    /// What is typed in the search box over the pages.
+    find: String,
+    /// What came of adding templates.
+    said: Option<String>,
     /// Put the keyboard in the box when it is next drawn.
     to_box: bool,
     /// The problem the writer has closed.
@@ -58,6 +76,22 @@ pub struct Start {
 }
 
 impl Start {
+    pub fn with(templates: Vec<Own>) -> Start {
+        Start { templates, ..Default::default() }
+    }
+
+    /// The writer's own templates that are not read yet.
+    pub fn unread(&self) -> Vec<PathBuf> {
+        let new = self.templates.iter().map(|t| &t.path).filter(|p| !self.peeks.contains_key(*p));
+        new.cloned().collect()
+    }
+
+    /// Say what came of adding templates.
+    pub fn say(&mut self, said: String) {
+        self.find.clear();
+        self.said = Some(said);
+    }
+
     /// `problem`: why the last file could not be opened, in plain words.
     pub fn show(&mut self, ui: &mut Ui, unsaved: &[Unsaved], recent: &[Recent], problem: Option<&str>) -> Vec<Event> {
         let mut out = Vec::new();
@@ -112,34 +146,79 @@ impl Start {
             ui.ctx().request_repaint();
         }
 
-        // four pages on the desk
+        // four pages on the desk, and under them the writer's own
+        let more = !self.templates.is_empty();
         let first = recent.is_empty();
         let gap = if width < 860.0 { 32.0 } else { 44.0 };
         let cell = (width - 3.0 * gap) / 4.0;
         let floor = all.bottom() - FOOT - if first { 118.0 } else { 210.0 };
         let over = if all.height() >= SUPER_FROM { SUPER } else { 0.0 };
-        let room = floor - (y + over + HEAD + pages::CAPTION);
+        // the next row looks out from below, so that one sees there is more
+        let room = floor - (y + over + HEAD + pages::CAPTION) - if more { PEEP } else { 0.0 };
         let least = vec2(pages::LEAST, pages::LEAST * pages::A4);
         let page = vec2(cell, cell * pages::A4).min(vec2(room / pages::A4, room)).max(least);
         // narrow: only the names, the rest is in the tip
         let detail = cell > 160.0;
         let end = y + over + HEAD + page.y + pages::CAPTION - if detail { 0.0 } else { 16.0 };
         // with no old scripts the desk takes the room of their list
-        let band = if first { end.max(floor) } else { end };
-        y += ((band - end) * 0.42).round();
+        let band = match (more, first) {
+            (true, _) => floor.max(end + PEEP),
+            (_, true) => floor.max(end),
+            _ => end,
+        };
+        if !more {
+            y += ((band - end) * 0.42).round();
+        }
         self.rest = (over > 0.0).then(|| pos2(all.center().x, y + SUPER / 2.0 - 8.0));
         if let Some(at) = self.rest.filter(|_| self.arrived) {
             welcome::words(ui, at);
         }
         y += over;
-        ui.scope_builder(UiBuilder::new().max_rect(column(y, y + HEAD)), |ui| sa_kit::title(ui, tr("New script")));
+        self.head(ui, column(y, y + HEAD), more, out);
         y += HEAD;
-        for (i, t) in [Template::Film, Template::Episode, Template::Social, Template::Blank].into_iter().enumerate() {
-            let at = pos2(left + i as f32 * (cell + gap), y);
-            let words = if i < 3 { cell + gap - 12.0 } else { cell };
-            if pages::show(ui, Preview { template: t, at, page, cell: words, detail }) {
-                out.push(Event::New(t));
+        let want = self.find.trim().to_lowercase();
+        let own: Vec<&Own> = self.templates.iter().filter(|t| own::fits(t, &want)).collect();
+        let four = |ui: &mut Ui, y: f32, out: &mut Vec<Event>| {
+            let all = [Template::Film, Template::Episode, Template::Social, Template::Blank];
+            let fits = |t: &Template| want.is_empty() || pages::words(*t).0.to_lowercase().contains(&want);
+            let mut n = 0;
+            for t in all.into_iter().filter(fits) {
+                let at = pos2(left + n as f32 * (cell + gap), y);
+                let words = if n < 3 { cell + gap - 12.0 } else { cell };
+                if pages::show(ui, Preview { template: t, at, page, cell: words, detail }) {
+                    out.push(Event::New(t));
+                }
+                n += 1;
             }
+            n
+        };
+        if more {
+            // beside the pages there is room for their shadows and the scroll bar
+            let view = Rect::from_min_max(pos2(left - 20.0, y - 8.0), pos2(left + width + 20.0, band));
+            if sa_kit::glass().is_some() {
+                // on glass there is no other edge that the pages go under
+                ui.painter().hline(all.x_range(), band, Stroke::new(1.0, p.line));
+            }
+            ui.scope_builder(UiBuilder::new().max_rect(view), |ui| {
+                // the fade has the panel's colour, not the desk's
+                ui.spacing_mut().scroll.fade.strength = 0.0;
+                egui::ScrollArea::vertical().id_salt(("pages", &want)).auto_shrink(false).show(ui, |ui| {
+                    ui.spacing_mut().item_spacing.y = 0.0;
+                    let origin = ui.max_rect().min + vec2(20.0, 8.0);
+                    let area = Rect::from_min_size(origin, vec2(width, f32::INFINITY));
+                    ui.scope_builder(UiBuilder::new().max_rect(area), |ui| {
+                        let n = four(ui, origin.y, out);
+                        if n > 0 {
+                            ui.allocate_exact_size(vec2(width, page.y + pages::CAPTION), Sense::hover());
+                        } else if own.is_empty() {
+                            sa_kit::note(ui, tr("Nothing has that name."));
+                        }
+                        own::rows(ui, &own, &self.peeks, page, cell + gap, detail, out);
+                    });
+                });
+            });
+        } else {
+            four(ui, y, out);
         }
         let ground = Rect::from_min_max(all.min, pos2(all.right(), band));
         ui.painter().set(
@@ -177,6 +256,31 @@ impl Start {
         let foot = Rect::from_min_max(pos2(left, all.bottom() - FOOT), pos2(left + width, all.bottom() - 12.0));
         ui.scope_builder(UiBuilder::new().max_rect(foot).layout(Layout::left_to_right(Align::Center)), |ui| {
             footer(ui, out);
+        });
+    }
+
+    /// Over the pages: what they are, what came of adding some, the search box, and adding.
+    fn head(&mut self, ui: &mut Ui, area: Rect, more: bool, out: &mut Vec<Event>) {
+        ui.scope_builder(UiBuilder::new().max_rect(area), |ui| sa_kit::title(ui, tr("New script")));
+        let right =
+            Rect::from_min_max(pos2(area.left() + 130.0, area.top() - 2.0), pos2(area.right(), area.top() + 26.0));
+        ui.scope_builder(UiBuilder::new().max_rect(right).layout(Layout::right_to_left(Align::Center)), |ui| {
+            let tell = tr("Final Draft templates (.fdxt), one by one or many in a zip. They stay on this computer.");
+            if sa_kit::tip(sa_kit::link(ui, tr("Add templates…")), tell, "").clicked() {
+                out.push(Event::AddTemplates);
+            }
+            if more {
+                ui.add_space(10.0);
+                let (r, _) = ui.allocate_exact_size(vec2(200.0, 28.0), Sense::hover());
+                ui.scope_builder(UiBuilder::new().max_rect(r), |ui| {
+                    let field = sa_kit::Field::new(&mut self.find).id(Id::unique("start-find")).icon(Icon::Search);
+                    field.hint(tr("Find a template")).show(ui);
+                });
+            }
+            if let Some(t) = &self.said {
+                ui.add_space(10.0);
+                sa_kit::note(ui, t);
+            }
         });
     }
 
@@ -438,6 +542,7 @@ fn drop_words(path: Option<&Path>) -> (bool, String) {
     match ext.as_deref() {
         Some("scriptai") => (true, tr("Let go to open it").into()),
         Some("fdx" | "fountain" | "pdf" | "docx" | "txt") => (true, tr("Let go to make a new script from it").into()),
+        Some("fdxt" | "zip") => (true, tr("Let go to add it to my templates").into()),
         Some(e) => (false, trf("ScriptAI cannot read .{} files", &[&e])),
         None => (true, tr("Let go to open it").into()),
     }

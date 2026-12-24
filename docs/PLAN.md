@@ -53,3 +53,9 @@ for Claude and ChatGPT (View > Light or Dark, Agent > Log In or Log Out…). The
 `tools/make_windows.sh` also writes `dist/suite/`: the zip and picture AI Suite installs from. They go into a release of
 this repository tagged `v<version>-<first 8 of the commit>`, and the entry into `suite.json` of `Adzimmm/AI-Suite`
 (the format: `adzim/SUITE-FORMAT.md` in PremiereAI's repository). The setup and the disk image are in `v<version>`.
+
+## Own templates
+
+On the first screen, under the four of the app, with the same look: Final Draft templates (`.fdxt`, or a zip of them; dropping works too) are copied to `Templates` in
+the app's own folder. Beats of the first outline level become Acts, the others Idea Cards; outline text that repeats
+them is left out. Final Draft's own templates are its property: never put them in this repository or in a release.

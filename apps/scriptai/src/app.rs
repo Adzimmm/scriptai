@@ -86,6 +86,8 @@ pub struct App {
     title: String,
     screen: Screen,
     start: Start,
+    /// Small pages being read for the templates.
+    peeking: Option<std::sync::mpsc::Receiver<sa_ui_start::Peeks>>,
     welcome: Welcome,
     settings: SettingsSheet,
     chrome: Chrome,
@@ -120,6 +122,7 @@ impl App {
             menu_malay: prefs.malay,
             unsaved: sa_file::find_unsaved(&home),
             recent: sa_file::recents(&home),
+            start: Start::with(sa_file::templates(&home)),
             chrome: Chrome { map: prefs.map, assistant: prefs.assistant, plan: true, ..Default::default() },
             plan_ai: sa_ui_plan::Ai::new(runner.clone(), brain),
             runner,
@@ -129,7 +132,7 @@ impl App {
             dark: None,
             title: String::new(),
             screen: Screen::Start,
-            start: Start::default(),
+            peeking: None,
             welcome: Welcome::default(),
             settings: SettingsSheet::default(),
             problem: None,
@@ -247,6 +250,96 @@ impl App {
         });
         self.show(s);
         self.fresh();
+    }
+
+    /// A new script from one of the writer's own templates.
+    fn new_from(&mut self, t: &sa_file::Own) {
+        let read = std::fs::read(&t.path).map_err(|e| e.to_string());
+        let p = read.and_then(|b| {
+            let p = sa_fdx::read_template(&b, &Session::new_uid()).map_err(|e| e.to_string())?;
+            Ok((p, sa_fdx::has_title_page(&b)))
+        });
+        match p {
+            Ok((p, titled)) => {
+                let mut s = Session::new(p);
+                let (writer, letter) = (self.prefs.writer.clone(), self.prefs.letter);
+                s.prepare(|side| {
+                    if titled {
+                        side.title_page.writer = writer;
+                        side.title_page.draft = "Draft 1".into();
+                        side.title_page.date = Session::today();
+                    }
+                    side.settings.paper = if letter { sa_model::Paper::Letter } else { sa_model::Paper::A4 };
+                });
+                let board = s.is_empty_script() && !(s.side().acts.is_empty() && s.side().cards.is_empty());
+                self.problem = None;
+                self.show(s);
+                self.fresh();
+                if board {
+                    // a story structure: the page is empty, all there is stands on the board
+                    self.chrome.view = View::Board;
+                }
+            }
+            Err(e) => self.problem = Some(format!("{}: {e}", t.name)),
+        }
+    }
+
+    /// Read what the templates in view begin with, away from the window: there may be many.
+    fn peek_templates(&mut self, ctx: &Context) {
+        if let Some(rx) = &self.peeking {
+            match rx.try_recv() {
+                Ok(p) => {
+                    self.start.peeks.extend(p);
+                    self.peeking = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => return,
+                Err(_) => self.peeking = None,
+            }
+        }
+        // a few at a time, so that the first are seen at once
+        let mut paths = self.start.unread();
+        paths.truncate(8);
+        if paths.is_empty() {
+            return;
+        }
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.peeking = Some(rx);
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let read = |path: PathBuf| {
+                let b = std::fs::read(&path).unwrap_or_default();
+                let peek = sa_fdx::read_template(&b, "peek").ok().map(|p| sa_ui_start::Peek {
+                    titled: sa_fdx::has_title_page(&b),
+                    lines: p.paras.iter().take(40).map(|x| (x.element, x.text.chars().take(1500).collect())).collect(),
+                    acts: p.side.acts.iter().map(|a| (a.name.clone(), a.pages)).collect(),
+                    cards: p.side.cards.iter().filter(|c| !c.title.is_empty()).map(|c| c.title.clone()).collect(),
+                });
+                (path, peek.unwrap_or_default())
+            };
+            let _ = tx.send(paths.into_iter().map(read).collect());
+            ctx.request_repaint();
+        });
+    }
+
+    /// Copy templates (or zips of them) into the writer's own, and show them.
+    fn add_templates(&mut self, files: &[PathBuf]) {
+        let good = |b: &[u8]| sa_fdx::read_template(b, "check").is_ok();
+        let (mut n, mut why) = (0, None);
+        for f in files {
+            match sa_file::add_templates(&self.home, f, good) {
+                Ok(k) => n += k,
+                Err(e) => why = Some(trf("Not added: {}", &[&e])),
+            }
+        }
+        self.start.templates = sa_file::templates(&self.home);
+        // one may have replaced another with the same name
+        self.start.peeks.clear();
+        let said = why.unwrap_or_else(|| match n {
+            0 => tr("There is no Final Draft template in it.").into(),
+            1 => tr("1 template added.").into(),
+            _ => trf("{} templates added.", &[&n]),
+        });
+        self.start.say(said);
     }
 
     fn fresh(&mut self) {
@@ -434,9 +527,23 @@ impl App {
     fn draw_start(&mut self, ui: &mut Ui) {
         use sa_ui_start::Event as E;
         let ctx = ui.ctx().clone();
+        self.peek_templates(&ctx);
         for e in self.start.show(ui, &self.unsaved, &self.recent, self.problem.as_deref()) {
             match e {
                 E::New(t) => self.new_script(t),
+                E::NewFrom(t) => self.new_from(&t),
+                E::AddTemplates => {
+                    let d = rfd::FileDialog::new().add_filter(tr("Templates"), &["fdxt", "fdx", "zip"]);
+                    if let Some(files) = d.pick_files() {
+                        self.add_templates(&files);
+                    }
+                }
+                E::RemoveTemplate(p) => {
+                    if let Err(e) = sa_file::remove_template(&self.home, &p) {
+                        self.problem = Some(e.to_string());
+                    }
+                    self.start.templates = sa_file::templates(&self.home);
+                }
                 E::Choose => self.choose_file(&ctx),
                 E::Open(p) => self.open(p, &ctx),
                 E::PasteText(t) => {
@@ -743,6 +850,15 @@ impl eframe::App for App {
         if matches!(self.screen, Screen::Script(_)) && self.chrome.view == View::Board {
             // the Board takes these itself
             files.retain(|f| !sa_ui_plan::is_picture(&f.to_string_lossy()));
+        }
+        if matches!(self.screen, Screen::Start) {
+            let own: Vec<PathBuf>;
+            (own, files) = files.into_iter().partition(|f| {
+                f.extension().is_some_and(|e| e.eq_ignore_ascii_case("fdxt") || e.eq_ignore_ascii_case("zip"))
+            });
+            if !own.is_empty() {
+                self.add_templates(&own);
+            }
         }
         if !files.is_empty() {
             let first = files.remove(0);

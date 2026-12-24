@@ -571,3 +571,34 @@ fn recent_files() {
     fs::write(home.0.join("recent.json"), "{broken").unwrap();
     assert!(recents(&home).is_empty());
 }
+
+#[test]
+fn own_templates_come_in_and_stay_in_their_folder() {
+    let dir = Dir::new("templates");
+    let home = dir.home();
+    let from = dir.at("t.zip");
+    let mut z = zip::ZipWriter::new(std::fs::File::create(&from).unwrap());
+    let o = zip::write::SimpleFileOptions::default();
+    for (name, text) in [
+        ("All/Structure/Three.fdxt", "good"),
+        ("All/Script/Play.fdxt", "good"),
+        ("All/Script/Broken.fdxt", "bad"),
+        ("All/../../../out.fdxt", "good"),
+        ("__MACOSX/All/Script/._Play.fdxt", "good"),
+        ("All/read me.txt", "good"),
+    ] {
+        z.start_file(name, o).unwrap();
+        z.write_all(text.as_bytes()).unwrap();
+    }
+    z.finish().unwrap();
+    assert_eq!(add_templates(&home, &from, |b| b == b"good").unwrap(), 3);
+    assert_eq!(add_templates(&home, &from, |b| b == b"good").unwrap(), 3, "again: replaced, not doubled");
+    let all = templates(&home);
+    assert!(all.iter().all(|t| t.path.starts_with(home.templates())));
+    let names: Vec<_> = all.iter().map(|t| (t.group.as_str(), t.name.as_str())).collect();
+    assert_eq!(names, [("Script", "Play"), ("Structure", "Three"), ("", "out")]);
+    remove_template(&home, &from).unwrap();
+    assert!(from.exists(), "only its own files");
+    remove_template(&home, &all[1].path).unwrap();
+    assert_eq!(templates(&home).len(), 2);
+}
