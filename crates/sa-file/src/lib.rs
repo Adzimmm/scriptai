@@ -93,15 +93,24 @@ pub struct Opened {
     pub repaired: Vec<String>,
 }
 
-/// Where the app keeps its own files. `~/Library/Application Support/ScriptAI`, or `$SCRIPTAI_HOME` (tests, trials).
+/// Where the app keeps its own files: `~/Library/Application Support/ScriptAI`, `%APPDATA%\ScriptAI`, or `$SCRIPTAI_HOME` (tests, trials).
 #[derive(Clone, Debug)]
 pub struct Home(pub PathBuf);
 
+/// Where the writer's files go unless they pick another place: `Documents/ScriptAI`, or `$SCRIPTAI_OUT`.
+pub fn documents() -> PathBuf {
+    std::env::var_os("SCRIPTAI_OUT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| dirs::document_dir().or_else(dirs::home_dir).unwrap_or_default().join("ScriptAI"))
+}
+
 impl Home {
     pub fn locate() -> Home {
-        Home(std::env::var_os("SCRIPTAI_HOME").map(PathBuf::from).unwrap_or_else(|| {
-            PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join("Library/Application Support/ScriptAI")
-        }))
+        Home(
+            std::env::var_os("SCRIPTAI_HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| dirs::data_dir().unwrap_or_default().join("ScriptAI")),
+        )
     }
     pub fn recovery(&self) -> PathBuf {
         self.0.join("recovery")

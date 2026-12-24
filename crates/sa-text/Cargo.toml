@@ -8,12 +8,20 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+# read PDFs on a Mac the way Windows does, for its tests
+portable-pdf = ["dep:pdf-extract"]
+
 [dependencies]
+pdf-extract = { workspace = true, optional = true }
 sa-model.workspace = true
 sa-element.workspace = true
 quick-xml.workspace = true
 zip.workspace = true
 thiserror.workspace = true
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+pdf-extract.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2.workspace = true

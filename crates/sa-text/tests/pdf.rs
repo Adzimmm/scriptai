@@ -1,4 +1,3 @@
-#![cfg(target_os = "macos")]
 mod common;
 use common::*;
 use sa_model::Element::{self, *};

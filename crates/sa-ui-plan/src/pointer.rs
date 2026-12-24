@@ -19,6 +19,7 @@ pub fn now(ctx: &Context) -> Option<Pos2> {
 }
 
 /// macOS measures up from the bottom of the first screen, egui down from the top of the window.
+#[cfg(any(target_os = "macos", test))]
 fn in_window(q: (f64, f64), high: f64, window: Pos2, zoom: f32) -> Pos2 {
     pos2(q.0 as f32 / zoom - window.x, (high - q.1) as f32 / zoom - window.y)
 }

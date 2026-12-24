@@ -8,42 +8,85 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
-/// The app may be started from Finder, where PATH holds only the system's folders.
+/// The app may be started from Finder or the Start menu, where PATH may hold only the system's folders.
 fn folders() -> Vec<PathBuf> {
     let home = std::env::home_dir().unwrap_or_default();
-    let mut v = vec![
-        home.join(".local/bin"),
-        "/opt/homebrew/bin".into(),
-        "/usr/local/bin".into(),
-        home.join(".npm-global/bin"),
-        home.join(".bun/bin"),
-    ];
+    let mut v = vec![home.join(".local/bin")];
+    if cfg!(windows) {
+        for (k, d) in
+            [("LOCALAPPDATA", "Programs/claude"), ("LOCALAPPDATA", "Microsoft/WinGet/Links"), ("APPDATA", "npm")]
+        {
+            v.extend(std::env::var_os(k).map(|f| PathBuf::from(f).join(d)));
+        }
+    } else {
+        v.extend(["/opt/homebrew/bin".into(), "/usr/local/bin".into(), home.join(".npm-global/bin")]);
+    }
+    v.push(home.join(".bun/bin"));
     let path = std::env::var_os("PATH").unwrap_or_default();
     v.extend(std::env::split_paths(&path).filter(|p| p.is_absolute()));
-    for p in ["/usr/bin", "/bin", "/usr/sbin", "/sbin"] {
-        v.push(p.into());
+    if !cfg!(windows) {
+        v.extend(["/usr/bin", "/bin", "/usr/sbin", "/sbin"].map(PathBuf::from));
     }
     let mut seen = std::collections::HashSet::new();
     v.retain(|p| seen.insert(p.clone()));
     v
 }
 
-pub fn find(r: &Runner, brain: Brain) -> Option<PathBuf> {
+#[cfg(unix)]
+fn runs(p: &Path) -> bool {
     use std::os::unix::fs::PermissionsExt;
-    let runs = |p: &PathBuf| p.metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0);
+    p.metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+}
+
+#[cfg(windows)]
+fn runs(p: &Path) -> bool {
+    p.is_file()
+}
+
+/// npm puts a `.cmd` file in its folder that starts the real program. Windows cannot hand our long arguments (JSON,
+/// several lines) to a `.cmd`, so the real one is looked for.
+#[cfg(windows)]
+fn in_folder(folder: &Path, name: &str) -> Option<PathBuf> {
+    let exe = format!("{name}.exe");
+    let direct = folder.join(&exe);
+    if runs(&direct) {
+        return Some(direct);
+    }
+    let maker = if name == "claude" { "@anthropic-ai" } else { "@openai" };
+    let packages = folder.join("node_modules").join(maker);
+    fn look(dir: &Path, exe: &str, deep: u8) -> Option<PathBuf> {
+        let all: Vec<PathBuf> = std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).collect();
+        if let Some(p) = all.iter().find(|p| p.is_file() && p.file_name().is_some_and(|n| n.eq_ignore_ascii_case(exe)))
+        {
+            return Some(p.clone());
+        }
+        // never the program of another kind of computer
+        let other = if cfg!(target_arch = "aarch64") { "x86_64" } else { "aarch64" };
+        let fits = |p: &&PathBuf| !p.to_string_lossy().contains(other) && !p.ends_with("win32-arm64");
+        all.iter().filter(|p| deep > 0 && p.is_dir()).filter(fits).find_map(|p| look(p, exe, deep - 1))
+    }
+    look(&packages, &exe, 6)
+}
+
+#[cfg(unix)]
+fn in_folder(folder: &Path, name: &str) -> Option<PathBuf> {
+    Some(folder.join(name)).filter(|p| runs(p))
+}
+
+pub fn find(r: &Runner, brain: Brain) -> Option<PathBuf> {
     let (given, name) = match brain {
         Brain::Claude => (&r.claude, "claude"),
         Brain::ChatGpt => (&r.codex, "codex"),
     };
     match given {
-        Some(p) => Some(p.clone()).filter(runs),
-        None => folders().into_iter().map(|f| f.join(name)).find(runs),
+        Some(p) => Some(p.clone()).filter(|p| runs(p)),
+        None => folders().into_iter().find_map(|f| in_folder(&f, name)),
     }
 }
 
 /// Only what the login and the network need. Everything else could change the account or the behaviour
 /// (ANTHROPIC_*, OPENAI_*, CLAUDE_CODE_*, CLAUDECODE).
-const KEEP: [&str; 18] = [
+const KEEP: &[&str] = &[
     "USER",
     "LOGNAME",
     "TMPDIR",
@@ -62,6 +105,26 @@ const KEEP: [&str; 18] = [
     "NODE_EXTRA_CA_CERTS",
     "TZ",
     "__CF_USER_TEXT_ENCODING",
+    // Windows: without these a program does not start, or does not find its login
+    "USERPROFILE",
+    "USERNAME",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "PROGRAMDATA",
+    "PROGRAMFILES",
+    "PROGRAMFILES(X86)",
+    "SYSTEMROOT",
+    "SYSTEMDRIVE",
+    "WINDIR",
+    "COMSPEC",
+    "PATHEXT",
+    "TEMP",
+    "TMP",
+    "PROCESSOR_ARCHITECTURE",
+    "NUMBER_OF_PROCESSORS",
+    "CLAUDE_CODE_GIT_BASH_PATH",
 ];
 
 fn command(program: &Path) -> Command {
@@ -85,6 +148,25 @@ pub fn login(brain: Brain, program: &Path) -> Command {
     match brain {
         Brain::Claude => c.args(["auth", "login"]),
         Brain::ChatGpt => c.arg("login"),
+    };
+    c
+}
+
+pub fn logout(brain: Brain, program: &Path) -> Command {
+    let mut c = command(program);
+    match brain {
+        Brain::Claude => c.args(["auth", "logout"]),
+        Brain::ChatGpt => c.arg("logout"),
+    };
+    c
+}
+
+/// Succeeds when somebody is signed in. It answers from the program's own files.
+pub fn status(brain: Brain, program: &Path) -> Command {
+    let mut c = command(program);
+    match brain {
+        Brain::Claude => c.args(["auth", "status"]),
+        Brain::ChatGpt => c.args(["login", "status"]),
     };
     c
 }

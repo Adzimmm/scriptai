@@ -1,12 +1,12 @@
 //! Script Info, Export, Import and Settings.
 
 mod export;
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod hand;
 mod import;
 mod info;
 mod settings;
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests;
 
 pub use export::ExportSheet;

@@ -6,7 +6,6 @@ use sa_model::{Para, Project};
 use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::Read;
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 const CAP: u64 = 512 << 20;
@@ -43,7 +42,7 @@ fn read_free(journal: &Path) -> Result<(File, Vec<u8>), FileError> {
         return Err(std::io::Error::other("This script is open in ScriptAI.").into());
     }
     // the writer may have put a new file under this name while we were getting the lock
-    if f.metadata()?.ino() != fs::metadata(journal)?.ino() {
+    if same_file::Handle::from_file(f.try_clone()?)? != same_file::Handle::from_path(journal)? {
         return Err(std::io::Error::other("This script is open in ScriptAI.").into());
     }
     let mut data = Vec::new();

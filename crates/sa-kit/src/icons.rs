@@ -1,78 +1,84 @@
-//! The Mac's own symbols (SF Symbols), drawn by AppKit once per size and tinted when painted.
+//! The system's own symbols: SF Symbols on a Mac (drawn by AppKit once per size and tinted when painted), Segoe's
+//! symbol font on Windows.
 
-use egui::{Color32, ColorImage, Context, Rect, Response, Sense, TextureHandle, TextureOptions, Ui, Vec2, pos2, vec2};
+use egui::{Color32, Rect, Response, Sense, Ui, Vec2, vec2};
+#[cfg(target_os = "macos")]
+use egui::{ColorImage, Context, TextureHandle, TextureOptions, pos2};
 
 macro_rules! icons {
-    ($($name:ident = $symbol:literal,)*) => {
+    ($($name:ident = $symbol:literal $code:literal,)*) => {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum Icon { $($name,)* }
         impl Icon {
             pub const ALL: &[Icon] = &[$(Icon::$name,)*];
+            #[cfg(target_os = "macos")]
             fn symbol(self) -> &'static str { match self { $(Icon::$name => $symbol,)* } }
+            #[cfg(not(target_os = "macos"))]
+            fn code(self) -> char { match self { $(Icon::$name => $code,)* } }
         }
     };
 }
 
 icons! {
-    SidebarLeft = "sidebar.left",
-    SidebarRight = "sidebar.right",
-    Search = "magnifyingglass",
-    Plus = "plus",
-    Minus = "minus",
-    Close = "xmark",
-    Check = "checkmark",
-    Down = "chevron.down",
-    Up = "chevron.up",
-    Right = "chevron.right",
-    Left = "chevron.left",
-    UpDown = "chevron.up.chevron.down",
-    More = "ellipsis",
-    Export = "square.and.arrow.up",
-    Import = "square.and.arrow.down",
-    Doc = "doc.text",
-    Folder = "folder",
-    Clipboard = "doc.on.clipboard",
-    Copy = "doc.on.doc",
-    Note = "note.text",
-    Tag = "tag",
-    Person = "person",
-    People = "person.2",
-    Lock = "lock",
-    Unlock = "lock.open",
-    Hand = "hand.raised",
-    Clock = "clock",
-    History = "clock.arrow.circlepath",
-    Undo = "arrow.uturn.backward",
-    Redo = "arrow.uturn.forward",
-    Again = "arrow.clockwise",
-    Send = "arrow.up",
-    Stop = "stop.fill",
-    Warning = "exclamationmark.triangle",
-    Info = "info.circle",
-    Offline = "wifi.slash",
-    Grip = "line.3.horizontal",
-    List = "list.bullet",
-    Grid = "square.grid.2x2",
-    Board = "rectangle.3.group",
-    Focus = "arrow.up.left.and.arrow.down.right",
-    Trash = "trash",
-    Pencil = "pencil",
-    Text = "text.alignleft",
-    Continue = "text.append",
-    Rewrite = "pencil.line",
-    CleanUp = "text.badge.checkmark",
-    Question = "text.magnifyingglass",
-    Picture = "photo",
-    Link = "link",
-    Camera = "video",
-    Split = "scissors",
-    Jump = "arrow.right",
-    Settings = "gearshape",
-    Bold = "bold",
-    Italic = "italic",
-    Underline = "underline",
-    Strike = "strikethrough",
-    Replace = "arrow.left.arrow.right",
+    SidebarLeft = "sidebar.left" '\u{E90C}',
+    SidebarRight = "sidebar.right" '\u{E90D}',
+    Search = "magnifyingglass" '\u{E721}',
+    Plus = "plus" '\u{E710}',
+    Minus = "minus" '\u{E738}',
+    Close = "xmark" '\u{E711}',
+    Check = "checkmark" '\u{E73E}',
+    Down = "chevron.down" '\u{E70D}',
+    Up = "chevron.up" '\u{E70E}',
+    Right = "chevron.right" '\u{E76C}',
+    Left = "chevron.left" '\u{E76B}',
+    UpDown = "chevron.up.chevron.down" '\u{E8CB}',
+    More = "ellipsis" '\u{E712}',
+    Export = "square.and.arrow.up" '\u{E72D}',
+    Import = "square.and.arrow.down" '\u{E896}',
+    Doc = "doc.text" '\u{E8A5}',
+    Folder = "folder" '\u{E8B7}',
+    Clipboard = "doc.on.clipboard" '\u{E77F}',
+    Copy = "doc.on.doc" '\u{E8C8}',
+    Note = "note.text" '\u{E70B}',
+    Tag = "tag" '\u{E8EC}',
+    Person = "person" '\u{E77B}',
+    People = "person.2" '\u{E716}',
+    Lock = "lock" '\u{E72E}',
+    Unlock = "lock.open" '\u{E785}',
+    Hand = "hand.raised" '\u{E72E}',
+    Clock = "clock" '\u{E823}',
+    History = "clock.arrow.circlepath" '\u{E81C}',
+    Undo = "arrow.uturn.backward" '\u{E7A7}',
+    Redo = "arrow.uturn.forward" '\u{E7A6}',
+    Again = "arrow.clockwise" '\u{E72C}',
+    Send = "arrow.up" '\u{E74A}',
+    Stop = "stop.fill" '\u{E71A}',
+    Warning = "exclamationmark.triangle" '\u{E7BA}',
+    Info = "info.circle" '\u{E946}',
+    Offline = "wifi.slash" '\u{F384}',
+    Grip = "line.3.horizontal" '\u{E76F}',
+    List = "list.bullet" '\u{E8FD}',
+    Grid = "square.grid.2x2" '\u{F0E2}',
+    Board = "rectangle.3.group" '\u{F0E2}',
+    Focus = "arrow.up.left.and.arrow.down.right" '\u{E740}',
+    Trash = "trash" '\u{E74D}',
+    Pencil = "pencil" '\u{E70F}',
+    Text = "text.alignleft" '\u{E8E4}',
+    Continue = "text.append" '\u{E8E4}',
+    Rewrite = "pencil.line" '\u{E8AC}',
+    CleanUp = "text.badge.checkmark" '\u{E73E}',
+    Question = "text.magnifyingglass" '\u{E897}',
+    Picture = "photo" '\u{E8B9}',
+    Link = "link" '\u{E71B}',
+    Camera = "video" '\u{E714}',
+    Split = "scissors" '\u{E8C6}',
+    Jump = "arrow.right" '\u{E72A}',
+    Settings = "gearshape" '\u{E713}',
+    Bold = "bold" '\u{E8DD}',
+    Italic = "italic" '\u{E8DB}',
+    Underline = "underline" '\u{E8DC}',
+    Strike = "strikethrough" '\u{EDE0}',
+    Replace = "arrow.left.arrow.right" '\u{E8AB}',
 }
 
 /// The symbol's coverage as white pixels, `px` high. Empty when the Mac does not have it.
@@ -118,11 +124,7 @@ fn draw(symbol: &str, points: f32, scale: f32) -> Option<ColorImage> {
     })
 }
 
-#[cfg(not(target_os = "macos"))]
-fn draw(_: &str, _: f32, _: f32) -> Option<ColorImage> {
-    None
-}
-
+#[cfg(target_os = "macos")]
 fn texture(ctx: &Context, icon: Icon, points: f32) -> Option<(TextureHandle, f32)> {
     let scale = ctx.pixels_per_point();
     let id = egui::Id::unique(("sa-icon", icon, points.to_bits(), scale.to_bits()));
@@ -136,6 +138,12 @@ fn texture(ctx: &Context, icon: Icon, points: f32) -> Option<(TextureHandle, f32
 
 /// Paint a symbol centred in `rect`. `points` is its text size: 13 beside 13 pt text, 15 in the toolbar.
 pub fn paint_icon(ui: &Ui, icon: Icon, rect: Rect, points: f32, color: Color32) {
+    #[cfg(not(target_os = "macos"))]
+    {
+        let font = egui::FontId::new(points + 1.0, egui::FontFamily::Name(crate::fonts::SYMBOLS.into()));
+        ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, icon.code(), font, color);
+    }
+    #[cfg(target_os = "macos")]
     if let Some((t, scale)) = texture(ui.ctx(), icon, points) {
         let size = t.size_vec2() / scale;
         // on whole pixels, or it blurs

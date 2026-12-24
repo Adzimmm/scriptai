@@ -175,7 +175,7 @@ impl ImportReview {
                     self.cleaner.problem = None;
                 }
                 if let Problem::SignedOut(b) = problem {
-                    if sa_kit::button(ui, tr("Sign in…")) && runner.sign_in(b).is_ok() {
+                    if sa_kit::button(ui, tr("Log in…")) && runner.sign_in(b).is_ok() {
                         self.cleaner.problem = None;
                     }
                 } else if !matches!(problem, Problem::NotInstalled(_)) && sa_kit::button(ui, tr("Try again")) {

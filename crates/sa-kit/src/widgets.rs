@@ -15,7 +15,7 @@ const R: CornerRadius = CornerRadius::same(6);
 
 /// One line, cut with "…" when wider than `width`.
 pub fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> Arc<Galley> {
-    let mut job = LayoutJob::simple_singleline(text.to_owned(), font, color);
+    let mut job = LayoutJob::simple_singleline(crate::keys_text(text).into_owned(), font, color);
     job.wrap = egui::text::TextWrapping::truncate_at_width(width.max(1.0));
     // digits of one width, so that numbers do not dance
     for s in &mut job.sections {
@@ -77,7 +77,7 @@ pub fn paragraph(ui: &mut Ui, t: &str, size: f32, color: Color32) -> Response {
         extra_letter_spacing: if size < 13.0 { 0.0 } else { -0.08 },
         ..TextFormat::simple(font(Face::Regular, size), color)
     };
-    job.append(t, 0.0, f);
+    job.append(&crate::keys_text(t), 0.0, f);
     job.wrap.max_width = ui.available_width();
     let g = ui.fonts_mut(|f| f.layout_job(job));
     let (rect, r) = ui.allocate_exact_size(g.size(), Sense::hover());

@@ -169,7 +169,7 @@ The answer could not be used	Jawapan tidak dapat digunakan
 Nothing was changed.	Tiada apa yang diubah.
 It did not work	Tidak berjaya
 Cancelled	Dibatalkan
-Sign in	Log masuk
+Log in	Log masuk
 Switch to {}	Tukar ke {}
 Get {}	Dapatkan {}
 Opens in your browser	Dibuka dalam pelayar anda
@@ -451,7 +451,6 @@ Every line has its Element.	Setiap baris ada Elemennya.
 Sends the unsure line to {}, nothing else	Menghantar baris yang ragu kepada {}, itu sahaja
 Sends the {} unsure lines to {}, nothing else	Menghantar {} baris yang ragu kepada {}, itu sahaja
 Stop	Henti
-Sign in…	Log masuk…
 Accept 1 line	Terima 1 baris
 Accept {} lines	Terima {} baris
 Sending to {}	Menghantar kepada {}
@@ -527,10 +526,6 @@ Your name	Nama anda
 For new title pages	Untuk muka tajuk baharu
 New scripts on	Skrip baharu pada
 Not on this Mac. Install it first.	Tiada dalam Mac ini. Pasang dahulu.
-Sign in goes on in your browser.	Log masuk diteruskan dalam pelayar anda.
-Sign in did not start. Try again.	Log masuk tidak bermula. Cuba lagi.
-Installed. Uses your {} plan.	Sudah dipasang. Menggunakan pelan {} anda.
-Opens {}’s own sign-in page	Membuka halaman log masuk {} sendiri
 Pictures	Gambar
 Idea to Cards	Idea ke Kad
 Auto Breakdown	Pecahan Automatik
@@ -720,3 +715,16 @@ Keep {} shot	Simpan {} shot
 Keep {} shots	Simpan {} shot
 {} shot is on the list.	{} shot ada dalam senarai.
 {} shots are on the list.	{} shot ada dalam senarai.
+Every app on this Mac that uses {} is logged out too.	Semua app dalam Mac ini yang guna {} turut dilog keluar.
+That did not work. Try again.	Tidak berjaya. Cuba lagi.
+Checking…	Menyemak…
+Logged in. Uses your {} plan.	Sudah log masuk. Guna pelan {} anda.
+Logged out	Belum log masuk
+Log in goes on in your browser.	Log masuk diteruskan dalam pelayar anda.
+Logging out…	Sedang log keluar…
+Log out	Log keluar
+Log out…	Log keluar…
+Log out of {} on this Mac	Log keluar {} pada Mac ini
+Opens {}’s own log in page	Membuka halaman log masuk {}
+Log in…	Log masuk…
+Log In or Log Out…	Log Masuk atau Log Keluar…

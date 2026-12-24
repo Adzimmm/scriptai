@@ -1,8 +1,8 @@
 //! What is on screen, and what connects the screens.
 
 use crate::doc::{self, Loaded};
-use crate::mac;
 use crate::menu::{Bar, Cmd, as_key, chosen};
+use crate::system;
 use eframe::egui::{self, Context, Panel, Ui, ViewportCommand};
 use sa_ai::{Brain, Feature, Runner};
 use sa_canvas::Canvas;
@@ -103,7 +103,7 @@ pub struct App {
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>) -> App {
         let ctx = &cc.egui_ctx;
-        let _ = mac::WAKE.set(ctx.clone());
+        let _ = system::WAKE.set(ctx.clone());
         ctx.options_mut(|o| o.zoom_with_keyboard = false);
         let home = Home::locate();
         let prefs: Prefs = std::fs::read(home.0.join("prefs.json"))
@@ -323,7 +323,7 @@ impl App {
                 self.leave();
                 return;
             }
-            Cmd::NewWindow => return mac::new_window(None),
+            Cmd::NewWindow => return system::new_window(None),
             Cmd::Open => return self.choose_file(ctx),
             Cmd::Cut => return ctx.send_viewport_cmd(ViewportCommand::RequestCut),
             Cmd::Copy => return ctx.send_viewport_cmd(ViewportCommand::RequestCopy),
@@ -358,7 +358,7 @@ impl App {
             Cmd::Export => d.export.open = true,
             Cmd::ShowFile => {
                 if let Some(p) = d.s.path() {
-                    mac::show_in_finder(p);
+                    system::show_in_finder(p);
                 }
             }
             Cmd::Find | Cmd::Replace => {
@@ -443,14 +443,15 @@ impl App {
                     }
                 }
                 E::Language(l) => self.prefs.malay = l == Language::Malay,
-                E::ShowFolder => mac::open_folder(&doc::folder()),
+                E::ShowFolder => system::open_folder(&doc::folder()),
             }
         }
     }
 
     fn draw_script(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
-        let full = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
+        // room for the Mac's window buttons, which are on the toolbar
+        let full = cfg!(not(target_os = "macos")) || ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
         let p = pal(ui);
         let Screen::Script(d) = &mut self.screen else { return };
         let plain = |fill| egui::Frame::new().fill(fill);
@@ -582,7 +583,7 @@ impl App {
             self.say(t);
         }
         if let Some(p) = wrote {
-            mac::show_in_finder(&p);
+            system::show_in_finder(&p);
             self.say(trf("Saved {}", &[&p.file_name().unwrap_or_default().to_string_lossy()]));
         }
         if let Some((app, p)) = sent {
@@ -596,8 +597,8 @@ impl App {
     fn send_to(&mut self, app: SendTo, file: &std::path::Path) {
         // PremiereAI takes the script through its Script panel; opening a .txt would load it as media
         let direct = matches!(app, SendTo::GridAi | SendTo::WordAi);
-        if !mac::open_app(app.name(), direct.then_some(file)) {
-            mac::show_in_finder(file);
+        if !system::open_app(app.name(), direct.then_some(file)) {
+            system::show_in_finder(file);
             self.say(trf("{} is not on this Mac. The file is shown in Finder.", &[&app.name()]));
         } else if app == SendTo::PremiereAi {
             self.say(tr("In PremiereAI, press Import in the Script panel."));
@@ -613,7 +614,7 @@ impl App {
         let name = doc::file_name(&format!("{} ({})", d.s.title(), v.name));
         let path = doc::free(dir.join(format!("{name}.scriptai")));
         match sa_file::save(&path, &sa_file::Bundle::new(p)) {
-            Ok(_) => mac::new_window(Some(&path)),
+            Ok(_) => system::new_window(Some(&path)),
             Err(e) => self.say(trf("Not saved: {}", &[&e])),
         }
     }
@@ -683,6 +684,8 @@ impl App {
 
 impl eframe::App for App {
     fn raw_input_hook(&mut self, _ctx: &Context, raw: &mut egui::RawInput) {
+        #[cfg(not(target_os = "macos"))]
+        self.menu.take_keys(raw);
         for c in chosen() {
             match as_key(c) {
                 Some(e) => {
@@ -703,7 +706,10 @@ impl eframe::App for App {
 
     fn logic(&mut self, ctx: &Context, frame: &mut eframe::Frame) {
         self.keep_prefs(ctx);
+        #[cfg(target_os = "macos")]
         frame.set_traffic_lights_position(ctx, egui::Rangef::new(0.0, 52.0), 20.0);
+        #[cfg(not(target_os = "macos"))]
+        let _ = frame;
         if ctx.input(|i| i.viewport().close_requested()) && !self.quitting {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
             self.commands.push(Cmd::Quit);
@@ -711,7 +717,7 @@ impl eframe::App for App {
         for c in std::mem::take(&mut self.commands) {
             self.command(c, ctx);
         }
-        let mut files: Vec<PathBuf> = mac::OPEN.lock().map(|mut o| std::mem::take(&mut *o)).unwrap_or_default();
+        let mut files: Vec<PathBuf> = system::OPEN.lock().map(|mut o| std::mem::take(&mut *o)).unwrap_or_default();
         files.extend(ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_owned()).collect::<Vec<_>>()));
         if matches!(self.screen, Screen::Script(_)) && self.chrome.view == View::Board {
             // the Board takes these itself
@@ -719,7 +725,7 @@ impl eframe::App for App {
         }
         if !files.is_empty() {
             let first = files.remove(0);
-            files.iter().for_each(|f| mac::new_window(Some(f)));
+            files.iter().for_each(|f| system::new_window(Some(f)));
             self.open(first, ctx);
         }
         if let Screen::Loading(rx, _) = &self.screen
@@ -765,7 +771,13 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
-        let full = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
+        // room for the Mac's window buttons, which are on the toolbar
+        let full = cfg!(not(target_os = "macos")) || ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
+        #[cfg(not(target_os = "macos"))]
+        if !ctx.input(|i| i.viewport().fullscreen.unwrap_or(false)) {
+            let f = egui::Frame::new();
+            Panel::top("menus").exact_size(28.0).frame(f).show_separator_line(false).show(ui, |ui| self.menu.show(ui));
+        }
         match &mut self.screen {
             Screen::Start => self.draw_start(ui),
             Screen::Loading(_, name) => {

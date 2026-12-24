@@ -1,13 +1,14 @@
 //! The Assistant panel. It sends only what "Will read" lists, and can only leave suggestions.
 
-#[cfg(test)]
+// their pretend AI is a shell script
+#[cfg(all(test, unix))]
 mod fake;
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod hand;
 mod list;
 mod send;
 mod talk;
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests;
 mod view;
 mod waiting;

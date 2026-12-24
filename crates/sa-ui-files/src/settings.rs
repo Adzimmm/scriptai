@@ -4,6 +4,8 @@ use crate::{Look, Prefs, labelled};
 use egui::{Align, Context, Frame, Layout, vec2};
 use sa_ai::{Brain, Runner};
 use sa_kit::{Field, tr, trf};
+use std::sync::mpsc::{Receiver, channel};
+use std::time::{Duration, Instant};
 
 const LABEL: f32 = 128.0;
 
@@ -12,14 +14,72 @@ pub struct SettingsSheet {
     pub open: bool,
     /// Which programs are on this Mac: looked up once each time the sheet opens.
     found: Option<[bool; 2]>,
-    /// What came of pressing Sign in.
-    said: Option<(Brain, bool)>,
+    accounts: [Account; 2],
+}
+
+/// Whether somebody is logged in to a program. The program is asked on another thread: it takes up to a second.
+#[derive(Default)]
+struct Account {
+    state: State,
+    answer: Option<Receiver<bool>>,
+    ask_again: Option<Instant>,
+    /// Log out was pressed once: the writer is asked if that is really wanted.
+    sure: bool,
+    failed: bool,
+}
+
+#[derive(Clone, Copy, Default, PartialEq)]
+enum State {
+    #[default]
+    Unknown,
+    In,
+    Out,
+    LoggingIn,
+    LoggingOut,
+}
+
+impl Account {
+    fn ask(&mut self, ctx: &Context, runner: &Runner, brain: Brain, log_out: bool) {
+        let (tx, rx) = channel();
+        let (runner, ctx) = (runner.clone(), ctx.clone());
+        std::thread::spawn(move || {
+            if log_out {
+                let _ = runner.sign_out(brain);
+            }
+            let _ = tx.send(runner.signed_in(brain));
+            ctx.request_repaint();
+        });
+        self.answer = Some(rx);
+    }
+
+    fn tick(&mut self, ctx: &Context, runner: &Runner, brain: Brain) {
+        if self.state == State::Unknown && self.answer.is_none() {
+            self.ask(ctx, runner, brain, false);
+        }
+        if let Some(yes) = self.answer.as_ref().and_then(|a| a.try_recv().ok()) {
+            self.answer = None;
+            self.failed = self.state == State::LoggingOut && yes;
+            match (self.state, yes) {
+                // the browser is still open: look again
+                (State::LoggingIn, false) => self.ask_again = Some(Instant::now() + Duration::from_secs(2)),
+                (_, yes) => self.state = if yes { State::In } else { State::Out },
+            }
+        }
+        if let Some(t) = self.ask_again {
+            if Instant::now() >= t {
+                self.ask_again = None;
+                self.ask(ctx, runner, brain, false);
+            } else {
+                ctx.request_repaint_after(Duration::from_millis(500));
+            }
+        }
+    }
 }
 
 impl SettingsSheet {
     pub fn show(&mut self, ctx: &Context, p: &mut Prefs, runner: &Runner) {
         if !self.open {
-            (self.found, self.said) = (None, None);
+            (self.found, self.accounts) = (None, Default::default());
             return;
         }
         let found = *self.found.get_or_insert_with(|| [Brain::Claude, Brain::ChatGpt].map(|b| runner.installed(b)));
@@ -63,16 +123,24 @@ impl SettingsSheet {
     }
 
     fn brain(&mut self, ui: &mut egui::Ui, p: &mut Prefs, runner: &Runner, brain: Brain, here: bool) {
-        let said = self.said.filter(|s| s.0 == brain).map(|s| s.1);
-        let detail = match (here, said) {
-            (false, _) => tr("Not on this Mac. Install it first.").to_owned(),
-            (true, Some(true)) => tr("Sign in goes on in your browser.").to_owned(),
-            (true, Some(false)) => tr("Sign in did not start. Try again.").to_owned(),
-            (true, None) => trf("Installed. Uses your {} plan.", &[&brain.name()]),
+        let ctx = ui.ctx().clone();
+        let a = &mut self.accounts[brain as usize];
+        if here {
+            a.tick(&ctx, runner, brain);
+        }
+        let detail = match a.state {
+            _ if !here => tr("Not on this Mac. Install it first.").to_owned(),
+            _ if a.sure => trf("Every app on this Mac that uses {} is logged out too.", &[&brain.name()]),
+            _ if a.failed => tr("That did not work. Try again.").to_owned(),
+            State::Unknown => tr("Checking…").to_owned(),
+            State::In => trf("Logged in. Uses your {} plan.", &[&brain.name()]),
+            State::Out => tr("Logged out").to_owned(),
+            State::LoggingIn => tr("Log in goes on in your browser.").to_owned(),
+            State::LoggingOut => tr("Logging out…").to_owned(),
         };
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
-            let end = if here { 72.0 } else { 0.0 };
+            let end = if here { 116.0 } else { 0.0 };
             let w = ui.available_width() - end;
             ui.allocate_ui(vec2(w, 40.0), |ui| {
                 ui.set_width(w);
@@ -85,9 +153,31 @@ impl SettingsSheet {
             }
             // on the line of the name
             ui.allocate_ui_with_layout(vec2(end, 24.0), Layout::right_to_left(Align::Center), |ui| {
-                let tip = trf("Opens {}’s own sign-in page", &[&brain.name()]);
-                if sa_kit::tip(sa_kit::link(ui, tr("Sign in…")), &tip, "").clicked() {
-                    self.said = Some((brain, runner.sign_in(brain).is_ok()));
+                ui.spacing_mut().item_spacing.x = 12.0;
+                let name = brain.name();
+                match a.state {
+                    State::In if a.sure => {
+                        if sa_kit::link(ui, tr("Log out")).clicked() {
+                            (a.sure, a.state) = (false, State::LoggingOut);
+                            a.ask(&ctx, runner, brain, true);
+                        }
+                        a.sure &= !sa_kit::link(ui, tr("Cancel")).clicked();
+                    }
+                    State::In => {
+                        let tip = trf("Log out of {} on this Mac", &[&name]);
+                        a.sure = sa_kit::tip(sa_kit::link(ui, tr("Log out…")), &tip, "").clicked();
+                    }
+                    State::Out | State::LoggingIn => {
+                        let tip = trf("Opens {}’s own log in page", &[&name]);
+                        if sa_kit::tip(sa_kit::link(ui, tr("Log in…")), &tip, "").clicked() {
+                            a.failed = runner.sign_in(brain).is_err();
+                            if !a.failed {
+                                (a.state, a.ask_again) =
+                                    (State::LoggingIn, Some(Instant::now() + Duration::from_secs(2)));
+                            }
+                        }
+                    }
+                    State::Unknown | State::LoggingOut => {}
                 }
             });
         });

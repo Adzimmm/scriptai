@@ -295,7 +295,9 @@ fn a_save_stopped_anywhere_leaves_a_whole_file() {
     save(&path, &old).unwrap();
     let mut new = old.clone();
     edit(&mut new.project, 1, " more");
+    #[cfg(unix)]
     use std::os::unix::fs::PermissionsExt;
+    #[cfg(unix)]
     fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
     for stop in [Step::Create, Step::Write, Step::Sync, Step::Check, Step::Rename] {
         let e = save_with(&path, &new, &mut |s| {
@@ -314,6 +316,7 @@ fn a_save_stopped_anywhere_leaves_a_whole_file() {
         Ok(())
     })
     .unwrap();
+    #[cfg(unix)]
     assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
 }
 

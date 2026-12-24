@@ -39,7 +39,23 @@ pub fn script(size: f32) -> FontId {
     font(Face::Script, size)
 }
 
-const SYSTEM: &str = "/System/Library/Fonts/SFNS.ttf";
+/// The system's own interface font, with every weight in one file: San Francisco, or Segoe UI Variable (Windows 11).
+/// Without it, Inter.
+fn system_font() -> Option<Vec<u8>> {
+    std::fs::read(if cfg!(windows) {
+        windows_fonts().join("SegUIVar.ttf")
+    } else {
+        "/System/Library/Fonts/SFNS.ttf".into()
+    })
+    .ok()
+}
+
+pub(crate) fn windows_fonts() -> std::path::PathBuf {
+    std::path::PathBuf::from(std::env::var_os("WINDIR").unwrap_or_else(|| "C:\\Windows".into())).join("Fonts")
+}
+
+/// Windows' symbols: Segoe Fluent Icons (Windows 11) or MDL2 Assets (Windows 10), with the same numbers.
+pub(crate) const SYMBOLS: &str = "symbols";
 
 pub(crate) fn install(ctx: &Context) {
     let flag = egui::Id::unique("sa-fonts");
@@ -48,7 +64,7 @@ pub(crate) fn install(ctx: &Context) {
     }
     ctx.data_mut(|d| d.insert_temp(flag, true));
     let mut defs = FontDefinitions::default();
-    let sys = std::fs::read(SYSTEM).ok();
+    let sys = system_font();
     let ui: [(Face, f32, &'static [u8]); 3] = [
         (Face::Regular, 400.0, include_bytes!("../../../assets/fonts/Inter-Regular.ttf")),
         (Face::Medium, 510.0, include_bytes!("../../../assets/fonts/Inter-Medium.ttf")),
@@ -92,5 +108,15 @@ pub(crate) fn install(ctx: &Context) {
     }
     defs.families.insert(FontFamily::Proportional, vec!["ui".into()]);
     defs.families.insert(FontFamily::Monospace, vec!["script".into(), "ui".into()]);
+    #[cfg(not(target_os = "macos"))]
+    {
+        let found = ["SegoeIcons.ttf", "segmdl2.ttf"].iter().find_map(|f| std::fs::read(windows_fonts().join(f)).ok());
+        let has = found.is_some();
+        if let Some(b) = found {
+            defs.font_data.insert(SYMBOLS.into(), Arc::new(FontData::from_owned(b)));
+        }
+        defs.families
+            .insert(FontFamily::Name(SYMBOLS.into()), vec![if has { SYMBOLS } else { Face::Regular.key() }.into()]);
+    }
     ctx.set_fonts(defs);
 }

@@ -9,6 +9,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+dirs.workspace = true
+same-file.workspace = true
 sa-model.workspace = true
 serde.workspace = true
 serde_json.workspace = true

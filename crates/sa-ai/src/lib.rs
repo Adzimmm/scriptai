@@ -7,10 +7,11 @@
 //! * Text of the script is data. Instructions hidden in it are not followed.
 
 mod check;
+mod pipes;
 mod programs;
 mod prompt;
 mod run;
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests;
 
 pub use check::tidy;
@@ -276,6 +277,20 @@ impl Runner {
     pub fn sign_in(&self, brain: Brain) -> std::io::Result<()> {
         let program = programs::find(self, brain).ok_or(std::io::ErrorKind::NotFound)?;
         run::sign_in(programs::login(brain, &program))
+    }
+
+    /// Sign out of the program on this computer: every app that uses it is signed out too. Waits, up to 20 seconds.
+    pub fn sign_out(&self, brain: Brain) -> std::io::Result<()> {
+        let program = programs::find(self, brain).ok_or(std::io::ErrorKind::NotFound)?;
+        match run::done(programs::logout(brain, &program))? {
+            true => Ok(()),
+            false => Err(std::io::Error::other("the program did not sign out")),
+        }
+    }
+
+    /// Is somebody signed in? Asks the program, which takes up to a second: not for the screen's thread.
+    pub fn signed_in(&self, brain: Brain) -> bool {
+        programs::find(self, brain).is_some_and(|p| run::done(programs::status(brain, &p)).unwrap_or(false))
     }
 }
 

@@ -611,8 +611,8 @@ fn problems_and_what_to_do() {
     ask(&mut h.a, &mut h.s, None, "When?");
     h.settle();
     assert!(h.has("Not signed in to Claude"));
-    h.press("Sign in");
-    assert!(h.has("Signing in to Claude") && !h.has("Sign in ") && h.a.message == "When?");
+    h.press("Log in");
+    assert!(h.has("Signing in to Claude") && !h.has("Log in ") && h.a.message == "When?");
     h.press("Try again");
     h.settle();
     assert!(h.has("In Scene 1.") && h.a.trouble.is_none());

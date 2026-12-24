@@ -4,7 +4,6 @@ mod docx;
 mod fountain;
 mod guess;
 mod import;
-#[cfg(target_os = "macos")]
 mod pdf;
 mod shape;
 mod txt;
@@ -13,16 +12,10 @@ pub use docx::import_docx;
 pub use fountain::{read_fountain, write_fountain};
 pub use guess::guess;
 pub use import::import_text;
-#[cfg(target_os = "macos")]
 pub use pdf::import_pdf;
 pub use txt::write_txt;
 
 use sa_model::{Element, Mark, MarkKind, Note, PaperColor, Project, TitlePage};
-
-#[cfg(not(target_os = "macos"))]
-pub fn import_pdf(_path: &std::path::Path) -> Result<Import, TextError> {
-    Err(TextError::Unreadable)
-}
 
 #[derive(Debug, thiserror::Error)]
 pub enum TextError {

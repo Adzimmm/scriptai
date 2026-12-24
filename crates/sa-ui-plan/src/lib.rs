@@ -6,7 +6,8 @@ mod breakdown;
 mod characters;
 mod deck;
 mod drafts;
-#[cfg(test)]
+// their pretend AI is a shell script
+#[cfg(all(test, unix))]
 mod fake;
 mod lane;
 mod parts;
@@ -14,7 +15,7 @@ mod pictures;
 mod pointer;
 mod shotlist;
 mod storyline;
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests;
 
 pub use ai::Ai;

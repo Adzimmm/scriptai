@@ -627,7 +627,7 @@ impl Ai {
         match &t.problem {
             Problem::SignedOut(b) if !t.signing_in => {
                 let b = *b;
-                if button(ui, tr("Sign in")) {
+                if button(ui, tr("Log in")) {
                     match self.runner.sign_in(b) {
                         Ok(()) => t.signing_in = true,
                         Err(_) => t.problem = Problem::NotInstalled(b),

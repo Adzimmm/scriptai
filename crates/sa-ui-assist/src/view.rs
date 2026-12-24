@@ -172,7 +172,7 @@ impl Assistant {
                         let sign_in = here && self.view.signed_out[b as usize];
                         let state = match (here, sign_in) {
                             (false, _) => tr("not installed"),
-                            (_, true) => tr("Sign in"),
+                            (_, true) => tr("Log in"),
                             _ => "",
                         };
                         if menu_item(ui, b.name(), state, Some(self.brain == b), true) {

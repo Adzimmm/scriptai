@@ -1,16 +1,14 @@
 //! Runs a program: text in on stdin, lines out, with a time limit and a way to stop it at once.
 //!
-//! One thread per request and no others. The program's ends are sockets, not pipes, because a socket can be read with
-//! a time limit: nothing can hold the thread, not even a stray process that keeps the other end open.
+//! Nothing can hold the request's thread, not even a stray process that keeps an end of the program open: every read
+//! has a time limit (see `pipes`).
 
+use crate::pipes::{self, Group};
 use crate::programs::{self, Lines, Seen};
 use crate::{Brain, Event, Problem, Reply, Request, Runner, check, prompt};
-use std::io::{ErrorKind, Read, Write};
-use std::os::fd::OwnedFd;
-use std::os::unix::net::UnixStream;
-use std::os::unix::process::CommandExt;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -23,32 +21,23 @@ const LONGEST: usize = 16 << 20;
 #[derive(Debug, Default)]
 pub struct Control {
     cancelled: AtomicBool,
-    /// The process group that is running. Set and cleared under the lock, so that no other process is ever hit.
-    group: Mutex<Option<i32>>,
+    /// The program that is running, with all it started. Set and cleared under the lock, so that no other process is ever hit.
+    group: Mutex<Option<Group>>,
 }
 
 impl Control {
     pub fn cancel(&self) {
         self.cancelled.store(true, Ordering::SeqCst);
-        if let Some(g) = *self.lock() {
-            kill_group(g);
+        if let Some(g) = &*self.lock() {
+            g.kill();
         }
     }
     fn is_cancelled(&self) -> bool {
         self.cancelled.load(Ordering::SeqCst)
     }
-    fn lock(&self) -> MutexGuard<'_, Option<i32>> {
+    fn lock(&self) -> MutexGuard<'_, Option<Group>> {
         self.group.lock().unwrap_or_else(PoisonError::into_inner)
     }
-}
-
-fn kill_group(group: i32) {
-    unsafe extern "C" {
-        fn killpg(group: i32, signal: i32) -> i32;
-    }
-    const SIGKILL: i32 = 9;
-    // SAFETY: a plain macOS call with two numbers; std has no way to stop a whole process group.
-    unsafe { killpg(group, SIGKILL) };
 }
 
 /// A private folder for one request, gone when the request is. It never holds script text.
@@ -56,7 +45,6 @@ struct Folder(PathBuf);
 
 impl Folder {
     fn new(work: &Path) -> std::io::Result<Folder> {
-        use std::os::unix::fs::DirBuilderExt;
         static NEXT: AtomicU32 = AtomicU32::new(0);
         std::fs::create_dir_all(work)?;
         // what a crash left behind
@@ -69,8 +57,13 @@ impl Folder {
         }
         let p = work.join(format!("ask-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         let _ = std::fs::remove_dir_all(&p);
-        std::fs::DirBuilder::new().recursive(true).mode(0o700).create(p.join("empty"))?;
-        Ok(Folder(p.canonicalize()?))
+        let mut b = std::fs::DirBuilder::new();
+        b.recursive(true);
+        #[cfg(unix)]
+        std::os::unix::fs::DirBuilderExt::mode(&mut b, 0o700);
+        b.create(p.join("empty"))?;
+        // on Windows the real path starts with \\?\, which other programs do not take
+        Ok(Folder(if cfg!(windows) { std::path::absolute(p)? } else { p.canonicalize()? }))
     }
 }
 
@@ -223,7 +216,7 @@ impl Process<'_> {
         if group.is_some() && !matches!(self.child.try_wait(), Ok(None)) {
             // anything it started and left behind
             if let Some(g) = group.take() {
-                kill_group(g);
+                g.kill();
             }
         }
         group.is_none()
@@ -234,7 +227,7 @@ impl Drop for Process<'_> {
     fn drop(&mut self) {
         let mut group = self.control.lock();
         if let Some(g) = group.take() {
-            kill_group(g);
+            g.kill();
             let _ = self.child.wait();
         }
     }
@@ -242,35 +235,26 @@ impl Drop for Process<'_> {
 
 /// Runs a command to its end and returns the last of what it printed on stderr.
 fn talk(
-    mut c: Command,
+    c: Command,
     input: &str,
     control: &Control,
     deadline: Instant,
     mut line: impl FnMut(&str) -> Next,
 ) -> Result<String, Problem> {
     let broken = |_| Problem::Other("ScriptAI could not start the program.".into());
-    let (mut to, stdin) = UnixStream::pair().map_err(broken)?;
-    let (mut from, stdout) = UnixStream::pair().map_err(broken)?;
-    let (mut errors, stderr) = UnixStream::pair().map_err(broken)?;
-    let tick = Some(Duration::from_millis(20));
-    from.set_read_timeout(tick).and_then(|()| to.set_nonblocking(true)).map_err(broken)?;
-    errors.set_nonblocking(true).map_err(broken)?;
-    let end = |s: UnixStream| Stdio::from(OwnedFd::from(s));
-    c.stdin(end(stdin)).stdout(end(stdout)).stderr(end(stderr)).process_group(0);
+    let (mut to, mut from, mut errors);
     let mut process = {
         let mut group = control.lock();
         if control.is_cancelled() {
             return Err(Problem::Cancelled);
         }
-        let child = c.spawn().map_err(broken)?;
-        *group = Some(child.id() as i32);
-        Process { child, control }
+        let s = pipes::start(c).map_err(broken)?;
+        *group = Some(s.group);
+        (to, from, errors) = (Some(s.to), s.from, s.errors);
+        Process { child: s.child, control }
     };
-    // our copies of the program's ends must close, or the end of its output is never seen
-    drop(c);
 
     let mut left = input.as_bytes();
-    let mut to = Some(&mut to);
     let (mut held, mut said) = (Vec::new(), Vec::new());
     let mut buf = vec![0u8; 64 << 10];
     let mut stuck: Option<(Problem, Instant)> = None;
@@ -293,8 +277,9 @@ fn talk(
                 Err(_) => left = &[],
             }
             if left.is_empty() {
-                let _ = s.shutdown(std::net::Shutdown::Write);
-                to = None;
+                if let Some(t) = to.take() {
+                    t.close();
+                }
             }
         }
         drain(&mut errors, &mut said);
@@ -349,7 +334,7 @@ fn talk(
 }
 
 /// Keeps the last 8 KB.
-fn drain(from: &mut UnixStream, said: &mut Vec<u8>) {
+fn drain(from: &mut pipes::Errors, said: &mut Vec<u8>) {
     let mut buf = [0u8; 4096];
     while let Ok(n) = from.read(&mut buf)
         && n > 0
@@ -361,13 +346,13 @@ fn drain(from: &mut UnixStream, said: &mut Vec<u8>) {
 }
 
 /// The login page opens in the browser; the program waits for it, at most ten minutes.
-pub fn sign_in(mut c: Command) -> std::io::Result<()> {
-    let mut child = c.stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).process_group(0).spawn()?;
+pub fn sign_in(c: Command) -> std::io::Result<()> {
+    let (mut child, group) = pipes::start_quietly(c)?;
     std::thread::spawn(move || {
         let until = Instant::now() + Duration::from_secs(600);
         while matches!(child.try_wait(), Ok(None)) {
             if Instant::now() > until {
-                kill_group(child.id() as i32);
+                group.kill();
                 let _ = child.wait();
                 return;
             }
@@ -375,4 +360,21 @@ pub fn sign_in(mut c: Command) -> std::io::Result<()> {
         }
     });
     Ok(())
+}
+
+/// Wait for a short command. False when it failed or took more than 20 seconds.
+pub fn done(c: Command) -> std::io::Result<bool> {
+    let (mut child, group) = pipes::start_quietly(c)?;
+    let until = Instant::now() + Duration::from_secs(20);
+    loop {
+        if let Some(s) = child.try_wait()? {
+            return Ok(s.success());
+        }
+        if Instant::now() > until {
+            group.kill();
+            let _ = child.wait();
+            return Ok(false);
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
 }

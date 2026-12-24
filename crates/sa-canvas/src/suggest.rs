@@ -296,7 +296,7 @@ fn wrapped(ui: &Ui, parts: &[(&str, egui::FontId, Color32)], width: f32) -> Arc<
     let mut job = LayoutJob::default();
     for (t, f, c) in parts {
         let line_height = Some((f.size * 1.4).round());
-        job.append(t, 0.0, TextFormat { line_height, ..TextFormat::simple(f.clone(), *c) });
+        job.append(&sa_kit::keys_text(t), 0.0, TextFormat { line_height, ..TextFormat::simple(f.clone(), *c) });
     }
     job.wrap.max_width = width;
     ui.fonts_mut(|f| f.layout_job(job))

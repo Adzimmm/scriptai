@@ -1,13 +1,14 @@
-//! PDF text through macOS PDFKit: each visual line with its place on the page.
+//! PDF text: each visual line with its place on the page. Through PDFKit on a Mac, and `pdf-extract` elsewhere.
 
 use crate::shape::{is_number, scene_number, unnumbered};
 use crate::{Import, RawLine, SourceKind, TextError, guess, import};
-use objc2::AnyThread;
-use objc2::rc::{Retained, autoreleasepool};
-use objc2_foundation::NSData;
-use objc2_pdf_kit::{PDFDisplayBox, PDFDocument, PDFPage};
 use std::collections::HashMap;
 use std::path::Path;
+
+#[cfg(all(target_os = "macos", not(feature = "portable-pdf")))]
+use pdfkit::read;
+#[cfg(any(not(target_os = "macos"), feature = "portable-pdf"))]
+use portable::read;
 
 const MAX_FILE: u64 = 200 << 20;
 const MAX_PAGES: usize = 2000;
@@ -27,42 +28,6 @@ struct Line {
     base: f32,
     page: u32,
     height: f32,
-}
-
-/// "I N T .  R U M A H": every letter placed by itself. Two spaces or more were a real space.
-fn unspace(s: &str) -> String {
-    let tokens: Vec<&str> = s.split(' ').filter(|t| !t.is_empty()).collect();
-    let single = tokens.iter().filter(|t| t.chars().count() == 1).count();
-    if tokens.len() < 6 || single * 10 < tokens.len() * 9 || !s.contains("  ") {
-        return s.trim().to_owned();
-    }
-    s.trim().split("  ").map(|w| w.replace(' ', "")).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" ")
-}
-
-fn pieces(page: &PDFPage) -> Vec<Piece> {
-    // SAFETY: plain PDFKit getters on a live page, on the thread that made the document.
-    unsafe {
-        let area = page.boundsForBox(PDFDisplayBox::CropBox);
-        let Some(all) = page.selectionForRect(area) else { return Vec::new() };
-        let lines = all.selectionsByLine();
-        let mut out = Vec::with_capacity(lines.len());
-        for s in lines.iter() {
-            let Some(text) = s.string() else { continue };
-            let b = s.boundsForPage(page);
-            let text = unspace(&text.to_string().replace(['\n', '\r', '\t', '\u{a0}'], " "));
-            if text.is_empty() {
-                continue;
-            }
-            let left = (b.origin.x - area.origin.x) as f32;
-            out.push(Piece {
-                text,
-                left,
-                right: left + b.size.width as f32,
-                base: (area.origin.y + area.size.height - b.origin.y) as f32,
-            });
-        }
-        out
-    }
 }
 
 /// PDFKit may hand both margins' scene numbers over as one line, "12 12", across the heading between them.
@@ -174,7 +139,7 @@ pub fn import_pdf(path: &Path) -> Result<Import, TextError> {
         return Err(TextError::Unreadable);
     }
     let bytes = std::fs::read(path)?;
-    let (lines, pages) = autoreleasepool(|_| read(&bytes))?;
+    let (lines, pages) = read(&bytes)?;
     let letters: usize = lines.iter().map(|l| l.text.chars().count()).sum();
     if letters < 25 * pages as usize && has_images(&bytes) {
         return Err(TextError::Scanned);
@@ -199,28 +164,191 @@ pub fn import_pdf(path: &Path) -> Result<Import, TextError> {
     Ok(Import { name, kind: SourceKind::Pdf, pages, title_page, lines: guess(raw) })
 }
 
-fn read(bytes: &[u8]) -> Result<(Vec<Line>, u32), TextError> {
-    let data = NSData::with_bytes(bytes);
-    // SAFETY: initWithData copies what it needs and returns None for anything that is not a PDF.
-    let doc: Retained<PDFDocument> =
-        unsafe { PDFDocument::initWithData(PDFDocument::alloc(), &data) }.ok_or(TextError::Unreadable)?;
-    // SAFETY: simple getters on the document just made.
-    let (locked, count) = unsafe { (doc.isLocked(), doc.pageCount()) };
-    if locked {
-        return Err(TextError::Locked);
+#[cfg(all(target_os = "macos", not(feature = "portable-pdf")))]
+mod pdfkit {
+    use super::*;
+    use objc2::AnyThread;
+    use objc2::rc::{Retained, autoreleasepool};
+    use objc2_foundation::NSData;
+    use objc2_pdf_kit::{PDFDisplayBox, PDFDocument, PDFPage};
+
+    /// "I N T .  R U M A H": every letter placed by itself. Two spaces or more were a real space.
+    fn unspace(s: &str) -> String {
+        let tokens: Vec<&str> = s.split(' ').filter(|t| !t.is_empty()).collect();
+        let single = tokens.iter().filter(|t| t.chars().count() == 1).count();
+        if tokens.len() < 6 || single * 10 < tokens.len() * 9 || !s.contains("  ") {
+            return s.trim().to_owned();
+        }
+        s.trim().split("  ").map(|w| w.replace(' ', "")).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" ")
     }
-    if count > MAX_PAGES {
-        return Err(TextError::Unreadable);
+
+    fn pieces(page: &PDFPage) -> Vec<Piece> {
+        // SAFETY: plain PDFKit getters on a live page, on the thread that made the document.
+        unsafe {
+            let area = page.boundsForBox(PDFDisplayBox::CropBox);
+            let Some(all) = page.selectionForRect(area) else { return Vec::new() };
+            let lines = all.selectionsByLine();
+            let mut out = Vec::with_capacity(lines.len());
+            for s in lines.iter() {
+                let Some(text) = s.string() else { continue };
+                let b = s.boundsForPage(page);
+                let text = unspace(&text.to_string().replace(['\n', '\r', '\t', '\u{a0}'], " "));
+                if text.is_empty() {
+                    continue;
+                }
+                let left = (b.origin.x - area.origin.x) as f32;
+                out.push(Piece {
+                    text,
+                    left,
+                    right: left + b.size.width as f32,
+                    base: (area.origin.y + area.size.height - b.origin.y) as f32,
+                });
+            }
+            out
+        }
     }
-    let mut lines = Vec::new();
-    for i in 0..count {
-        autoreleasepool(|_| {
-            // SAFETY: the index is below pageCount.
-            let Some(page) = (unsafe { doc.pageAtIndex(i) }) else { return };
-            // SAFETY: a getter.
-            let height = unsafe { page.boundsForBox(PDFDisplayBox::CropBox) }.size.height as f32;
-            lines.extend(lines_of(pieces(&page), i as u32 + 1, height));
-        });
+
+    pub fn read(bytes: &[u8]) -> Result<(Vec<Line>, u32), TextError> {
+        let data = NSData::with_bytes(bytes);
+        // SAFETY: initWithData copies what it needs and returns None for anything that is not a PDF.
+        let doc: Retained<PDFDocument> =
+            unsafe { PDFDocument::initWithData(PDFDocument::alloc(), &data) }.ok_or(TextError::Unreadable)?;
+        // SAFETY: simple getters on the document just made.
+        let (locked, count) = unsafe { (doc.isLocked(), doc.pageCount()) };
+        if locked {
+            return Err(TextError::Locked);
+        }
+        if count > MAX_PAGES {
+            return Err(TextError::Unreadable);
+        }
+        let mut lines = Vec::new();
+        for i in 0..count {
+            autoreleasepool(|_| {
+                // SAFETY: the index is below pageCount.
+                let Some(page) = (unsafe { doc.pageAtIndex(i) }) else { return };
+                // SAFETY: a getter.
+                let height = unsafe { page.boundsForBox(PDFDisplayBox::CropBox) }.size.height as f32;
+                lines.extend(lines_of(pieces(&page), i as u32 + 1, height));
+            });
+        }
+        Ok((lines, count as u32))
     }
-    Ok((lines, count as u32))
+}
+
+#[cfg(any(not(target_os = "macos"), feature = "portable-pdf"))]
+mod portable {
+    use super::*;
+    use pdf_extract::{Document, MediaBox, OutputDev, OutputError, Transform};
+
+    /// One letter with its place on the page.
+    struct Letter {
+        text: String,
+        left: f32,
+        right: f32,
+        base: f32,
+        size: f32,
+    }
+
+    #[derive(Default)]
+    struct Pages {
+        page: u32,
+        /// The page's left, top and height.
+        area: (f64, f64, f32),
+        letters: Vec<Letter>,
+        lines: Vec<Line>,
+    }
+
+    impl OutputDev for Pages {
+        fn begin_page(&mut self, n: u32, b: &MediaBox, _: Option<(f64, f64, f64, f64)>) -> Result<(), OutputError> {
+            self.page = n;
+            self.area = (b.llx, b.ury, (b.ury - b.lly) as f32);
+            self.letters.clear();
+            Ok(())
+        }
+        fn end_page(&mut self) -> Result<(), OutputError> {
+            let p = pieces(std::mem::take(&mut self.letters));
+            self.lines.extend(lines_of(p, self.page, self.area.2));
+            Ok(())
+        }
+        fn output_character(
+            &mut self,
+            t: &Transform,
+            width: f64,
+            _: f64,
+            size: f64,
+            text: &str,
+        ) -> Result<(), OutputError> {
+            let left = (t.m31 - self.area.0) as f32;
+            let across = (width * size * t.m11.hypot(t.m12)) as f32;
+            let size = (size * t.m21.hypot(t.m22)) as f32;
+            let text = text.replace(['\n', '\r', '\t', '\u{a0}'], " ");
+            self.letters.push(Letter { text, left, right: left + across, base: (self.area.1 - t.m32) as f32, size });
+            Ok(())
+        }
+        fn begin_word(&mut self) -> Result<(), OutputError> {
+            Ok(())
+        }
+        fn end_word(&mut self) -> Result<(), OutputError> {
+            Ok(())
+        }
+        fn end_line(&mut self) -> Result<(), OutputError> {
+            Ok(())
+        }
+    }
+
+    /// Letters put together by where they stand, as a reader sees them: the file may give them in any order.
+    fn pieces(mut letters: Vec<Letter>) -> Vec<Piece> {
+        letters.retain(|l| !l.text.trim().is_empty() && l.left.is_finite() && l.base.is_finite());
+        letters.sort_by(|a, b| a.base.total_cmp(&b.base));
+        let mut rows: Vec<Vec<Letter>> = Vec::new();
+        for l in letters {
+            match rows.last_mut() {
+                Some(r) if (l.base - r[0].base).abs() < 3.0 => r.push(l),
+                _ => rows.push(vec![l]),
+            }
+        }
+        let mut out: Vec<Piece> = Vec::new();
+        for mut row in rows {
+            row.sort_by(|a, b| a.left.total_cmp(&b.left));
+            let mut now: Option<Piece> = None;
+            for l in row {
+                let em = l.size.max(4.0);
+                match &mut now {
+                    // printed twice in one place, to look bold
+                    Some(p) if p.text.ends_with(&l.text) && l.right - p.right < em * 0.15 => {}
+                    Some(p) if l.left - p.right < em * 2.0 => {
+                        if l.left - p.right > em * 0.2 {
+                            p.text.push(' ');
+                        }
+                        p.text.push_str(&l.text);
+                        p.right = p.right.max(l.right);
+                    }
+                    _ => {
+                        out.extend(now.take());
+                        now = Some(Piece { text: l.text, left: l.left, right: l.right, base: l.base });
+                    }
+                }
+            }
+            out.extend(now);
+        }
+        out
+    }
+
+    pub fn read(bytes: &[u8]) -> Result<(Vec<Line>, u32), TextError> {
+        // the crate stops the thread on some broken files; that must not stop the app
+        std::panic::catch_unwind(|| {
+            let mut doc = Document::load_mem(bytes).map_err(|_| TextError::Unreadable)?;
+            if doc.is_encrypted() && doc.decrypt("").is_err() {
+                return Err(TextError::Locked);
+            }
+            let count = doc.get_pages().len();
+            if count == 0 || count > MAX_PAGES {
+                return Err(TextError::Unreadable);
+            }
+            let mut out = Pages::default();
+            pdf_extract::output_doc(&doc, &mut out).map_err(|_| TextError::Unreadable)?;
+            Ok((out.lines, count as u32))
+        })
+        .unwrap_or(Err(TextError::Unreadable))
+    }
 }

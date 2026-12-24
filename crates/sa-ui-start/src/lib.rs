@@ -390,7 +390,13 @@ fn footer(ui: &mut Ui, out: &mut Vec<Event>) {
         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 5.0;
             sa_kit::note(ui, tr("Files are saved in"));
-            let g = line(ui, "~/Documents/ScriptAI", font(Face::Regular, 12.0), p.ink, ui.available_width());
+            let g = line(
+                ui,
+                if cfg!(windows) { "Documents\\ScriptAI" } else { "~/Documents/ScriptAI" },
+                font(Face::Regular, 12.0),
+                p.ink,
+                ui.available_width(),
+            );
             let (rect, r) = ui.allocate_exact_size(g.size(), Sense::click());
             if r.hovered() || r.has_focus() {
                 ui.painter().hline(rect.x_range(), rect.bottom() - 1.0, Stroke::new(1.0, p.ink2));

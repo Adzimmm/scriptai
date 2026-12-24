@@ -402,7 +402,7 @@ fn trouble(ui: &mut Ui, t: &Trouble, can_send: bool, act: &mut Option<Act>) {
     ui.add_space(4.0);
     ui.horizontal_wrapped(|ui| {
         let more = match &t.problem {
-            Problem::SignedOut(b) if !t.signing_in => button(ui, tr("Sign in")).then_some(Act::SignIn(*b)),
+            Problem::SignedOut(b) if !t.signing_in => button(ui, tr("Log in")).then_some(Act::SignIn(*b)),
             Problem::Quota { brain, .. } => {
                 button(ui, &trf("Switch to {}", &[&brain.other().name()])).then_some(Act::Switch)
             }

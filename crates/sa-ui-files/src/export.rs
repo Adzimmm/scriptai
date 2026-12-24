@@ -628,18 +628,19 @@ fn send_row(ui: &mut Ui, app: SendTo) -> bool {
 /// The path with "~", cut at the front so that the file's name stays.
 fn folder_line(ui: &Ui, path: &Path, width: f32) -> std::sync::Arc<egui::Galley> {
     let p = pal(ui);
-    let home = std::env::var("HOME").unwrap_or_default();
-    let full = path.to_string_lossy();
-    let mut t = match full.strip_prefix(&home).filter(|r| !home.is_empty() && r.starts_with('/')) {
-        Some(r) => format!("~{r}"),
-        None => full.into_owned(),
+    let home = std::env::home_dir().filter(|h| !h.as_os_str().is_empty());
+    let mut t = match home.and_then(|h| path.strip_prefix(h).ok().map(PathBuf::from)) {
+        Some(r) if cfg!(windows) => r.display().to_string(),
+        Some(r) => format!("~/{}", r.display()),
+        None => path.display().to_string(),
     };
+    let cut = std::path::MAIN_SEPARATOR;
     let f = font(Face::Regular, 12.0);
     loop {
         let g = line(ui, &t, f.clone(), p.ink2, f32::INFINITY);
-        let rest = t.trim_start_matches("…/").split_once('/').map(|x| x.1.to_owned());
+        let rest = t.trim_start_matches('…').trim_start_matches(cut).split_once(cut).map(|x| x.1.to_owned());
         match rest {
-            Some(r) if g.size().x > width => t = format!("…/{r}"),
+            Some(r) if g.size().x > width => t = format!("…{cut}{r}"),
             _ => return line(ui, &t, f, p.ink2, width),
         }
     }
