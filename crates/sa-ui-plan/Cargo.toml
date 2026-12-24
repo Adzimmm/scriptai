@@ -10,12 +10,18 @@ workspace = true
 
 [dependencies]
 egui.workspace = true
+image.workspace = true
+unicode-segmentation.workspace = true
 sa-model.workspace = true
 sa-element.workspace = true
 sa-page.workspace = true
 sa-session.workspace = true
 sa-kit.workspace = true
 sa-ai.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2.workspace = true
+objc2-app-kit.workspace = true
 
 [dev-dependencies]
 sa-kit = { workspace = true, features = ["shot"] }

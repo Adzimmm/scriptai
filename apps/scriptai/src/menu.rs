@@ -43,6 +43,9 @@ pub enum Cmd {
     // view
     Script,
     Scenes,
+    Board,
+    Breakdown,
+    Characters,
     Map,
     Assistant,
     Focus,
@@ -231,6 +234,9 @@ impl Bar {
             &[
                 Some(("Script", "Ctrl+1", Cmd::Script)),
                 Some(("Scenes", "Ctrl+2", Cmd::Scenes)),
+                Some(("Board", "Ctrl+3", Cmd::Board)),
+                Some(("Breakdown", "Ctrl+4", Cmd::Breakdown)),
+                Some(("Characters", "Ctrl+5", Cmd::Characters)),
                 None,
                 Some(("Script Map", "Cmd+\\", Cmd::Map)),
                 Some(("Assistant", "Cmd+Alt+\\", Cmd::Assistant)),

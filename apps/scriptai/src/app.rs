@@ -9,10 +9,11 @@ use sa_canvas::Canvas;
 use sa_file::{Home, Recent, Unsaved};
 use sa_kit::{Language, pal, tr, trf};
 use sa_model::{PaperColor, Template};
-use sa_session::{SaveState, SendTo, Session};
+use sa_session::{ExportJob, Format, SaveState, SendTo, Session};
 use sa_ui_assist::Assistant;
 use sa_ui_files::{ExportSheet, ImportReview, Look, Outcome, Prefs, ScriptInfo, SettingsSheet};
 use sa_ui_main::{Chrome, FindBar, Scenes, ScriptMap, View};
+use sa_ui_plan::{Board, Breakdown, Characters};
 use sa_ui_start::Start;
 use std::path::PathBuf;
 use std::sync::mpsc::Receiver;
@@ -32,6 +33,11 @@ struct Desk {
     map: ScriptMap,
     find: FindBar,
     scenes: Scenes,
+    board: Board,
+    breakdown: Breakdown,
+    characters: Characters,
+    /// The view of the last frame.
+    was: View,
     info: ScriptInfo,
     export: ExportSheet,
     /// The save time already noted under Recent files.
@@ -49,9 +55,20 @@ impl Desk {
             map: Default::default(),
             find: Default::default(),
             scenes: Default::default(),
+            board: Default::default(),
+            breakdown: Default::default(),
+            characters: Default::default(),
+            was: View::Script,
             info: Default::default(),
             export: Default::default(),
         })
+    }
+
+    /// Put text still in a field of the planning screens into the script.
+    fn finish(&mut self) {
+        self.board.finish(&mut self.s);
+        self.breakdown.finish(&mut self.s);
+        self.characters.finish(&mut self.s);
     }
 }
 
@@ -68,6 +85,7 @@ pub struct App {
     settings: SettingsSheet,
     chrome: Chrome,
     assistant: Assistant,
+    plan_ai: sa_ui_plan::Ai,
     runner: Runner,
     unsaved: Vec<Unsaved>,
     recent: Vec<Recent>,
@@ -96,8 +114,9 @@ impl App {
             menu_malay: prefs.malay,
             unsaved: sa_file::find_unsaved(&home),
             recent: sa_file::recents(&home),
-            chrome: Chrome { map: prefs.map, assistant: prefs.assistant, ..Default::default() },
+            chrome: Chrome { map: prefs.map, assistant: prefs.assistant, plan: true, ..Default::default() },
             assistant: Assistant::new(runner.clone(), brain),
+            plan_ai: sa_ui_plan::Ai::new(runner.clone(), brain),
             runner,
             home,
             kept: prefs.clone(),
@@ -136,6 +155,7 @@ impl App {
             self.screen = Screen::Start;
             return true;
         };
+        d.finish();
         let _ = d.s.finish_saving();
         if d.s.is_dirty() && !d.s.is_read_only() {
             let untouched = d.s.path().is_none() && d.s.can_undo().is_none() && d.s.revision() <= 1;
@@ -214,6 +234,7 @@ impl App {
     /// Ask where, then save. False when the writer pressed Cancel or it failed.
     fn save_as(&mut self) -> bool {
         let Screen::Script(d) = &mut self.screen else { return false };
+        d.finish();
         let title = d.s.title().to_owned();
         let dir = d.s.path().and_then(|p| p.parent()).map_or_else(doc::folder, PathBuf::from);
         let _ = std::fs::create_dir_all(&dir);
@@ -308,17 +329,18 @@ impl App {
                 return;
             }
             Cmd::Save => {
-                if let Screen::Script(d) = &mut self.screen
-                    && !d.s.save()
-                    && d.s.path().is_none()
-                {
-                    self.save_as();
+                if let Screen::Script(d) = &mut self.screen {
+                    d.finish();
+                    if !d.s.save() && d.s.path().is_none() {
+                        self.save_as();
+                    }
                 }
                 return;
             }
             _ => {}
         }
         let Screen::Script(d) = &mut self.screen else { return };
+        d.finish();
         match c {
             Cmd::SaveVersion => d.info.name_version(),
             Cmd::ScriptInfo => d.info.open = true,
@@ -349,6 +371,9 @@ impl App {
                 d.canvas.reveal();
             }
             Cmd::Scenes => self.chrome.view = View::Scenes,
+            Cmd::Board => self.chrome.view = View::Board,
+            Cmd::Breakdown => self.chrome.view = View::Breakdown,
+            Cmd::Characters => self.chrome.view = View::Characters,
             Cmd::Map => self.chrome.map = !self.chrome.map,
             Cmd::Assistant => self.chrome.assistant = !self.chrome.assistant,
             Cmd::Focus => {
@@ -450,10 +475,18 @@ impl App {
                 }
             }
         }
+        if d.was != self.chrome.view {
+            d.finish();
+            d.was = self.chrome.view;
+        }
+        let mut planned = Vec::new();
         let mut asked = None;
         egui::CentralPanel::default().frame(plain(p.desk)).show(ui, |ui| match self.chrome.view {
             View::Scenes => around.extend(d.scenes.show(ui, &mut d.s)),
-            _ => {
+            View::Board => planned = d.board.show(ui, &mut d.s, &mut self.plan_ai),
+            View::Breakdown => planned = d.breakdown.show(ui, &mut d.s, &mut self.plan_ai),
+            View::Characters => planned = d.characters.show(ui, &mut d.s, &mut self.plan_ai),
+            View::Script => {
                 if d.find.open {
                     Panel::top("find").frame(plain(p.panel)).show(ui, |ui| around.extend(d.find.show(ui, &mut d.s)));
                 }
@@ -474,6 +507,29 @@ impl App {
         }
 
         let (mut copy, mut sent, mut wrote) = (None, None, None);
+        let mut trouble = None;
+        for e in planned {
+            use sa_ui_plan::Event as E;
+            match e {
+                E::Reveal => around.push(sa_ui_main::Event::Reveal),
+                E::PickPicture => {
+                    let pick = rfd::FileDialog::new().add_filter(tr("Pictures"), &["png", "jpg", "jpeg"]).pick_file();
+                    if let Some(p) = pick {
+                        let name = p.file_name().unwrap_or_default().to_string_lossy();
+                        let done = std::fs::read(&p).map_err(|e| e.to_string());
+                        trouble = done.and_then(|b| d.board.add_picture(&mut d.s, &name, b)).err();
+                    }
+                }
+                E::SendToGridAi => {
+                    d.finish();
+                    let to = doc::free(d.s.export_path(Format::Xlsx));
+                    match d.s.export(&ExportJob::new(Format::Xlsx), &to, false) {
+                        Ok(()) => sent = Some((SendTo::GridAi, to)),
+                        Err(e) => trouble = Some(trf("The file was not made. {}", &[&e])),
+                    }
+                }
+            }
+        }
         for e in d.info.show(&ctx, &mut d.s).into_iter().chain(d.export.show(&ctx, &mut d.s)) {
             use sa_ui_files::Event as E;
             match e {
@@ -510,6 +566,9 @@ impl App {
                     }
                 }
             }
+        }
+        if let Some(t) = trouble {
+            self.say(t);
         }
         if let Some(p) = wrote {
             mac::show_in_finder(&p);
@@ -579,6 +638,7 @@ impl App {
         } else {
             self.prefs.chatgpt = self.assistant.brain == Brain::ChatGpt;
         }
+        self.plan_ai.brain = self.assistant.brain;
         if self.prefs != self.kept {
             look_changed = self.prefs.look != self.kept.look;
             sa_kit::set_language(if self.prefs.malay { Language::Malay } else { Language::English });
@@ -642,6 +702,10 @@ impl eframe::App for App {
         }
         let mut files: Vec<PathBuf> = mac::OPEN.lock().map(|mut o| std::mem::take(&mut *o)).unwrap_or_default();
         files.extend(ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_owned()).collect::<Vec<_>>()));
+        if matches!(self.screen, Screen::Script(_)) && self.chrome.view == View::Board {
+            // the Board takes these itself
+            files.retain(|f| !sa_ui_plan::is_picture(&f.to_string_lossy()));
+        }
         if !files.is_empty() {
             let first = files.remove(0);
             files.iter().for_each(|f| mac::new_window(Some(f)));
@@ -669,6 +733,7 @@ impl eframe::App for App {
         if let Screen::Script(d) = &mut self.screen {
             d.s.tick();
             self.assistant.tick(&mut d.s, ctx);
+            self.plan_ai.tick(&mut d.s, ctx);
             if d.s.is_dirty() || d.s.save_state() == SaveState::Saving {
                 ctx.request_repaint_after(Duration::from_secs(1));
             }

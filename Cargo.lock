@@ -3132,6 +3132,7 @@ dependencies = [
  "sa-ui-assist",
  "sa-ui-files",
  "sa-ui-main",
+ "sa-ui-plan",
  "sa-ui-start",
  "serde_json",
  "wgpu",

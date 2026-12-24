@@ -531,3 +531,163 @@ Sign in goes on in your browser.	Log masuk diteruskan dalam pelayar anda.
 Sign in did not start. Try again.	Log masuk tidak bermula. Cuba lagi.
 Installed. Uses your {} plan.	Sudah dipasang. Menggunakan pelan {} anda.
 Opens {}’s own sign-in page	Membuka halaman log masuk {} sendiri
+Pictures	Gambar
+Idea to Cards	Idea ke Kad
+Auto Breakdown	Pecahan Automatik
+Suggest shots	Cadang shot
+Character Voice	Suara Watak
+This script is read-only.	Skrip ini baca sahaja.
+New card	Kad baharu
+Or double-click an empty place	Atau klik dua kali di tempat kosong
+Picture…	Gambar…
+Or drag one here from Finder	Atau seret ke sini dari Finder
+Up to 12 cards from one idea	Hingga 12 kad daripada satu idea
+Idea Board	Papan Idea
+Double-click to write a card. Cards stay here until you send one to the script.	Klik dua kali untuk menulis kad. Kad kekal di sini sehingga anda menghantarnya ke skrip.
+{} could not be read.	{} tidak dapat dibaca.
+Closer	Lebih dekat
+Real size	Saiz sebenar
+Further away	Lebih jauh
+Show all	Tunjuk semua
+All cards in the window	Semua kad dalam tetingkap
+In Scene {}	Dalam Adegan {}
+Picture: {}	Gambar: {}
+Empty card	Kad kosong
+Show the scene in the script	Tunjuk adegan dalam skrip
+Make a copy	Buat salinan
+Delete card	Padam kad
+Send to script	Hantar ke skrip
+The card's text becomes the summary of a scene	Teks kad menjadi ringkasan adegan
+A new scene at the end	Adegan baharu di hujung
+The summary of	Ringkasan untuk
+has one	sudah ada
+Card deleted.	Kad dipadam.
+Scene {} is new at the end, with this card as its summary.	Adegan {} baharu di hujung, dengan kad ini sebagai ringkasannya.
+This card replaced the summary of Scene {}.	Kad ini menggantikan ringkasan Adegan {}.
+This card is the summary of Scene {}.	Kad ini ialah ringkasan Adegan {}.
+What happens	Apa berlaku
+Cards from the AI	Kad daripada AI
+Tick the ones to keep.	Tandakan yang mahu disimpan.
+Keep	Simpan
+Tick all	Tandakan semua
+Discard all	Buang semua
+The breakdown and Shot List of all scenes as .xlsx	Pecahan dan Senarai Shot semua adegan sebagai .xlsx
+Send to GridAI	Hantar ke GridAI
+The AI finds what this scene needs	AI mencari keperluan adegan ini
+Previous scene	Adegan sebelumnya
+Next scene	Adegan seterusnya
+Go to another scene	Pergi ke adegan lain
+The scene's text. The arrow keys choose a word, 1 to 7 tag it.	Teks adegan. Kekunci anak panah memilih perkataan, 1 hingga 7 menandanya.
+Confirm all	Sahkan semua
+They go on the list as one step	Semuanya masuk senarai dalam satu langkah
+Click a word or select several, then press 1 to 7.	Klik satu perkataan atau pilih beberapa, kemudian tekan 1 hingga 7.
+Needed in Scene {}	Diperlukan dalam Adegan {}
+Nothing yet. Tagged words are listed here.	Belum ada. Perkataan yang ditanda disenaraikan di sini.
+All items	Semua barang
+Item	Barang
+Category	Kategori
+Quantity	Kuantiti
+2, one spare	2, satu simpanan
+Status	Status
+Borrow, buy, found…	Pinjam, beli, sudah ada…
+Also in	Juga dalam
+These details are the same in every scene.	Butiran ini sama dalam setiap adegan.
+Show in the script	Tunjuk dalam skrip
+Remove tag	Buang tanda
+The words stay in the script	Perkataan kekal dalam skrip
+Tag removed.	Tanda dibuang.
+Suggested by the AI	Dicadangkan oleh AI
+Confirm	Sahkan
+Discard	Buang
+It is on no list or report until you confirm it.	Ia tidak masuk senarai atau laporan sehingga anda sahkan.
+Change the category	Tukar kategori
+New character	Watak baharu
+For someone who does not speak in the script yet	Untuk watak yang belum bercakap dalam skrip
+No characters yet. Everyone who speaks in the script is listed here.	Belum ada watak. Semua yang bercakap dalam skrip disenaraikan di sini.
+No lines yet	Belum ada dialog
+Rename…	Tukar nama…
+Delete profile	Padam profil
+Profile deleted. The script is the same.	Profil dipadam. Skrip tidak berubah.
+Name	Nama
+This character is already here.	Watak ini sudah ada.
+{} is already here. Their lines will become one character's.	{} sudah ada. Dialog mereka akan menjadi milik satu watak.
+The name is not in the script yet.	Nama ini belum ada dalam skrip.
+Add	Tambah
+Age	Umur
+Role	Peranan
+What they do, and what they are to the story	Kerjanya, dan peranannya dalam cerita
+Wants	Kemahuan
+What they are after	Apa yang dikejarnya
+Fears	Ketakutan
+What they would rather not face	Apa yang tidak mahu dihadapinya
+Relations	Hubungan
+Who they are to the others	Siapa dia kepada yang lain
+Way of speaking	Cara bercakap
+The AI follows this in Character Voice.	AI mengikut ini dalam Suara Watak.
+Sounds	Gaya
+Short sentences, direct	Ayat pendek, terus terang
+Dialect	Loghat
+Everyday spoken Malay	Bahasa Melayu harian
+Calls others	Panggilan
+PAK MAN “Pak Man”, ZUL “dik”	PAK MAN “Pak Man”, ZUL “dik”
+Never says	Tidak pernah sebut
+Advice, flowery lines	Nasihat, ayat berbunga
+Tick up to {} that sound the most like them.	Tandakan hingga {} yang paling mirip caranya.
+{} of {} ticked. They show the AI how this character sounds.	{} daripada {} ditanda. Ia menunjukkan kepada AI cara watak ini bercakap.
+Lines	Dialog
+Their dialogue is listed here once they speak in the script.	Dialognya disenaraikan di sini apabila dia bercakap dalam skrip.
+Shows the AI how they sound: {}	Menunjukkan kepada AI caranya bercakap: {}
+{} lines are enough. Untick one first.	{} dialog sudah cukup. Nyahtanda satu dahulu.
+Start	Mula
+Appearances	Kemunculan
+Not in the script yet.	Belum ada dalam skrip.
+On page {}	Di muka {}
+First on page {}, last on page {}	Mula di muka {}, akhir di muka {}
+Before the first scene	Sebelum adegan pertama
+Click one of the lines, and the AI rewrites it the way {} speaks.	Klik satu dialog, dan AI menulisnya semula mengikut cara {} bercakap.
+Waits on the page. The line is not changed.	Menunggu pada muka surat. Dialog tidak diubah.
+Choose on the page	Pilih pada muka surat
+Act	Babak
+Storyline	Garis Cerita
+Add an Act at the end	Tambah Babak di hujung
+Act {}	Babak {}
+The whole story in the window	Seluruh cerita dalam tetingkap
+Plan three Acts	Rancang tiga Babak
+A quarter, a half and a quarter of the story	Suku, separuh dan suku cerita
+How long each part should be. The script is not changed.	Panjang setiap bahagian. Skrip tidak diubah.
+Target length of {}: {}	Sasaran panjang {}: {}
+Edit…	Sunting…
+Delete Act	Padam Babak
+Name of the Act	Nama Babak
+What happens in it	Apa berlaku di dalamnya
+Target	Sasaran
+Shorter	Lebih pendek
+Longer	Lebih panjang
+The scenes of the script stand here, each as wide as it is long.	Adegan skrip tersusun di sini, selebar panjang masing-masing.
+Scene {}, {}, {}	Adegan {}, {}, {}
+Open in the script	Buka dalam skrip
+Move earlier	Awalkan
+Move later	Lewatkan
+Becomes scene {}.	Menjadi adegan {}.
+Scene {} is now scene {}.	Adegan {} kini adegan {}.
+{} page	{} muka
+This picture could not be read. ScriptAI takes PNG and JPEG.	Gambar ini tidak dapat dibaca. ScriptAI menerima PNG dan JPEG.
+Size	Saiz
+Angle	Sudut
+Move	Gerakan
+Content	Isi
+Items	Barang
+Source	Sumber
+No shots for this scene yet.	Belum ada shot untuk adegan ini.
+Shot List	Senarai Shot
+{}. The scene is about {}.	{}. Adegan ini kira-kira {}.
+Add a shot at the end	Tambah shot di hujung
+The AI plans shots, you check them	AI merancang shot, anda menyemaknya
+Shot {}	Shot {}
+AI, checked	AI, disemak
+Delete shot {}	Padam shot {}
+New shot below	Shot baharu di bawah
+Delete shot	Padam shot
+Shot deleted.	Shot dipadam.
+Choose: {}	Pilih: {}
+Suggested shot {}	Shot dicadangkan {}
