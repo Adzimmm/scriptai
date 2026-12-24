@@ -1,0 +1,533 @@
+Scripts	Skrip
+Not saved: {}	Tidak disimpan: {}
+No suggestions waiting.	Tiada cadangan menunggu.
+Saved {}	Disimpan: {}
+{} is not on this Mac. The file is shown in Finder.	{} tiada dalam Mac ini. Fail ditunjukkan dalam Finder.
+In PremiereAI, press Import in the Script panel.	Dalam PremiereAI, tekan Import pada panel Script.
+The file was damaged and opens as a copy. {}	Fail ini rosak dan dibuka sebagai salinan. {}
+Opening {}…	Membuka {}…
+Save…	Simpan…
+Don’t Save	Jangan Simpan
+Cancel	Batal
+Save “{}”?	Simpan “{}”?
+If you don’t save, your changes are lost.	Jika tidak disimpan, perubahan anda hilang.
+Settings…	Tetapan…
+Quit ScriptAI	Keluar dari ScriptAI
+About ScriptAI	Perihal ScriptAI
+Hide ScriptAI	Sembunyikan ScriptAI
+Hide Others	Sembunyikan Yang Lain
+Show All	Tunjuk Semua
+File	Fail
+Edit	Sunting
+Format	Format
+View	Paparan
+Full Screen	Skrin Penuh
+Assistant	Pembantu
+Window	Tetingkap
+Minimize	Kecilkan
+Zoom	Zum
+New…	Baharu…
+New Window	Tetingkap Baharu
+Open…	Buka…
+Save	Simpan
+Save As…	Simpan Sebagai…
+Save Version…	Simpan Versi…
+Show in Finder	Tunjuk dalam Finder
+Script Info…	Maklumat Skrip…
+Export…	Eksport…
+Close Script	Tutup Skrip
+Undo	Buat Asal
+Redo	Buat Semula
+Cut	Potong
+Copy	Salin
+Paste	Tampal
+Select All	Pilih Semua
+Find…	Cari…
+Find and Replace…	Cari dan Ganti…
+Find Next	Cari Seterusnya
+Find Previous	Cari Sebelumnya
+Add Note	Tambah Nota
+Element Menu	Menu Elemen
+Bold	Tebal
+Italic	Condong
+Underline	Garis Bawah
+Script	Skrip
+Scenes	Adegan
+Script Map	Peta Skrip
+Focus Mode	Mod Fokus
+Zoom In	Besarkan
+Zoom Out	Kecilkan Paparan
+Actual Size	Saiz Sebenar
+Message the Assistant	Tulis kepada Pembantu
+Continue	Sambung
+Rewrite	Tulis Semula
+Clean Up Text	Kemaskan Teks
+Ask the Script	Tanya Skrip
+Next Suggestion	Cadangan Seterusnya
+Empty note	Nota kosong
+Continue from here	Sambung dari sini
+Ask about this	Tanya tentang ini
+Type INT. for a scene, or just start writing.	Taip INT. untuk adegan, atau terus menulis.
+Autocomplete	Lengkapkan
+{} suggests	Cadangan {}
+Outdated	Lapuk
+This line changed after the AI read it.	Baris ini berubah selepas AI membacanya.
+{} read	{} baca
+Now	Sekarang
+Reject	Tolak
+Accept	Terima
+Put this text in	Guna teks ini
+Keep my text	Kekalkan teks saya
+Previous option	Pilihan sebelumnya
+Next option	Pilihan seterusnya
+Compare	Banding
+Copy suggestion	Salin cadangan
+Read only: a newer ScriptAI made this script. Update the app to change it.	Baca sahaja: skrip ini dibuat oleh ScriptAI yang lebih baharu. Kemas kini app untuk mengubahnya.
+Character with no Dialogue	Character tanpa Dialogue
+Scene Heading without INT. or EXT.	Scene Heading tanpa INT. atau EXT.
+Scene Heading without a time	Scene Heading tanpa masa
+Empty paragraphs	Perenggan kosong
+Names almost the same	Nama hampir serupa
+Open file…	Buka fail…
+{} of {}	{} daripada {}
+General	Umum
+White	Putih
+Blue	Biru
+Pink	Merah jambu
+Yellow	Kuning
+Green	Hijau
+Goldenrod	Kuning emas
+Buff	Kuning air
+Salmon	Salmon
+Cherry	Merah ceri
+Props	Prop
+Costume	Kostum
+Set	Set
+SFX	SFX
+Sound	Bunyi
+Vehicles	Kenderaan
+Extras	Pelakon tambahan
+Next suggestion	Cadangan seterusnya
+Previous suggestion	Cadangan sebelumnya
+No suggestion fits any more	Tiada cadangan yang masih sesuai
+1 suggestion waiting	1 cadangan menunggu
+{} suggestions waiting	{} cadangan menunggu
+1 line changed after the AI read it. It stays as it is.	1 baris berubah selepas AI membacanya. Ia kekal seperti sekarang.
+{} lines changed after the AI read them. They stay as they are.	{} baris berubah selepas AI membacanya. Semuanya kekal seperti sekarang.
+Accept the other {}	Terima {} yang lain
+Accept all	Terima semua
+Reject all	Tolak semua
+Its paragraph was deleted	Perenggannya sudah dipadam
+Changed after the AI read it	Berubah selepas AI membacanya
+Ask again	Tanya semula
+Remove	Buang
+only your message	mesej anda sahaja
+The text it was working on has changed. Send it again.	Teks yang sedang dikerjakan sudah berubah. Hantar semula.
+Pick one, or type below.	Pilih satu, atau taip di bawah.
+Writes on, up to half a page	Menyambung cerita, hingga setengah muka
+Up to 3 new wordings for your text	Hingga 3 ayat baharu untuk teks anda
+Gives raw text its Elements	Memberi Elemen kepada teks mentah
+Answers with the lines that prove it	Menjawab dengan baris buktinya
+Starting	Bermula
+{} asks to read {}.	{} minta izin membaca {}.
+{} has not been sent.	{} belum dihantar.
+{} have not been sent.	{} belum dihantar.
+With it, this is a lot of text: about {} tokens.	Dengannya, teks ini banyak: kira-kira {} token.
+Allow	Benarkan
+No	Tidak
+Go on without it	Teruskan tanpanya
+You	Anda
+Note added	Nota ditambah
+Make a Note	Jadikan Nota
+1 suggestion is on the page. Nothing changes until you accept it.	1 cadangan ada pada muka surat. Tiada apa berubah sehingga anda menerimanya.
+{} suggestions are on the page. Nothing changes until you accept them.	{} cadangan ada pada muka surat. Tiada apa berubah sehingga anda menerimanya.
+It left 1 suggestion. It is not waiting any more.	Ia meninggalkan 1 cadangan. Cadangan itu sudah selesai.
+It left {} suggestions. None is waiting any more.	Ia meninggalkan {} cadangan. Semuanya sudah selesai.
+{} of {} suggestions are still on the page.	{} daripada {} cadangan masih ada pada muka surat.
+Show	Tunjuk
+It had nothing to add.	Tiada apa untuk ditambah.
+It found nothing to change.	Tiada apa yang perlu diubah.
+Scene {}, no longer there	Adegan {}, sudah tiada
+Scene {}, summary	Adegan {}, ringkasan
+Scene {}, page {}	Adegan {}, muka {}
+Page {}	Muka {}
+Your message is kept below.	Mesej anda disimpan di bawah.
+No internet	Tiada internet
+You can still write.	Anda masih boleh menulis.
+{} is not on this Mac	{} tiada dalam Mac ini
+ScriptAI uses your own {} plan through its program, {}. Install it, sign in, then try again.	ScriptAI menggunakan pelan {} anda sendiri melalui programnya, {}. Pasang, log masuk, kemudian cuba lagi.
+Signing in to {}	Log masuk ke {}
+Finish in your browser, then try again.	Selesaikan dalam pelayar anda, kemudian cuba lagi.
+Not signed in to {}	Belum log masuk ke {}
+Signing in opens your browser.	Log masuk akan membuka pelayar anda.
+{}'s limit is used up	Had {} sudah habis
+Opens again: {}. Your suggestions stay. {}	Dibuka semula: {}. Cadangan anda kekal. {}
+It opens again later. Your suggestions stay. {}	Ia dibuka semula nanti. Cadangan anda kekal. {}
+It took too long	Terlalu lama
+Stopped after 10 minutes.	Dihentikan selepas 10 minit.
+The answer could not be used	Jawapan tidak dapat digunakan
+Nothing was changed.	Tiada apa yang diubah.
+It did not work	Tidak berjaya
+Cancelled	Dibatalkan
+Sign in	Log masuk
+Switch to {}	Tukar ke {}
+Get {}	Dapatkan {}
+Opens in your browser	Dibuka dalam pelayar anda
+Try again	Cuba lagi
+ScriptAI could not open the sign-in page.	ScriptAI tidak dapat membuka halaman log masuk.
+Who answers	Siapa yang menjawab
+not installed	belum dipasang
+Clear conversation	Kosongkan perbualan
+Select Dialogue or Action first	Pilih Dialogue atau Action dahulu
+Select some text first	Pilih sedikit teks dahulu
+Nothing written yet	Belum ada tulisan
+Will read:	Akan dibaca:
+nothing yet	belum ada
+This is a lot of text: about {} tokens. It can use up much of your plan's limit.	Teks ini banyak: kira-kira {} token. Ia boleh menghabiskan sebahagian besar had pelan anda.
+Read all, 1 page	Baca semua, 1 muka
+Read all, {} pages	Baca semua, {} muka
+Stop and keep your message	Henti dan simpan mesej anda
+Send anyway	Hantar juga
+Not now	Bukan sekarang
+Nothing is sent	Tiada apa dihantar
+Send	Hantar
+Answer above, or cancel	Jawab di atas, atau batal
+Your next message…	Mesej anda seterusnya…
+What should happen next? (optional)	Apa berlaku seterusnya? (pilihan)
+Shorter, more tense… (optional)	Lebih pendek, lebih tegang… (pilihan)
+Anything to look out for? (optional)	Ada yang perlu diberi perhatian? (pilihan)
+Ask about the script…	Tanya tentang skrip…
+Message to the Assistant	Mesej kepada Pembantu
+This script is Private. Nothing in it is sent to Claude or ChatGPT.	Skrip ini Peribadi. Tiada isinya dihantar kepada Claude atau ChatGPT.
+Change in Script Info…	Ubah dalam Maklumat Skrip…
+{} and {}	{} dan {}
+Scene {}	Adegan {}
+Scenes {}	Adegan {}
+the full script, 1 page	skrip penuh, 1 muka
+the full script, {} pages	skrip penuh, {} muka
+{}, and this conversation	{}, dan perbualan ini
+the text so far	teks setakat ini
+the text before the first scene	teks sebelum adegan pertama
+Scene {} (allowed)	Adegan {} (dibenarkan)
+the profile of {}	profil {}
+summaries of all scenes	ringkasan semua adegan
+summaries of other scenes	ringkasan adegan lain
+this conversation	perbualan ini
+Sent: {}.	Dihantar: {}.
+Not sent: {}.	Tidak dihantar: {}.
+From the empty line, {}	Dari baris kosong, {}
+From the empty line	Dari baris kosong
+After {}	Selepas {}
+{} paragraphs	{} perenggan
+{}, {} to {}	{}, {} hingga {}
+{} min {} s	{} min {} s
+Stays scene {}.	Kekal adegan {}.
+Becomes scene {}. Page {} changes.	Menjadi adegan {}. Muka {} berubah.
+Becomes scene {}. Pages {} to {} change.	Menjadi adegan {}. Muka {} hingga {} berubah.
+Esc cancels	Esc untuk batal
+{} replaced	{} diganti
+Not found	Tidak dijumpai
+{} found	{} dijumpai
+Find	Cari
+Previous	Sebelumnya
+Next	Seterusnya
+Match capitals	Ikut huruf besar
+Whole words	Perkataan penuh
+Everywhere	Di mana-mana
+Where to look	Cari di mana
+Find options	Pilihan carian
+Replace with	Ganti dengan
+Replace all	Ganti semua
+Characters	Watak
+{} open	{} belum selesai
+New scene	Adegan baharu
+Scenes show here. Type INT. or EXT. to begin one.	Adegan muncul di sini. Taip INT. atau EXT. untuk memulakannya.
+New scene after	Adegan baharu selepas ini
+Colour	Warna
+Delete scene	Padam adegan
+Scene {} deleted	Adegan {} dipadam
+Everyone who speaks shows here.	Semua yang bercakap muncul di sini.
+Rename everywhere…	Tukar nama di semua tempat…
+Go to the next line of this character	Pergi ke dialog watak ini yang seterusnya
+Notes you pin to the text show here.	Nota yang dilekat pada teks muncul di sini.
+Edit note	Sunting nota
+Edit note…	Sunting nota…
+Open again	Buka semula
+Delete note	Padam nota
+Note deleted	Nota dipadam
+Rename {}	Tukar nama {}
+New name	Nama baharu
+{} is already in the script. The two become one character.	{} sudah ada dalam skrip. Kedua-duanya menjadi satu watak.
+Changes {} and the name in every other line.	Mengubah {} dan nama itu dalam semua baris lain.
+Rename	Tukar nama
+{} in 1 place	{} di 1 tempat
+{} in {} places	{} di {} tempat
+Empty Scene Heading	Scene Heading kosong
+Write a note	Tulis nota
+Note	Nota
+No scenes yet. Each Scene Heading in the script makes one.	Belum ada adegan. Setiap Scene Heading dalam skrip menjadi satu adegan.
+New scene after the chosen one	Adegan baharu selepas yang dipilih
+List	Senarai
+Cards	Kad
+Both	Dua-dua
+Scene	Adegan
+Pages	Muka
+Time	Masa
+Write a summary	Tulis ringkasan
+Summary of scene {}	Ringkasan adegan {}
+Open in Script	Buka dalam Skrip
+Edit summary	Sunting ringkasan
+Label	Label
+Fix dialogue, Done…	Baiki dialog, Siap…
+Move up	Naikkan
+Move down	Turunkan
+Scene {} deleted. ⌘Z brings it back.	Adegan {} dipadam. ⌘Z mengembalikannya.
+What happens here. It is not in the PDF.	Apa berlaku di sini. Ia tidak masuk dalam PDF.
+What happens here. The AI reads it, the PDF leaves it out.	Apa berlaku di sini. AI membacanya, PDF tidak memasukkannya.
+Summary	Ringkasan
+accepts {}	terima {}
+then Return	kemudian Return
+choose the Element	pilih Elemen
+empty line above	baris kosong di atas
+splits the line	pisahkan baris
+change to {}	tukar ke {}
+time	masa
+place	tempat
+Estimate: scene {}, script {}	Anggaran: adegan {}, skrip {}
+Estimate: {}	Anggaran: {}
+Saved yesterday {}	Disimpan semalam {}
+Saved {} {}	Disimpan {} {}
+Not saved yet	Belum disimpan
+Saving…	Menyimpan…
+Could not save	Tidak dapat disimpan
+Changed by another program	Diubah oleh program lain
+Read only	Baca sahaja
+Page {} of {}	Muka {} daripada {}
+Scene {} of {}	Adegan {} daripada {}
+A guess: Dialogue 150 words a minute, Action a page a minute, On-Screen Text 3 words a second	Anggaran: Dialogue 150 perkataan seminit, Action satu muka seminit, On-Screen Text 3 perkataan sesaat
+The script could not be saved	Skrip tidak dapat disimpan
+Another program changed this file	Program lain telah mengubah fail ini
+Your script here is safe. Saving over the file replaces what the other program wrote.	Skrip anda di sini selamat. Jika disimpan, ia menggantikan apa yang ditulis oleh program lain itu.
+This file can only be read here	Fail ini hanya boleh dibaca di sini
+Save a copy to go on writing in it.	Simpan salinan untuk terus menulis.
+Give it a name and a place	Beri nama dan tempat simpan
+It saves itself within a minute. Save now	Ia disimpan sendiri dalam seminit. Simpan sekarang
+Save over it	Simpan juga
+Board	Papan
+Breakdown	Pecahan
+Title bar	Bar tajuk
+Element at the cursor	Elemen pada kursor
+Script info. There are changes not in the file yet	Maklumat skrip. Ada perubahan yang belum masuk dalam fail
+Script info	Maklumat skrip
+New script	Skrip baharu
+Drop it here or choose it: Final Draft, Fountain, PDF with text, Word, plain text.	Lepaskan di sini atau pilih: Final Draft, Fountain, PDF berteks, Word, teks biasa.
+Import an old script…	Import skrip lama…
+Import an old script	Import skrip lama
+Choose file…	Pilih fail…
+From WhatsApp or Notes. It becomes a new script.	Dari WhatsApp atau Notes. Ia menjadi skrip baharu.
+Paste text…	Tampal teks…
+Paste text	Tampal teks
+Paste…	Tampal…
+The app guesses each line's Element. You check it before it becomes a script.	App meneka Elemen setiap baris. Anda semak sebelum ia menjadi skrip.
+Paste or type here	Tampal atau taip di sini
+Check the lines	Semak baris
+See what the app takes each line for	Lihat apa tekaan app untuk setiap baris
+The app closed by itself {}. Some work was not saved yet.	App tertutup sendiri {}. Ada kerja yang belum disimpan.
+Recover	Pulihkan
+Open it with the unsaved work	Buka bersama kerja yang belum disimpan
+Open the last saved file. The unsaved work is kept in the Backups folder.	Buka fail terakhir yang disimpan. Kerja yang belum disimpan kekal dalam folder Backups.
+Leave it. The unsaved work is kept in the Backups folder.	Biarkan. Kerja yang belum disimpan kekal dalam folder Backups.
+Ignore	Abaikan
+1 paragraph is newer than the file. Last journal entry {}.	1 perenggan lebih baharu daripada fail. Catatan jurnal terakhir {}.
+{} paragraphs are newer than the file. Last journal entry {}.	{} perenggan lebih baharu daripada fail. Catatan jurnal terakhir {}.
+1 paragraph, never saved. Rebuilt from the journal.	1 perenggan, tidak pernah disimpan. Dibina semula dari jurnal.
+{} paragraphs, never saved. Rebuilt from the journal.	{} perenggan, tidak pernah disimpan. Dibina semula dari jurnal.
+at {}	pada {}
+yesterday at {}	semalam pada {}
+on {} at {}	pada {}, {}
+Files are saved in	Fail disimpan dalam
+Let go to open it	Lepaskan untuk membukanya
+Let go to make a new script from it	Lepaskan untuk membuat skrip baharu daripadanya
+ScriptAI cannot read .{} files	ScriptAI tidak dapat membaca fail .{}
+{} and {} more	{} dan {} lagi
+Film	Filem
+Title page, first Scene Heading	Muka tajuk, Scene Heading pertama
+Drama Episode	Episod Drama
+Title page with episode number	Muka tajuk dengan nombor episod
+Social Video	Video Sosial
+VO, On-Screen Text, 30 seconds	VO, On-Screen Text, 30 saat
+Blank	Kosong
+Just write, nothing set up	Terus tulis, tiada tetapan
+INT. PLACE - TIME	INT. TEMPAT - MASA
+TITLE	TAJUK
+SERIES TITLE	TAJUK SIRI
+Episode 1	Episod 1
+Three things.	Tiga perkara.
+Most people get this wrong.	Ramai yang tersilap.
+written by	ditulis oleh
+Draft 1	Draf 1
+Recent	Terkini
+Find another script	Cari skrip lain
+{} file	Fail {}
+{}, {} sec	{}, {} saat
+{}, {} min	{}, {} min
+Text	Teks
+For actors, clients and printing	Untuk pelakon, klien dan cetakan
+For Final Draft	Untuk Final Draft
+Plain text, many apps read it	Teks biasa, banyak app boleh baca
+Plain text for PremiereAI	Teks biasa untuk PremiereAI
+The script as a document	Skrip sebagai dokumen
+Breakdown, shot list, reports	Pecahan, senarai shot, laporan
+Title page	Muka tajuk
+Export	Eksport
+1 page	1 muka
+{} pages	{} muka
+Script with no name	Skrip tanpa nama
+Send to	Hantar ke
+Scene numbers	Nombor adegan
+Only pages	Muka tertentu sahaja
+First page	Muka pertama
+Last page	Muka terakhir
+to	hingga
+This script has pages 1 to {}.	Skrip ini ada muka 1 hingga {}.
+Watermark	Tera air
+A name on every page, such as ZUL	Nama pada setiap muka, contohnya ZUL
+Notes	Nota
+Notes ({})	Nota ({})
+Scene colors	Warna adegan
+Selected scenes only	Adegan dipilih sahaja
+The whole script, with its title page.	Skrip penuh, dengan muka tajuknya.
+Lists made from the script, one sheet for each.	Senarai daripada skrip, satu helaian setiap satu.
+{} of {} scenes	{} daripada {} adegan
+None	Tiada
+All	Semua
+Format Check	Semakan Format
+Nothing to fix.	Tiada yang perlu dibaiki.
+You can still export.	Anda masih boleh eksport.
+and {} more	dan {} lagi
+Show all {}	Tunjuk semua {}
+Not carried over to {}	Tidak dibawa ke {}
+Everything stays in the .scriptai file.	Semuanya kekal dalam fail .scriptai.
+Keep both	Simpan dua-dua
+Replace	Ganti
+“{}” is already there.	“{}” sudah ada di situ.
+Keep both saves this one as “{}”.	Simpan dua-dua menyimpan yang ini sebagai “{}”.
+Export {}	Eksport {}
+Change…	Ubah…
+page {}	muka {}
+Saves a text file and opens PremiereAI. There, press Import in the Script panel.	Menyimpan fail teks dan membuka PremiereAI. Di sana, tekan Import pada panel Script.
+Saves the breakdown, shot list and reports, and opens GridAI.	Menyimpan pecahan, senarai shot dan laporan, lalu membuka GridAI.
+Saves the script as a Word file and opens WordAI.	Menyimpan skrip sebagai fail Word dan membuka WordAI.
+Saves a text file and opens AudioAI.	Menyimpan fail teks dan membuka AudioAI.
+Send to {}	Hantar ke {}
+The disk is full. The script itself is safe.	Cakera penuh. Skrip anda selamat.
+ScriptAI may not write in this folder. Choose another one.	ScriptAI tidak dibenarkan menulis dalam folder ini. Pilih folder lain.
+The folder is not there any more. Choose another one.	Folder itu sudah tiada. Pilih folder lain.
+The file was not made. {}	Fail tidak dibuat. {}
+There is no text in it.	Tiada teks di dalamnya.
+Next unsure line	Baris ragu seterusnya
+Pasted text	Teks ditampal
+PDF with text	PDF berteks
+Word file	Fail Word
+Text file	Fail teks
+Title page: {}	Muka tajuk: {}
+Line {}: the AI has a suggestion.	Baris {}: AI ada cadangan.
+Line {} may hold two Elements: {}, then {} “{}”.	Baris {} mungkin ada dua Elemen: {}, kemudian {} “{}”.
+Line {} is not certain. Press a number, or leave it.	Baris {} belum pasti. Tekan nombor, atau biarkan.
+Line {}	Baris {}
+Use the AI’s line	Guna baris AI
+Keep the original	Kekalkan yang asal
+Split at “{}”	Pisah pada “{}”
+Leave it	Biarkan
+Keep it as it is. The new script marks it with a Note.	Kekalkan seperti sekarang. Skrip baharu menandanya dengan Nota.
+Close	Tutup
+Open as a new script	Buka sebagai skrip baharu
+The old file is not changed	Fail lama tidak diubah
+1 line	1 baris
+{} lines	{} baris
+{} unsure	{} ragu
+Unsure lines are carried over with a Note.	Baris yang ragu dibawa bersama Nota.
+Every line has its Element.	Setiap baris ada Elemennya.
+Sends the unsure line to {}, nothing else	Menghantar baris yang ragu kepada {}, itu sahaja
+Sends the {} unsure lines to {}, nothing else	Menghantar {} baris yang ragu kepada {}, itu sahaja
+Stop	Henti
+Sign in…	Log masuk…
+Accept 1 line	Terima 1 baris
+Accept {} lines	Terima {} baris
+Sending to {}	Menghantar kepada {}
+{} of {} lines done	{} daripada {} baris siap
+The AI could not decide these lines either. They are left for you.	AI juga tidak dapat menentukan baris ini. Terserah kepada anda.
+The original is used until you accept.	Teks asal digunakan sehingga anda menerima.
+The original is used until you accept. 1 line is left for you.	Teks asal digunakan sehingga anda menerima. 1 baris tinggal untuk anda.
+The original is used until you accept. {} lines are left for you.	Teks asal digunakan sehingga anda menerima. {} baris tinggal untuk anda.
+Word check	Semakan perkataan
+{} lost, {} added	{} hilang, {} ditambah
+Every word is there, none added.	Semua perkataan ada, tiada yang ditambah.
+Added	Ditambah
+Lost	Hilang
+line {}	baris {}
+Leave out “{}”	Tinggalkan “{}”
+Keep “{}”	Kekalkan “{}”
+No internet. The lines are as they were.	Tiada internet. Baris kekal seperti tadi.
+The {} program is not on this Mac.	Program {} tiada dalam Mac ini.
+{} is signed out.	{} belum log masuk.
+Your {} plan has reached its limit. It opens again at {}.	Pelan {} anda sudah sampai hadnya. Dibuka semula pada {}.
+Your {} plan has reached its limit.	Pelan {} anda sudah sampai hadnya.
+The AI took too long.	AI terlalu lama.
+Stopped.	Dihentikan.
+The AI’s answer could not be used. The lines are as they were.	Jawapan AI tidak dapat digunakan. Baris kekal seperti tadi.
+Original text	Teks asal
+Element	Elemen
+In the script	Dalam skrip
+Title	Tajuk
+Episode	Episod
+Writer	Penulis
+Draft	Draf
+Date	Tarikh
+Phone	Telefon
+Done	Siap
+Script Info	Maklumat Skrip
+No name yet	Belum bernama
+Paper	Kertas
+Time limit	Had masa
+min	min
+Minutes	Minit
+sec	saat
+Seconds	Saat
+Versions	Versi
+Named	Bernama
+Automatic	Automatik
+The app keeps one before each big change.	App menyimpan satu sebelum setiap perubahan besar.
+Versions you save are listed here.	Versi yang anda simpan disenaraikan di sini.
+Save Version	Simpan Versi
+Keep the script as it is now	Simpan skrip seperti sekarang
+Version name	Nama versi
+Draft 2 done	Draf 2 siap
+This is “{}” again. The script from before is in the list, and ⌘Z brings it back.	Ini “{}” semula. Skrip sebelum ini ada dalam senarai, dan ⌘Z mengembalikannya.
+The last 50 automatic versions are kept. Named ones are never removed.	50 versi automatik terakhir disimpan. Yang bernama tidak pernah dibuang.
+Private	Peribadi
+No text of this script goes to the AI: the Assistant, Rewrite and Clean Up Text are off. Writing, export and versions work as usual.	Tiada teks skrip ini dihantar kepada AI: Pembantu, Tulis Semula dan Kemaskan Teks dimatikan. Menulis, eksport dan versi berfungsi seperti biasa.
+Today	Hari ini
+Yesterday	Semalam
+Before accepting AI text	Sebelum menerima teks AI
+Before reordering scenes	Sebelum menyusun semula adegan
+Before restoring a version	Sebelum mengembalikan versi
+The open script, {}	Skrip yang dibuka, {}
+Open a copy	Buka salinan
+Restore	Kembalikan
+Title page preview	Pratonton muka tajuk
+Empty: no title page	Kosong: tiada muka tajuk
+Settings	Tetapan
+Language	Bahasa
+Look	Rupa
+Same as the Mac	Sama seperti Mac
+Light	Cerah
+Dark	Gelap
+Your name	Nama anda
+For new title pages	Untuk muka tajuk baharu
+New scripts on	Skrip baharu pada
+Not on this Mac. Install it first.	Tiada dalam Mac ini. Pasang dahulu.
+Sign in goes on in your browser.	Log masuk diteruskan dalam pelayar anda.
+Sign in did not start. Try again.	Log masuk tidak bermula. Cuba lagi.
+Installed. Uses your {} plan.	Sudah dipasang. Menggunakan pelan {} anda.
+Opens {}’s own sign-in page	Membuka halaman log masuk {} sendiri

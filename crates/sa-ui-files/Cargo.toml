@@ -19,6 +19,7 @@ serde.workspace = true
 sa-ai.workspace = true
 sa-file.workspace = true
 sa-text.workspace = true
+sa-pdf.workspace = true
 
 [dev-dependencies]
 sa-kit = { workspace = true, features = ["shot"] }

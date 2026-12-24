@@ -1,8 +1,20 @@
 //! Script Info, Export, Import and Settings.
 
-use egui::{Context, Ui};
-use sa_ai::{Brain, Runner};
-use sa_session::{SendTo, Session};
+mod export;
+#[cfg(test)]
+mod hand;
+mod import;
+mod info;
+mod settings;
+#[cfg(test)]
+mod tests;
+
+pub use export::ExportSheet;
+pub use import::ImportReview;
+pub use info::ScriptInfo;
+pub use settings::SettingsSheet;
+
+use sa_session::SendTo;
 use sa_text::Import;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -20,49 +32,10 @@ pub enum Event {
     SendTo(SendTo, PathBuf),
 }
 
-#[derive(Default)]
-pub struct ScriptInfo {
-    pub open: bool,
-}
-
-impl ScriptInfo {
-    pub fn show(&mut self, _ctx: &Context, _s: &mut Session) -> Vec<Event> {
-        Vec::new()
-    }
-    /// ⇧⌘S: open with the cursor in the version's name.
-    pub fn name_version(&mut self) {
-        self.open = true;
-    }
-}
-
-#[derive(Default)]
-pub struct ExportSheet {
-    pub open: bool,
-}
-
-impl ExportSheet {
-    pub fn show(&mut self, _ctx: &Context, _s: &mut Session) -> Vec<Event> {
-        Vec::new()
-    }
-    pub fn set_folder(&mut self, _dir: PathBuf) {}
-}
-
 pub enum Outcome {
     Cancel,
     /// Checked by the writer: becomes a new script.
     Open(Import),
-}
-
-/// The import screen; fills the window.
-pub struct ImportReview {}
-
-impl ImportReview {
-    pub fn new(_i: Import) -> Self {
-        ImportReview {}
-    }
-    pub fn show(&mut self, _ui: &mut Ui, _runner: &Runner, _brain: Brain, _buttons: bool) -> Option<Outcome> {
-        None
-    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -103,11 +76,32 @@ impl Default for Prefs {
     }
 }
 
-#[derive(Default)]
-pub struct SettingsSheet {
-    pub open: bool,
+/// A label in a column `width` wide with its control beside it.
+fn labelled<R>(ui: &mut egui::Ui, label: &str, width: f32, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let p = sa_kit::pal(ui);
+    ui.horizontal(|ui| {
+        ui.set_min_height(sa_kit::CONTROL);
+        ui.spacing_mut().item_spacing.x = 0.0;
+        let g = sa_kit::line(ui, label, sa_kit::font(sa_kit::Face::Regular, 13.0), p.ink2, width - 8.0);
+        let (r, _) = ui.allocate_exact_size(egui::vec2(width, g.size().y), egui::Sense::hover());
+        ui.painter().galley(r.min, g, p.ink2);
+        ui.spacing_mut().item_spacing.x = 8.0;
+        add(ui)
+    })
+    .inner
 }
 
-impl SettingsSheet {
-    pub fn show(&mut self, _ctx: &Context, _p: &mut Prefs, _runner: &Runner) {}
+/// The part of a sheet inside `rect`, top down.
+fn part<R>(ui: &mut egui::Ui, rect: egui::Rect, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let l = egui::Layout::top_down(egui::Align::Min);
+    ui.scope_builder(egui::UiBuilder::new().max_rect(rect).layout(l), add).inner
+}
+
+/// A name inside a sentence.
+fn short(t: &str) -> String {
+    if t.chars().count() <= 24 {
+        t.to_owned()
+    } else {
+        t.chars().take(22).collect::<String>().trim_end().to_owned() + "…"
+    }
 }

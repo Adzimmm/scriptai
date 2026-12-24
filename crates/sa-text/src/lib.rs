@@ -17,7 +17,7 @@ pub use import::import_text;
 pub use pdf::import_pdf;
 pub use txt::write_txt;
 
-use sa_model::{Element, Project, TitlePage};
+use sa_model::{Element, Mark, MarkKind, Note, PaperColor, Project, TitlePage};
 
 #[cfg(not(target_os = "macos"))]
 pub fn import_pdf(_path: &std::path::Path) -> Result<Import, TextError> {
@@ -95,11 +95,44 @@ impl Import {
                 }
                 p.paras.push(para);
             }
+            // a line nobody decided on keeps a Note, so it can be found later
+            if !g.sure
+                && let Some(i) = p.paras.len().checked_sub(1)
+                && !g.parts.is_empty()
+                && !p.paras[i].text.is_empty()
+            {
+                let id = p.new_id();
+                let para = std::sync::Arc::make_mut(&mut p.paras[i]);
+                let note = Note {
+                    text: "Import: check this line".into(),
+                    color: PaperColor::Pink,
+                    done: false,
+                    created: std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map_or(0, |d| d.as_secs() as i64),
+                };
+                para.marks.push(Mark { id, start: 0, end: para.text.len(), kind: MarkKind::Note(note) });
+            }
         }
         if p.paras.is_empty() {
             return Project::blank(uid);
         }
         p.side = std::sync::Arc::new(sa_model::Side { title_page: self.title_page, ..Default::default() });
         p
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unsure_lines_carry_a_note() {
+        let mut i = import_text("INT. ROOM - DAY\n\nHe waits.", SourceKind::Text);
+        i.lines[1].sure = false;
+        let p = i.into_project("x");
+        assert_eq!(p.paras[1].marks.len(), 1);
+        assert_eq!(p.paras[1].marks[0].end, "He waits.".len());
+        assert!(p.paras[0].marks.is_empty());
     }
 }
