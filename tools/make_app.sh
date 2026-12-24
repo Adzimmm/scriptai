@@ -9,6 +9,8 @@ while (( $# )); do
   case $1 in --skip-build) SKIP=1;; --dest) DEST=$2; shift;; *) echo "unknown argument: $1"; exit 2;; esac; shift
 done
 cd "$ROOT"
+# no folder names of the computer it was built on inside the program
+export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo/registry/src=crates --remap-path-prefix=$HOME=/build"
 (( SKIP )) || CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-3} cargo build --release -p scriptai
 VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 BUILD=$(git rev-list --count HEAD)

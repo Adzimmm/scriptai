@@ -101,7 +101,7 @@ impl Breakdown {
         if self.uid != s.project().uid {
             *self = Breakdown { uid: s.project().uid.clone(), ..Breakdown::default() };
         }
-        ui.painter().rect_filled(all, 0.0, p.panel);
+        sa_kit::area(ui, all, sa_kit::Area::Panel);
         let top = Rect::from_min_size(all.min, vec2(all.width(), HEAD));
         ui.painter().hline(all.x_range(), top.bottom() - 0.5, Stroke::new(1.0, p.line));
         let body = all.with_min_y(top.bottom());

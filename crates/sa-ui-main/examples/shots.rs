@@ -33,6 +33,11 @@ fn main() {
     // the window
     shot("window", big, false, vec![], &sample);
     shot("window-dark", big, true, vec![], &sample);
+    sa_kit::set_glass(Some([0x2F, 0x86, 0xE8]));
+    shot("glass-ocean", big, false, vec![], &sample);
+    sa_kit::set_glass(Some([0xF2, 0x7A, 0x3D]));
+    shot("glass-sunset-dark", big, true, vec![], &sample);
+    sa_kit::set_glass(None);
     shot("window-small", small, false, vec![], &|| {
         let mut w = sample();
         w.completion = Some("PAK MAN");

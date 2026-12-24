@@ -1,6 +1,7 @@
-//! Colours and egui's style.
+//! Colours and egui's style, plain or as glass over a coloured light.
 
-use egui::{Color32, Context, CornerRadius, Shadow, Stroke, Ui, Visuals, vec2};
+use egui::{Color32, Context, CornerRadius, Rect, Shadow, Stroke, StrokeKind, Ui, Visuals, pos2, vec2};
+use std::sync::atomic::{AtomicU32, Ordering};
 
 const fn rgb(v: u32) -> Color32 {
     Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
@@ -144,11 +145,134 @@ impl Palette {
 
 /// The colours of this window.
 pub fn pal(ui: &Ui) -> Palette {
-    if ui.visuals().dark_mode { DARK } else { LIGHT }
+    palette(ui.visuals().dark_mode)
+}
+
+pub(crate) fn palette(dark: bool) -> Palette {
+    let plain = if dark { DARK } else { LIGHT };
+    match glass() {
+        None => plain,
+        Some(c) if dark => Palette {
+            desk: mix(rgb(0x0F0F13), c, 0.22),
+            panel: mix(rgb(0x1E1E22), c, 0.16),
+            raised: mix(rgb(0x2A2A2E), c, 0.14),
+            field: Color32::from_white_alpha(20),
+            ink3: rgb(0xA6A6A2),
+            edge: Color32::from_white_alpha(46),
+            line: Color32::from_white_alpha(26),
+            hover: Color32::from_white_alpha(16),
+            chosen: Color32::from_white_alpha(34),
+            ..plain
+        },
+        Some(c) => Palette {
+            desk: mix(rgb(0xF0F0F4), c, 0.26),
+            panel: mix(rgb(0xFBFBFD), c, 0.10),
+            raised: mix(rgb(0xFFFFFF), c, 0.05),
+            field: Color32::from_white_alpha(190),
+            ink2: rgb(0x4C4C4A),
+            ink3: rgb(0x5E5E5B),
+            edge: Color32::from_black_alpha(46),
+            line: Color32::from_black_alpha(26),
+            hover: Color32::from_black_alpha(14),
+            chosen: Color32::from_black_alpha(28),
+            ..plain
+        },
+    }
+}
+
+// ---- glass -----------------------------------------------------------------------------------------------------------
+
+/// The light behind the glass: 0 when it is off, else 0x01RRGGBB.
+static GLASS: AtomicU32 = AtomicU32::new(0);
+
+/// Turn the glass on with a colour, or off. `setup` must follow.
+pub fn set_glass(c: Option<[u8; 3]>) {
+    GLASS.store(c.map_or(0, |[r, g, b]| u32::from_be_bytes([1, r, g, b])), Ordering::Relaxed);
+}
+
+pub fn glass() -> Option<Color32> {
+    Some(GLASS.load(Ordering::Relaxed)).filter(|v| *v != 0).map(rgb)
+}
+
+fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
+    let m = |a: u8, b: u8| (f32::from(a) + (f32::from(b) - f32::from(a)) * t).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
+/// The parts of the window that lie under everything else.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Area {
+    Desk,
+    Panel,
+    /// A panel that floats as a sheet of glass of its own.
+    Pane,
+}
+
+/// Fill a part of the window. As glass, one light runs through all parts: each shows its own piece of it.
+pub fn area(ui: &Ui, rect: Rect, kind: Area) {
+    let dark = ui.visuals().dark_mode;
+    let p = palette(dark);
+    let Some(c) = glass() else {
+        ui.painter().rect_filled(rect, 0.0, if kind == Area::Desk { p.desk } else { p.panel });
+        return;
+    };
+    let window = ui.ctx().content_rect();
+    let hsva = egui::ecolor::Hsva::from(c);
+    let turned = |by: f32| Color32::from(egui::ecolor::Hsva { h: (hsva.h + by).rem_euclid(1.0), ..hsva });
+    // where each light stands in the window, how wide it is, its colour
+    let lights =
+        [(0.05, 0.0, 0.55, c), (1.0, 0.15, 0.5, turned(0.09)), (0.75, 1.05, 0.6, turned(-0.10)), (0.1, 1.0, 0.4, c)];
+    let (ground, most) = if dark { (rgb(0x0C0C10), 0.46) } else { (rgb(0xF4F4F8), 0.52) };
+    let at = |q: egui::Pos2| {
+        let (x, y) = ((q.x - window.left()) / window.width().max(1.0), (q.y - window.top()) / window.height().max(1.0));
+        lights.iter().fold(ground, |now, (lx, ly, wide, light)| {
+            let d = ((x - lx).powi(2) + (y - ly).powi(2)) / (wide * wide);
+            mix(now, *light, most * (-d * 1.6).exp())
+        })
+    };
+    let (across, down) = ((rect.width() / 60.0).ceil().max(1.0) as u32, (rect.height() / 60.0).ceil().max(1.0) as u32);
+    let mut mesh = egui::Mesh::default();
+    for j in 0..=down {
+        for i in 0..=across {
+            let t = vec2(i as f32 / across as f32, j as f32 / down as f32);
+            let q = rect.min + t * rect.size();
+            mesh.colored_vertex(q, at(q));
+            if i < across && j < down {
+                let k = j * (across + 1) + i;
+                mesh.add_triangle(k, k + 1, k + across + 1);
+                mesh.add_triangle(k + 1, k + across + 1, k + across + 2);
+            }
+        }
+    }
+    ui.painter().add(mesh);
+    let veil = Color32::from_white_alpha(if dark { 14 } else { 135 });
+    match kind {
+        Area::Desk => {}
+        Area::Panel => {
+            ui.painter().rect_filled(rect, 0.0, veil);
+        }
+        Area::Pane => {
+            let r = rect.shrink(4.0);
+            let round = CornerRadius::same(14);
+            let shadow = Shadow {
+                offset: [0, 2],
+                blur: 10,
+                spread: 0,
+                color: Color32::from_black_alpha(if dark { 70 } else { 22 }),
+            };
+            ui.painter().add(shadow.as_shape(r, round));
+            ui.painter().rect_filled(r, round, veil);
+            // the rim catches the light, most of all along the top
+            let rim = |a| Stroke::new(1.0, Color32::from_white_alpha(a));
+            ui.painter().rect_stroke(r, round, rim(if dark { 34 } else { 170 }), StrokeKind::Inside);
+            let top = [pos2(r.left() + 14.0, r.top() + 0.5), pos2(r.right() - 14.0, r.top() + 0.5)];
+            ui.painter().line_segment(top, rim(if dark { 70 } else { 255 }));
+        }
+    }
 }
 
 pub(crate) fn apply(ctx: &Context, dark: bool) {
-    let p = if dark { DARK } else { LIGHT };
+    let p = palette(dark);
     let mut v = if dark { Visuals::dark() } else { Visuals::light() };
     v.panel_fill = p.panel;
     v.window_fill = p.raised;

@@ -52,6 +52,9 @@ pub enum Look {
 pub struct Prefs {
     pub malay: bool,
     pub look: Look,
+    /// Panels of glass over a light of the writer's colour.
+    pub glass: bool,
+    pub ambience: [u8; 3],
     pub chatgpt: bool,
     /// The writer's name for new title pages.
     pub writer: String,
@@ -66,6 +69,8 @@ impl Default for Prefs {
         Prefs {
             malay: false,
             look: Look::Mac,
+            glass: false,
+            ambience: crate::settings::LIGHTS[0].1,
             chatgpt: false,
             writer: String::new(),
             letter: false,

@@ -62,7 +62,7 @@ impl ImportReview {
     pub fn show(&mut self, ui: &mut Ui, runner: &Runner, brain: Brain, buttons: bool) -> Option<Outcome> {
         let all = ui.max_rect();
         let p = pal(ui);
-        ui.painter().rect_filled(all, 0.0, p.panel);
+        sa_kit::area(ui, all, sa_kit::Area::Panel);
         self.take_answers(runner, ui.ctx());
         self.keys(ui);
 

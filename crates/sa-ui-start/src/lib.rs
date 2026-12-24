@@ -53,7 +53,7 @@ impl Start {
     pub fn show(&mut self, ui: &mut Ui, unsaved: &[Unsaved], recent: &[Recent], problem: Option<&str>) -> Vec<Event> {
         let mut out = Vec::new();
         let all = ui.max_rect();
-        ui.painter().rect_filled(all, 0.0, pal(ui).panel);
+        sa_kit::area(ui, all, sa_kit::Area::Panel);
         // a low window with many strips scrolls
         let need = self.top.max(TOP) + LEAST;
         if need > all.height() {
@@ -127,7 +127,14 @@ impl Start {
             }
         }
         let ground = Rect::from_min_max(all.min, pos2(all.right(), band));
-        ui.painter().set(desk, egui::epaint::RectShape::filled(ground, 0.0, p.desk));
+        ui.painter().set(
+            desk,
+            egui::epaint::RectShape::filled(
+                ground,
+                0.0,
+                if sa_kit::glass().is_some() { egui::Color32::TRANSPARENT } else { p.desk },
+            ),
+        );
 
         // old scripts, and bringing one in
         let low = column(band + 22.0, all.bottom() - FOOT);

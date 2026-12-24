@@ -1,9 +1,7 @@
 name: Windows
 
 on:
-  push:
-    branches: [main]
-    paths-ignore: ["docs/**", "**.md"]
+  # by hand: tools/make_windows.sh builds the installer on a Mac; this tries it on a real Windows
   workflow_dispatch:
 
 permissions:
@@ -29,9 +27,9 @@ jobs:
           $v = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages.Where({ $_.name -eq 'scriptai' }).version
           New-Item -ItemType Directory -Force dist\app | Out-Null
           Copy-Item target\release\scriptai.exe dist\app\ScriptAI.exe
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y | Out-Null }
-          & $iscc /Q "/DVersion=$v" tools\windows.iss
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis --no-progress -y | Out-Null }
+          & $nsis /V2 "/DVERSION=$v" tools\windows.nsi
           if ($LASTEXITCODE) { exit 1 }
           Compress-Archive dist\app\ScriptAI.exe, NOTICE "dist\ScriptAI-$v-windows-x64.zip"
       - uses: actions/upload-artifact@v4

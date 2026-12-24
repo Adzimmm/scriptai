@@ -9,6 +9,38 @@ use std::time::{Duration, Instant};
 
 const LABEL: f32 = 128.0;
 
+/// The colours offered for the light behind the glass.
+pub const LIGHTS: [(&str, [u8; 3]); 7] = [
+    ("Ocean", [0x2F, 0x86, 0xE8]),
+    ("Aurora", [0x1F, 0xB9, 0x8E]),
+    ("Sunset", [0xF2, 0x7A, 0x3D]),
+    ("Rose", [0xEA, 0x5A, 0x8C]),
+    ("Violet", [0x8B, 0x62, 0xEC]),
+    ("Gold", [0xDB, 0xA6, 0x2B]),
+    ("Graphite", [0x80, 0x86, 0x90]),
+];
+
+fn lights(ui: &mut egui::Ui, now: &mut [u8; 3]) {
+    let p = sa_kit::pal(ui);
+    for (name, c) in LIGHTS {
+        let name = tr(name);
+        let (rect, r) = ui.allocate_exact_size(vec2(20.0, 20.0), egui::Sense::click());
+        r.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, *now == c, name));
+        let [red, green, blue] = c;
+        ui.painter().circle_filled(rect.center(), 8.0, egui::Color32::from_rgb(red, green, blue));
+        if *now == c || r.hovered() || r.has_focus() {
+            let line = egui::Stroke::new(1.5, if *now == c { p.ink } else { p.ink3 });
+            ui.painter().circle_stroke(rect.center(), 10.0, line);
+        }
+        if sa_kit::tip(r, name, "").clicked() {
+            *now = c;
+        }
+    }
+    // any other colour
+    let r = ui.color_edit_button_srgb(now);
+    sa_kit::tip(r, tr("Your own colour"), "");
+}
+
 #[derive(Default)]
 pub struct SettingsSheet {
     pub open: bool,
@@ -85,7 +117,7 @@ impl SettingsSheet {
         let found = *self.found.get_or_insert_with(|| [Brain::Claude, Brain::ChatGpt].map(|b| runner.installed(b)));
         let mut open = true;
         let mut done = false;
-        sa_kit::sheet(ctx, "settings", vec2(480.0, 384.0), &mut open, |ui| {
+        sa_kit::sheet(ctx, "settings", vec2(500.0, 424.0), &mut open, |ui| {
             Frame::new().inner_margin(24.0).show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 10.0;
                 sa_kit::title(ui, tr("Settings"));
@@ -97,6 +129,14 @@ impl SettingsSheet {
                     let all =
                         [(Look::Mac, tr("Same as the Mac")), (Look::Light, tr("Light")), (Look::Dark, tr("Dark"))];
                     sa_kit::segmented(ui, &mut p.look, &all)
+                });
+                labelled(ui, tr("Liquid Glass"), LABEL, |ui| {
+                    ui.spacing_mut().item_spacing.x = 9.0;
+                    sa_kit::switch(ui, &mut p.glass, tr("Liquid Glass"));
+                    if p.glass {
+                        ui.add_space(6.0);
+                        lights(ui, &mut p.ambience);
+                    }
                 });
                 sa_kit::hairline(ui);
                 labelled(ui, tr("Your name"), LABEL, |ui| {
@@ -130,10 +170,10 @@ impl SettingsSheet {
         }
         let detail = match a.state {
             _ if !here => tr("Not on this Mac. Install it first.").to_owned(),
-            _ if a.sure => trf("Every app on this Mac that uses {} is logged out too.", &[&brain.name()]),
+            _ if a.sure => tr("Logs out your other apps too").to_owned(),
             _ if a.failed => tr("That did not work. Try again.").to_owned(),
             State::Unknown => tr("Checking…").to_owned(),
-            State::In => trf("Logged in. Uses your {} plan.", &[&brain.name()]),
+            State::In => tr("Logged in").to_owned(),
             State::Out => tr("Logged out").to_owned(),
             State::LoggingIn => tr("Log in goes on in your browser.").to_owned(),
             State::LoggingOut => tr("Logging out…").to_owned(),

@@ -104,7 +104,7 @@ impl Lane {
         out: &mut Vec<Event>,
     ) {
         let p = pal(ui);
-        ui.painter().rect_filled(rect, 0.0, p.panel);
+        sa_kit::area(ui, rect, sa_kit::Area::Panel);
         ui.painter().hline(rect.x_range(), rect.top() + 0.5, Stroke::new(1.0, p.line));
         if self.drag.is_some_and(|d| d.1 != now(s)) || ui.input(|i| i.key_pressed(Key::Escape)) {
             self.drag = None;

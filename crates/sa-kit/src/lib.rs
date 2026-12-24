@@ -15,7 +15,7 @@ pub mod widgets;
 pub use fonts::{Face, font, script};
 pub use icons::{Icon, icon, paint_icon};
 pub use lang::{Language, keys_text, language, set_language, tr, trf};
-pub use theme::{Palette, Who, pal};
+pub use theme::{Area, Palette, Who, area, glass, pal, set_glass};
 pub use widgets::*;
 
 /// Fonts and style, once per context; again when the Mac switches between light and dark.

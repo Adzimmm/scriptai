@@ -15,15 +15,21 @@ Next ideas: text put in by accessibility tools (AXSelectedText) is ignored by th
 again" on the page; Find "only this character".
 Decisions: the AI has no tools and no MCP (text in, JSON out); paragraph text never holds a line break.
 
-## Windows port (started 24 December 2026)
+## Windows (24 December 2026)
 
-Repository: github.com/Adzimmm/scriptai (private). Loop: `cargo check --target x86_64-pc-windows-msvc` on the Mac, then
-`.github/workflows/windows.yml` builds, tests, photographs the running app and makes the installer (Inno Setup).
+Repository: github.com/Adzimmm/scriptai (private). `tools/make_windows.sh` builds the installer and a zip on the Mac
+with Zig and NSIS. `.github/workflows/windows.yml` (started by hand) builds, installs, uses and photographs it on a real
+Windows, and runs the tests there; on 24 December GitHub refused to start it because of the account's billing.
 
-- [ ] sa-ai: `pipes.rs` (sockets + process group on macOS; pipes + threads + job object on Windows), finding `claude` and
-      `codex` on Windows without going through .cmd files, the environment they need, `Runner::sign_out`
-- [ ] folders through `dirs` (Documents/ScriptAI, %APPDATA%\ScriptAI); sa-file without inodes
-- [ ] sa-kit: Segoe UI Variable, icons from Segoe Fluent Icons / MDL2, "⌘⇧S" shown as "Ctrl+Shift+S"
-- [ ] sa-text: PDF text without PDFKit (feature `portable-pdf`, so that the Mac can run its tests)
-- [ ] app: `system.rs` instead of `mac.rs`; a menu bar drawn by the app where there is no system one; exe icon
-- [ ] Log out / Log in rows for Claude and ChatGPT in Settings and in the Assistant's menu
+Different on Windows: a menu bar drawn by the app (`menu.rs`), Ctrl for ⌘, Alt+1 to 5 for the views, Segoe UI and
+Segoe's symbols, PDF text through `pdf-extract` (its tests pass on the Mac with `--features portable-pdf`), files in
+Documents\ScriptAI and %APPDATA%\ScriptAI, `claude.exe`/`codex.exe` found in their installers' folders and npm's.
+
+Not proven: ScriptAI has never been run on Windows. To look at first: the icons, the menus with the keyboard, saving over
+an open file, recovery after a crash, Claude and ChatGPT, log in and log out.
+
+## Glass and log out (24 December 2026)
+
+Settings: Look (Same as the Mac, Light, Dark), Liquid Glass with seven colours or the writer's own, and Log in / Log out
+for Claude and ChatGPT (View > Light or Dark, View > Liquid Glass, Assistant > Log In or Log Out…). The glass is drawn by
+`sa_kit::area`: use it for every part of the window that lies under the rest, never `rect_filled(…, p.panel)`.

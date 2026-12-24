@@ -94,10 +94,9 @@ impl ScriptMap {
     /// The left panel, about 220 points wide.
     pub fn show(&mut self, ui: &mut Ui, s: &mut Session) -> Vec<Event> {
         let mut out = Vec::new();
-        let p = pal(ui);
         let panel = ui.available_rect_before_wrap();
         ui.allocate_rect(panel, Sense::hover());
-        ui.painter().rect_filled(panel, 0.0, p.panel);
+        sa_kit::area(ui, panel, sa_kit::Area::Pane);
         ui.spacing_mut().scroll.fade.strength = 0.0;
         if let Some(mut n) = self.left.take() {
             n.close(s);

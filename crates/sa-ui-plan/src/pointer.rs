@@ -1,6 +1,8 @@
 //! Where the pointer is while files are dragged in from Finder: macOS tells the window nothing about it then.
 
-use egui::{Context, Pos2, pos2};
+#[cfg(any(target_os = "macos", test))]
+use egui::pos2;
+use egui::{Context, Pos2};
 
 /// The pointer in the window, in points.
 #[cfg(target_os = "macos")]

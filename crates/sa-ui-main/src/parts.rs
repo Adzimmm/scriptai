@@ -205,7 +205,7 @@ pub fn show_said(ui: &mut Ui, said: &mut Option<Said>, rect: Rect, s: &mut Sessi
     }
     let Some(x) = said else { return };
     let p = pal(ui);
-    ui.painter().rect_filled(rect, CornerRadius::ZERO, p.panel);
+    sa_kit::area(ui, rect, sa_kit::Area::Panel);
     ui.painter().hline(rect.x_range(), rect.top() + 0.5, Stroke::new(1.0, p.line));
     let inside = rect.shrink2(vec2(16.0, 0.0));
     let y = rect.center().y - 0.5;

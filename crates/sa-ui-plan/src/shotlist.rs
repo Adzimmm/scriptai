@@ -78,7 +78,7 @@ impl ShotList {
         let p = pal(ui);
         let id = s.scenes()[scene].id;
         let number = s.scenes()[scene].number.clone();
-        ui.painter().rect_filled(rect, 0.0, p.panel);
+        sa_kit::area(ui, rect, sa_kit::Area::Panel);
         ui.painter().hline(rect.x_range(), rect.top() + 0.5, Stroke::new(1.0, p.line));
         let shots: Vec<Shot> = s.side().shots.iter().filter(|x| x.scene == id).cloned().collect();
         let waiting: Vec<u64> = ai.shots.iter().filter(|x| x.shot.scene == id).map(|x| x.id).collect();

@@ -32,8 +32,10 @@ pub fn toolbar(ui: &mut Ui, s: &mut Session, c: &mut Chrome, buttons: bool) -> V
     // not a stop for the Tab key: there is nothing to do here with it
     let back = ui.interact(bar, ui.scope_id().with("toolbar"), Sense::CLICK | Sense::DRAG);
     back.widget_info(|| WidgetInfo::labeled(Role::TitleBar, true, tr("Title bar")));
-    ui.painter().rect_filled(bar, 0.0, p.panel);
-    ui.painter().hline(bar.x_range(), bar.bottom() - 0.5, Stroke::new(1.0, p.line));
+    sa_kit::area(ui, bar, sa_kit::Area::Pane);
+    if sa_kit::glass().is_none() {
+        ui.painter().hline(bar.x_range(), bar.bottom() - 0.5, Stroke::new(1.0, p.line));
+    }
     if back.double_clicked() {
         let zoomed = ui.input(|i| i.viewport().maximized.unwrap_or(false));
         ui.ctx().send_viewport_cmd(ViewportCommand::Maximized(!zoomed));

@@ -142,7 +142,7 @@ impl Characters {
         if self.uid != s.project().uid {
             *self = Characters { uid: s.project().uid.clone(), ..Characters::default() };
         }
-        ui.painter().rect_filled(all, 0.0, p.panel);
+        sa_kit::area(ui, all, sa_kit::Area::Panel);
         let people = self.people(s);
         if !people.iter().any(|x| x.name == self.name) {
             self.name = people.first().map(|x| x.name.clone()).unwrap_or_default();

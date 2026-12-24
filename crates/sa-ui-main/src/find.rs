@@ -89,7 +89,7 @@ impl FindBar {
         let p = pal(ui);
         let h = if self.replace { 2.0 * ROW - 6.0 } else { ROW };
         let (bar, _) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::hover());
-        ui.painter().rect_filled(bar, 0.0, p.panel);
+        sa_kit::area(ui, bar, sa_kit::Area::Panel);
 
         let (field, with) = (ui.scope_id().with("find-text"), ui.scope_id().with("find-with"));
         if std::mem::take(&mut self.focus) {

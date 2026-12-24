@@ -534,7 +534,7 @@ pub fn context_menu<R>(on: &Response, width: f32, add: impl FnOnce(&mut Ui) -> R
 }
 
 fn menu_frame_ctx(ctx: &egui::Context) -> Frame {
-    menu_frame(&if ctx.global_style().visuals.dark_mode { crate::theme::DARK } else { crate::theme::LIGHT })
+    menu_frame(&crate::theme::palette(ctx.global_style().visuals.dark_mode))
 }
 
 /// The box of a menu or popover.
@@ -638,7 +638,7 @@ pub fn strip<R>(
 
 /// A sheet over the window: `add` gets its inside. Esc or a click outside gives `false` in `open`.
 pub fn sheet<R>(ctx: &egui::Context, name: &str, size: Vec2, open: &mut bool, add: impl FnOnce(&mut Ui) -> R) -> R {
-    let p = if ctx.global_style().visuals.dark_mode { crate::theme::DARK } else { crate::theme::LIGHT };
+    let p = crate::theme::palette(ctx.global_style().visuals.dark_mode);
     let screen = ctx.content_rect().size() - vec2(48.0, 48.0);
     let size = size.min(screen);
     let m = egui::Modal::new(Id::unique(("sheet", name)))

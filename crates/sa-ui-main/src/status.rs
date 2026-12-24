@@ -108,7 +108,7 @@ pub fn status_bar_in(ui: &mut Ui, s: &mut Session, view: View, completion: Optio
     // a panel keeps a point of the height for its line
     let high = ui.available_height().min(28.0);
     let (bar, _) = ui.allocate_exact_size(vec2(ui.available_width(), high), Sense::hover());
-    ui.painter().rect_filled(bar, 0.0, p.panel);
+    sa_kit::area(ui, bar, sa_kit::Area::Panel);
     let writing = view == View::Script;
     let f = || font(Face::Regular, 12.0);
     let (left, right, y) = (bar.left() + 16.0, bar.right() - 16.0, bar.center().y - 0.75);

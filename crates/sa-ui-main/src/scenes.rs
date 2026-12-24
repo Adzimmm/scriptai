@@ -140,7 +140,7 @@ impl Scenes {
         let p = pal(ui);
         let all = ui.available_rect_before_wrap();
         ui.allocate_rect(all, Sense::hover());
-        ui.painter().rect_filled(all, 0.0, p.panel);
+        sa_kit::area(ui, all, sa_kit::Area::Panel);
         ui.spacing_mut().scroll.fade.strength = 0.0;
         undo_keys(ui, s);
         self.seen.read(s);
@@ -640,7 +640,7 @@ impl Scenes {
 
     fn cards(&mut self, ui: &mut Ui, s: &mut Session, rows: &Rc<Vec<SceneRow>>, rect: Rect) -> Option<(usize, Todo)> {
         let p = pal(ui);
-        ui.painter().rect_filled(rect, 0.0, p.desk);
+        sa_kit::area(ui, rect, sa_kit::Area::Desk);
         ui.painter().hline(rect.x_range(), rect.top() + 0.5, Stroke::new(1.0, p.line));
         ui.shrink_clip_rect(rect.with_min_y(rect.top() + 1.0));
         let grid = Grid::new(rect.width());

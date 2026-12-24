@@ -605,3 +605,25 @@ fn real_program_answers() {
     let _ = std::fs::remove_dir_all(work);
     assert!(matches!(got.1, Ok(Reply::Text { evidence, .. }) if evidence.len() == 1));
 }
+
+#[test]
+fn log_out_is_told_from_logged_in() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = std::env::temp_dir().join(format!("sa-ai-account-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (program, login) = (dir.join("brain"), dir.join("login"));
+    std::fs::write(&login, "").unwrap();
+    let f = login.display();
+    let text = format!("#!/bin/sh\ncase \"$*\" in *status) test -e '{f}';; *logout) rm '{f}';; *) exit 9;; esac\n");
+    std::fs::write(&program, text).unwrap();
+    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let r = Runner { claude: Some(program.clone()), codex: Some(program), ..Runner::new(dir.join("work")) };
+    for b in [Brain::Claude, Brain::ChatGpt] {
+        std::fs::write(&login, "").unwrap();
+        assert!(r.signed_in(b));
+        r.sign_out(b).unwrap();
+        assert!(!r.signed_in(b));
+        assert!(r.sign_out(b).is_err(), "nobody to log out");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}

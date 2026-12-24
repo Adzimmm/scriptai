@@ -55,6 +55,8 @@ pub enum Cmd {
     ZoomIn,
     ZoomOut,
     ZoomReset,
+    LightDark,
+    Glass,
     // assistant
     Ask,
     Continue,
@@ -94,7 +96,10 @@ type Item = Option<(&'static str, &'static str, Cmd)>;
 
 fn always(c: Cmd) -> bool {
     use Cmd::*;
-    matches!(c, Settings | Quit | New | NewWindow | Open | Cut | Copy | Paste | SelectAll | Undo | Redo)
+    matches!(
+        c,
+        LightDark | Glass | Settings | Quit | New | NewWindow | Open | Cut | Copy | Paste | SelectAll | Undo | Redo
+    )
 }
 
 const FILE: &[Item] = &[
@@ -157,6 +162,9 @@ const VIEW: &[Item] = &[
     Some(("Zoom In", "Cmd+=", Cmd::ZoomIn)),
     Some(("Zoom Out", "Cmd+-", Cmd::ZoomOut)),
     Some(("Actual Size", "Cmd+0", Cmd::ZoomReset)),
+    None,
+    Some(("Light or Dark", "Cmd+Shift+L", Cmd::LightDark)),
+    Some(("Liquid Glass", "", Cmd::Glass)),
 ];
 const ASSISTANT: &[Item] = &[
     Some(("Message the Assistant", "Cmd+K", Cmd::Ask)),
@@ -356,7 +364,7 @@ mod on_pc {
         pub fn show(&mut self, ui: &mut egui::Ui) {
             let p = pal(ui);
             let rect = ui.max_rect();
-            ui.painter().rect_filled(rect, 0.0, p.panel);
+            sa_kit::area(ui, rect, sa_kit::Area::Panel);
             let open = MENUS.iter().any(|(n, _)| Popup::is_id_open(ui.ctx(), pop(n)));
             if !open && let Some(f) = ui.memory(|m| m.focused()) {
                 self.before = Some(f);

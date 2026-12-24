@@ -102,7 +102,7 @@ impl Board {
             self.view.show_all(room.size(), self.bounds(s));
         }
 
-        ui.painter().rect_filled(top, 0.0, pal(ui).panel);
+        sa_kit::area(ui, top, sa_kit::Area::Panel);
         self.top(ui, s, ai, top, &mut out);
         inside(ui, "table", room, Layout::top_down(Align::Min), |ui| {
             ui.shrink_clip_rect(room);
@@ -213,7 +213,7 @@ impl Board {
 
     fn table(&mut self, ui: &mut Ui, s: &mut Session, room: Rect, out: &mut Vec<Event>) {
         let p = pal(ui);
-        ui.painter().rect_filled(room, 0.0, p.desk);
+        sa_kit::area(ui, room, sa_kit::Area::Desk);
         ui.painter().hline(room.x_range(), room.top() + 0.5, Stroke::new(1.0, p.line));
         let desk = ui.interact(room, ui.scope_id().with("desk"), Sense::click_and_drag());
         desk.widget_info(|| WidgetInfo::labeled(Role::ScrollView, true, tr("Idea Board")));
@@ -794,7 +794,7 @@ impl Board {
 
     fn tray(&mut self, ui: &mut Ui, s: &mut Session, ai: &mut Ai, rect: Rect) {
         let p = pal(ui);
-        ui.painter().rect_filled(rect, 0.0, p.panel);
+        sa_kit::area(ui, rect, sa_kit::Area::Panel);
         ui.painter().vline(rect.left() + 0.5, rect.y_range(), Stroke::new(1.0, p.line));
         ui.painter().hline(rect.x_range(), rect.top() + 0.5, Stroke::new(1.0, p.line));
         let ticked = ai.cards.iter().filter(|c| c.keep).count();

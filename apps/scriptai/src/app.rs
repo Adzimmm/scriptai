@@ -319,6 +319,10 @@ impl App {
         match c {
             Cmd::Settings => return self.settings.open = true,
             Cmd::Quit => return self.quit(ctx),
+            Cmd::LightDark => {
+                return self.prefs.look = if self.dark == Some(true) { Look::Light } else { Look::Dark };
+            }
+            Cmd::Glass => return self.prefs.glass = !self.prefs.glass,
             Cmd::New => {
                 self.leave();
                 return;
@@ -478,7 +482,11 @@ impl App {
                 let f = plain(p.panel);
                 let shown =
                     Panel::right("assistant").default_size(280.0).size_range(250.0..=420.0).frame(f).resizable(true);
-                let events = shown.show(ui, |ui| self.assistant.show(ui, &mut d.s)).inner;
+                let events = shown.show(ui, |ui| {
+                    sa_kit::area(ui, ui.max_rect(), sa_kit::Area::Pane);
+                    self.assistant.show(ui, &mut d.s)
+                });
+                let events = events.inner;
                 for e in events {
                     match e {
                         sa_ui_assist::Event::Reveal => around.push(sa_ui_main::Event::Reveal),
@@ -493,21 +501,26 @@ impl App {
         }
         let mut planned = Vec::new();
         let mut asked = None;
-        egui::CentralPanel::default().frame(plain(p.desk)).show(ui, |ui| match self.chrome.view {
-            View::Scenes => around.extend(d.scenes.show(ui, &mut d.s)),
-            View::Board => planned = d.board.show(ui, &mut d.s, &mut self.plan_ai),
-            View::Breakdown => planned = d.breakdown.show(ui, &mut d.s, &mut self.plan_ai),
-            View::Characters => planned = d.characters.show(ui, &mut d.s, &mut self.plan_ai),
-            View::Script => {
-                if d.find.open {
-                    Panel::top("find").frame(plain(p.panel)).show(ui, |ui| around.extend(d.find.show(ui, &mut d.s)));
-                }
-                for e in d.canvas.show(ui, &mut d.s) {
-                    match e {
-                        sa_canvas::Event::Ask(f) => asked = Some(f),
-                        sa_canvas::Event::OpenNote(id) => {
-                            self.chrome.map = true;
-                            d.map.open_note(id);
+        egui::CentralPanel::default().frame(plain(p.desk)).show(ui, |ui| {
+            sa_kit::area(ui, ui.max_rect(), sa_kit::Area::Desk);
+            match self.chrome.view {
+                View::Scenes => around.extend(d.scenes.show(ui, &mut d.s)),
+                View::Board => planned = d.board.show(ui, &mut d.s, &mut self.plan_ai),
+                View::Breakdown => planned = d.breakdown.show(ui, &mut d.s, &mut self.plan_ai),
+                View::Characters => planned = d.characters.show(ui, &mut d.s, &mut self.plan_ai),
+                View::Script => {
+                    if d.find.open {
+                        Panel::top("find")
+                            .frame(plain(p.panel))
+                            .show(ui, |ui| around.extend(d.find.show(ui, &mut d.s)));
+                    }
+                    for e in d.canvas.show(ui, &mut d.s) {
+                        match e {
+                            sa_canvas::Event::Ask(f) => asked = Some(f),
+                            sa_canvas::Event::OpenNote(id) => {
+                                self.chrome.map = true;
+                                d.map.open_note(id);
+                            }
                         }
                     }
                 }
@@ -652,7 +665,8 @@ impl App {
         }
         self.plan_ai.brain = self.assistant.brain;
         if self.prefs != self.kept {
-            look_changed = self.prefs.look != self.kept.look;
+            look_changed = (self.prefs.look, self.prefs.glass, self.prefs.ambience)
+                != (self.kept.look, self.kept.glass, self.kept.ambience);
             sa_kit::set_language(if self.prefs.malay { Language::Malay } else { Language::English });
             self.kept = self.prefs.clone();
             let _ = std::fs::create_dir_all(&self.home.0);
@@ -671,6 +685,7 @@ impl App {
         };
         if self.dark != Some(dark) || look_changed {
             self.dark = Some(dark);
+            sa_kit::set_glass(self.prefs.glass.then_some(self.prefs.ambience));
             sa_kit::setup(ctx, dark);
             let t = match self.prefs.look {
                 Look::Mac => egui::SystemTheme::SystemDefault,
@@ -771,6 +786,8 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        // under everything: the thin gaps between panels show it
+        sa_kit::area(ui, ctx.content_rect(), sa_kit::Area::Desk);
         // room for the Mac's window buttons, which are on the toolbar
         let full = cfg!(not(target_os = "macos")) || ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
         #[cfg(not(target_os = "macos"))]

@@ -22,7 +22,7 @@ function Shot($name) {
 function Keys($k) { [System.Windows.Forms.SendKeys]::SendWait($k); Start-Sleep -Milliseconds 700 }
 
 $setup = (Get-ChildItem dist\ScriptAI-Setup-*.exe)[0].FullName
-Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
+Start-Process $setup '/S' -Wait
 $exe = "$env:LOCALAPPDATA\Programs\ScriptAI\ScriptAI.exe"
 if (-not (Test-Path $exe)) { throw 'not installed' }
 
