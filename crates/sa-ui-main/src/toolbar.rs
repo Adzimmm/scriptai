@@ -76,7 +76,7 @@ pub fn toolbar(ui: &mut Ui, s: &mut Session, c: &mut Chrome, buttons: bool) -> V
     let b = UiBuilder::new().id_salt("right").max_rect(area).layout(Layout::right_to_left(Align::Center));
     let right = ui.scope_builder(b, |ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
-        let r = Button::icon_only(Icon::SidebarRight, tr("Assistant")).tip(tr("Assistant"), "⌥⌘\\");
+        let r = Button::icon_only(Icon::SidebarRight, tr("Agent")).tip(tr("Agent"), "⌥⌘\\");
         if r.chosen(c.assistant).show(ui).clicked() {
             c.assistant = !c.assistant;
         }

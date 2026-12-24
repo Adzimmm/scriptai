@@ -22,7 +22,7 @@ Edit	Sunting
 Format	Format
 View	Paparan
 Full Screen	Skrin Penuh
-Assistant	Pembantu
+Agent	Agent
 Window	Tetingkap
 Minimize	Kecilkan
 Zoom	Zum
@@ -58,7 +58,7 @@ Focus Mode	Mod Fokus
 Zoom In	Besarkan
 Zoom Out	Kecilkan Paparan
 Actual Size	Saiz Sebenar
-Message the Assistant	Tulis kepada Pembantu
+Message the Agent	Tulis kepada Agent
 Continue	Sambung
 Rewrite	Tulis Semula
 Clean Up Text	Kemaskan Teks
@@ -197,7 +197,6 @@ What should happen next? (optional)	Apa berlaku seterusnya? (pilihan)
 Shorter, more tense… (optional)	Lebih pendek, lebih tegang… (pilihan)
 Anything to look out for? (optional)	Ada yang perlu diberi perhatian? (pilihan)
 Ask about the script…	Tanya tentang skrip…
-Message to the Assistant	Mesej kepada Pembantu
 This script is Private. Nothing in it is sent to Claude or ChatGPT.	Skrip ini Peribadi. Tiada isinya dihantar kepada Claude atau ChatGPT.
 Change in Script Info…	Ubah dalam Maklumat Skrip…
 {} and {}	{} dan {}
@@ -505,7 +504,7 @@ Draft 2 done	Draf 2 siap
 This is “{}” again. The script from before is in the list, and ⌘Z brings it back.	Ini “{}” semula. Skrip sebelum ini ada dalam senarai, dan ⌘Z mengembalikannya.
 The last 50 automatic versions are kept. Named ones are never removed.	50 versi automatik terakhir disimpan. Yang bernama tidak pernah dibuang.
 Private	Peribadi
-No text of this script goes to the AI: the Assistant, Rewrite and Clean Up Text are off. Writing, export and versions work as usual.	Tiada teks skrip ini dihantar kepada AI: Pembantu, Tulis Semula dan Kemaskan Teks dimatikan. Menulis, eksport dan versi berfungsi seperti biasa.
+No text of this script goes to the AI: the Agent is off. Writing, export and versions work as usual.	Tiada teks skrip ini dihantar kepada AI: Agent dimatikan. Menulis, eksport dan versi berfungsi seperti biasa.
 Today	Hari ini
 Yesterday	Semalam
 Before accepting AI text	Sebelum menerima teks AI
@@ -738,3 +737,9 @@ Graphite	Grafit
 Your own colour	Warna sendiri
 Logs out your other apps too	App lain turut dilog keluar
 Logged in	Sudah log masuk
+Continue the script from my cursor.	Sambung skrip dari kursor aku.
+Rewrite the lines I selected.	Tulis semula baris yang aku pilih.
+Put each line I selected in the right Element. Keep the words.	Letak setiap baris yang aku pilih dalam Elemen yang betul. Kekalkan ayatnya.
+Close this import?	Tutup import ini?
+What you changed in its lines is lost. The old file stays as it is.	Pembetulan pada barisnya akan hilang. Fail lama kekal seperti asal.
+The file was saved again after this work, so this opens as a script of its own.	Fail itu disimpan semula selepas kerja ini, jadi ini dibuka sebagai skrip berasingan.

@@ -1,6 +1,6 @@
 # State of the build (24 December 2026)
 
-Working and installed: Start, writing page, Script Map, Scenes, Assistant, Import, Export, Script Info and versions,
+Working and installed: Start, writing page, Script Map, Scenes, Agent, Import, Export, Script Info and versions,
 Settings, Board and Storyline, Breakdown and Shot List, Characters, English and Malay (`tools/strings.py` lists texts with
 no Malay line).
 
@@ -34,7 +34,7 @@ The panel and brain of the family's other apps (`../adzim-agent`, needed beside 
 the tool server the brain starts; it reaches the open window through a local connection with a password
 (`apps/scriptai/src/agent.rs`). The tools are in `sa-session/src/agent.rs`: each change is one Undo step, and paragraphs
 the writer changed since the Agent read them are refused. Unlike in the other apps the brain has no shell and no files
-but the attached ones, because scripts from other people may carry instructions. On Windows it needs Python on the PC.
+but the attached ones, because scripts from other people may carry instructions. On Windows the setup brings uv.exe, which gets Python the first time the Agent is opened.
 
 ## The super (24 December 2026)
 
@@ -44,5 +44,5 @@ stays there. A click or a key sends it on; opening a file at once skips it (`sa-
 ## Glass and log out (24 December 2026)
 
 Settings: Look (Same as the Mac, Light, Dark), Liquid Glass (always on, no switch) in seven colours or the writer's own, and Log in / Log out
-for Claude and ChatGPT (View > Light or Dark, Assistant > Log In or Log Out…). The glass is drawn by
+for Claude and ChatGPT (View > Light or Dark, Agent > Log In or Log Out…). The glass is drawn by
 `sa_kit::area`: use it for every part of the window that lies under the rest, never `rect_filled(…, p.panel)`.

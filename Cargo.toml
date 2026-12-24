@@ -27,7 +27,6 @@ sa-canvas = { path = "crates/sa-canvas" }
 sa-ui-start = { path = "crates/sa-ui-start" }
 sa-ui-files = { path = "crates/sa-ui-files" }
 sa-ui-main = { path = "crates/sa-ui-main" }
-sa-ui-assist = { path = "crates/sa-ui-assist" }
 sa-ui-plan = { path = "crates/sa-ui-plan" }
 
 # the Agent panel and brain the family of apps shares, beside this repo

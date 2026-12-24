@@ -11,7 +11,9 @@ use std::time::Duration;
 /// The app may be started from Finder or the Start menu, where PATH may hold only the system's folders.
 fn folders() -> Vec<PathBuf> {
     let home = std::env::home_dir().unwrap_or_default();
-    let mut v = vec![home.join(".local/bin")];
+    let mut v: Vec<PathBuf> =
+        std::env::current_exe().ok().and_then(|e| tools_beside(e.parent()?)).into_iter().collect();
+    v.push(home.join(".local/bin"));
     if cfg!(windows) {
         for (k, d) in
             [("LOCALAPPDATA", "Programs/claude"), ("LOCALAPPDATA", "Microsoft/WinGet/Links"), ("APPDATA", "npm")]
@@ -30,6 +32,13 @@ fn folders() -> Vec<PathBuf> {
     let mut seen = std::collections::HashSet::new();
     v.retain(|p| seen.insert(p.clone()));
     v
+}
+
+/// The tools that came with the app, or in AI Suite those all its apps share, beside their folders. The Agent's panel
+/// looks in the same order.
+fn tools_beside(app: &Path) -> Option<PathBuf> {
+    let places = [Some(app), app.parent()];
+    places.into_iter().flatten().map(|p| p.join("tools")).find(|t| t.join("uv.exe").is_file())
 }
 
 /// The folders the programs are looked for in, as a PATH.

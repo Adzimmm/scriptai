@@ -1,7 +1,8 @@
 # ScriptAI
 
 A light, native app for Mac and Windows, for writing film, drama and video scripts, in Rust.
-You type the story; the app handles the format. The AI only suggests: nothing changes until you press Accept.
+You type the story; the app handles the format. The Agent (Claude or ChatGPT, with the writer's own account) works on the script through its own tools; each change is one Undo.
+It cannot read other files or run programs, and a script marked private never goes to it.
 
 * Build and install on a Mac: `tools/make_app.sh`
 * The Windows installer, built on a Mac: `tools/make_windows.sh`

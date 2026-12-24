@@ -61,8 +61,6 @@ pub enum Cmd {
     Continue,
     Rewrite,
     CleanUp,
-    AskScript,
-    NextSuggestion,
 }
 
 static CHOSEN: Mutex<Vec<Cmd>> = Mutex::new(Vec::new());
@@ -152,7 +150,7 @@ const VIEW: &[Item] = &[
     Some(("Characters", "Ctrl+5", Cmd::Characters)),
     None,
     Some(("Script Map", "Cmd+\\", Cmd::Map)),
-    Some(("Assistant", "Cmd+Alt+\\", Cmd::Assistant)),
+    Some(("Agent", "Cmd+Alt+\\", Cmd::Assistant)),
     Some(("Focus Mode", "Cmd+Shift+F", Cmd::Focus)),
     None,
     Some(("Zoom In", "Cmd+=", Cmd::ZoomIn)),
@@ -162,14 +160,11 @@ const VIEW: &[Item] = &[
     Some(("Light or Dark", "Cmd+Shift+L", Cmd::LightDark)),
 ];
 const ASSISTANT: &[Item] = &[
-    Some(("Message the Assistant", "Cmd+K", Cmd::Ask)),
+    Some(("Message the Agent", "Cmd+K", Cmd::Ask)),
     None,
     Some(("Continue", "", Cmd::Continue)),
     Some(("Rewrite", "", Cmd::Rewrite)),
     Some(("Clean Up Text", "", Cmd::CleanUp)),
-    Some(("Ask the Script", "", Cmd::AskScript)),
-    None,
-    Some(("Next Suggestion", "Cmd+Alt+Down", Cmd::NextSuggestion)),
     None,
     Some(("Log In or Log Out…", "", Cmd::Settings)),
 ];
@@ -263,7 +258,7 @@ mod on_mac {
                 &PredefinedMenuItem::separator(),
                 &PredefinedMenuItem::fullscreen(Some(tr("Full Screen"))),
             ]);
-            self.sub(tr("Assistant"), ASSISTANT);
+            self.sub(tr("Agent"), ASSISTANT);
             let w = Submenu::new(tr("Window"), true);
             let _ = w.append_items(&[
                 &PredefinedMenuItem::minimize(Some(tr("Minimize"))),
@@ -283,14 +278,8 @@ mod on_pc {
 
     const APP: &[Item] =
         &[Some(("Settings…", "Cmd+,", Cmd::Settings)), None, Some(("Quit ScriptAI", "Cmd+Q", Cmd::Quit))];
-    const MENUS: [(&str, &[Item]); 6] = [
-        ("ScriptAI", APP),
-        ("File", FILE),
-        ("Edit", EDIT),
-        ("Format", FORMAT),
-        ("View", VIEW),
-        ("Assistant", ASSISTANT),
-    ];
+    const MENUS: [(&str, &[Item]); 6] =
+        [("ScriptAI", APP), ("File", FILE), ("Edit", EDIT), ("Format", FORMAT), ("View", VIEW), ("Agent", ASSISTANT)];
 
     /// "Cmd+Shift+S" as keys here. The Mac's Ctrl+1 to 5 are Alt+1 to 5, as Ctrl+1 is taken.
     fn keys(k: &str) -> Option<(Key, bool, bool, bool)> {

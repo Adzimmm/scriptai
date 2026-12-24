@@ -17,6 +17,8 @@ const PAUSE: Duration = Duration::from_secs(300);
 /// What the Agent has seen of one open script.
 #[derive(Default)]
 pub struct Agent {
+    /// It has asked which script is open. Ids of another script mean nothing here.
+    met: bool,
     seen: HashMap<Id, u64>,
     changed: Option<Instant>,
 }
@@ -36,7 +38,7 @@ pub fn agent_tools() -> Value {
         tool(
             "get_script",
             "The open script: title, length, and every scene with its number, first paragraph's id, page, \
-            seconds, summary and characters. Start here.",
+            seconds, summary and characters; the paragraph with the writer's cursor, and what they selected. Start here.",
             json!({}),
             &[]
         ),
@@ -72,17 +74,38 @@ pub fn agent_tools() -> Value {
             json!({"paragraph": id("Paragraph id"), "text": text("The note")}),
             &["paragraph", "text"]
         ),
+        tool(
+            "read_attachment",
+            "The text of a file the writer attached, when it is a script or a document (PDF with text, \
+            Word, Final Draft, Fountain, plain text).",
+            json!({"name": text("The attached file's name")}),
+            &["name"]
+        ),
         tool("set_title", "Change the script's title.", json!({"title": text("The title")}), &["title"]),
     ])
 }
 
 impl Agent {
+    /// The Agent knows something of this script.
+    pub fn has_read(&self) -> bool {
+        self.met
+    }
+
     /// Run one tool. The error is for the Agent to read.
     pub fn call(&mut self, s: &mut Session, tool: &str, a: &Value) -> Result<Value, String> {
         if s.is_private() {
             return Err(
                 "The writer marked this script private: AI may not read or change it. They can change that in \
                         Script Info."
+                    .into(),
+            );
+        }
+        if tool == "get_script" {
+            self.met = true;
+        } else if !self.met {
+            return Err(
+                "The writer has opened another script since. Call get_script to see which, and check that the \
+                        request is still about it."
                     .into(),
             );
         }
@@ -216,8 +239,10 @@ fn overview(s: &Session) -> Value {
                 "seconds": r.seconds.round(), "summary": r.summary, "characters": r.names})
         })
         .collect();
+    let (a, b) = (s.selection().start().para, s.selection().end().para);
+    let selected = (!s.selection().is_empty()).then(|| json!({"first": s.paras()[a].id.0, "last": s.paras()[b].id.0}));
     json!({"title": s.title(), "pages": s.layout().pages.len(), "seconds": s.total_seconds().round(),
-        "paragraphs": s.paras().len(), "cursor": s.para().id.0, "scenes": scenes})
+        "paragraphs": s.paras().len(), "cursor": s.para().id.0, "selected": selected, "scenes": scenes})
 }
 
 fn place(s: &Session, a: &Value, key: &str) -> Result<usize, String> {
@@ -260,6 +285,7 @@ mod tests {
     #[test]
     fn it_reads_changes_and_undoes() {
         let (mut s, mut g) = (Session::sample(), Agent::default());
+        g.call(&mut s, "get_script", &json!({})).unwrap();
         let before = texts(&s);
         let cursor = s.para().id;
         let r = g.call(&mut s, "read_script", &json!({})).unwrap();
@@ -284,6 +310,7 @@ mod tests {
     #[test]
     fn the_writers_newer_words_are_safe() {
         let (mut s, mut g) = (Session::sample(), Agent::default());
+        g.call(&mut s, "get_script", &json!({})).unwrap();
         let (i, id) = (s.cursor().para, s.para().id.0);
         let change = json!({"first": id, "last": id, "paragraphs": []});
         assert!(g.call(&mut s, "replace_paragraphs", &change).is_err(), "not read");
@@ -298,6 +325,7 @@ mod tests {
     #[test]
     fn a_whole_script_can_go_and_a_private_one_is_closed() {
         let (mut s, mut g) = (Session::sample(), Agent::default());
+        g.call(&mut s, "get_script", &json!({})).unwrap();
         g.call(&mut s, "read_script", &json!({})).unwrap();
         let (a, b) = (s.paras()[0].id.0, s.paras().last().unwrap().id.0);
         g.call(&mut s, "replace_paragraphs", &json!({"first": a, "last": b, "paragraphs": []})).unwrap();
@@ -306,5 +334,14 @@ mod tests {
         assert_eq!(texts(&s), ["Mula."]);
         s.edit_side("x", |x| x.settings.private = true);
         assert!(g.call(&mut s, "get_script", &json!({})).is_err());
+    }
+
+    #[test]
+    fn another_script_is_not_changed_by_mistake() {
+        let (mut s, mut g) = (Session::sample(), Agent::default());
+        let add = json!({"paragraphs": [{"element": "Action", "text": "Mula."}]});
+        assert!(g.call(&mut s, "insert_paragraphs", &add).is_err());
+        g.call(&mut s, "get_script", &json!({})).unwrap();
+        assert!(g.call(&mut s, "insert_paragraphs", &add).is_ok());
     }
 }

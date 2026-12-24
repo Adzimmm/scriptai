@@ -171,6 +171,11 @@ pub fn recover(u: &Unsaved) -> Result<Opened, FileError> {
                 bundle.media = file.bundle.media;
                 read_only = file.read_only;
                 repaired.extend(file.repaired);
+                // somebody went on working in the file after the crash: this older work must not go over it
+                if file.stamp.is_some_and(|t| t.modified / 1_000_000 > i128::from(r.last_ms) + 2000) {
+                    repaired
+                        .push("The file was saved again after this work, so this opens as a script of its own.".into());
+                }
             }
             Err(_) => {
                 repaired.push("The file could not be read, so old versions and pictures are not included.".to_owned())

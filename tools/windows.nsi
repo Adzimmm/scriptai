@@ -34,13 +34,19 @@ Section
   ; a running ScriptAI keeps its file: ask, never kill, since it may hold unsaved work
   again:
   ClearErrors
+  SetOverwrite try
   File "..\dist\app\ScriptAI.exe"
+  SetOverwrite on
   IfErrors 0 written
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "ScriptAI is open. Close it, then press Retry." /SD IDCANCEL IDRETRY again
     Abort
   written:
-  SetOutPath "$INSTDIR\agent"
-  File "..\dist\app\agent\*.*"
+  ; all of it anew: a file of an older version must not stay beside the new ones
+  RMDir /r "$INSTDIR\adzim"
+  SetOutPath "$INSTDIR\adzim"
+  File /r "..\dist\app\adzim\*.*"
+  SetOutPath "$INSTDIR\tools"
+  File "..\dist\app\tools\uv.exe"
   SetOutPath "$INSTDIR"
   File /oname=NOTICE.txt "..\NOTICE"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -64,13 +70,17 @@ SectionEnd
 
 ; The scripts, the settings and the backups stay.
 Section Uninstall
+  gone:
+  ClearErrors
   Delete "$INSTDIR\ScriptAI.exe"
+  IfErrors 0 free
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "ScriptAI is open. Close it, then press Retry." /SD IDCANCEL IDRETRY gone
+    Abort
+  free:
   Delete "$INSTDIR\NOTICE.txt"
-  Delete "$INSTDIR\agent\kraf_otak.py"
-  Delete "$INSTDIR\agent\agent_jobs.py"
-  Delete "$INSTDIR\agent\SCRIPTAI.md"
-  RMDir /r "$INSTDIR\agent\__pycache__"
-  RMDir "$INSTDIR\agent"
+  Delete "$INSTDIR\tools\uv.exe"
+  RMDir "$INSTDIR\tools"
+  RMDir /r "$INSTDIR\adzim"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\ScriptAI.lnk"

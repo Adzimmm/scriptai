@@ -142,6 +142,13 @@ impl ScriptInfo {
         out
     }
 
+    /// Before saving or closing: what is still being typed counts.
+    pub fn finish(&mut self, s: &mut Session) {
+        if self.was_open {
+            self.keep(s);
+        }
+    }
+
     /// Put what is typed into the script, one Undo step for each field that changed.
     fn keep(&mut self, s: &mut Session) {
         if s.is_read_only() {
@@ -367,9 +374,8 @@ fn private(ui: &mut Ui, s: &mut Session) {
         }
         ui.with_layout(Layout::left_to_right(Align::Center), |ui| sa_kit::strong(ui, tr("Private")));
     });
-    let what = tr(
-        "No text of this script goes to the AI: the Assistant, Rewrite and Clean Up Text are off. Writing, export and versions work as usual.",
-    );
+    let what =
+        tr("No text of this script goes to the AI: the Agent is off. Writing, export and versions work as usual.");
     ui.set_max_width(size.x - 60.0);
     let c = pal(ui).ink2;
     sa_kit::paragraph(ui, what, 12.0, c);

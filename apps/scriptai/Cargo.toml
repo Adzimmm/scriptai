@@ -21,7 +21,6 @@ sa-canvas.workspace = true
 sa-ui-start.workspace = true
 sa-ui-files.workspace = true
 sa-ui-main.workspace = true
-sa-ui-assist.workspace = true
 sa-ui-plan.workspace = true
 adzim-agent.workspace = true
 eframe.workspace = true

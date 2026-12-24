@@ -47,7 +47,8 @@ impl Session {
 
     /// The import screen's result, as a script of its own.
     pub fn from_import(i: sa_text::Import) -> Session {
-        Session::new(i.into_project(&new_uid()))
+        // it is in no file yet, so closing it must ask
+        Session::from_project(i.into_project(&new_uid()))
     }
 
     /// A project from another file format (FDX, Fountain) with no `.scriptai` file yet.

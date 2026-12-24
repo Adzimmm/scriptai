@@ -11,19 +11,28 @@ use std::hash::{BuildHasher, Hasher};
 use std::io::{BufRead, BufReader, Result, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, channel, sync_channel};
 use std::time::Duration;
 
 const FILE: &str = "connection.json";
 
 /// One tool to run, and where its answer goes.
-type Ask = (String, Value, SyncSender<std::result::Result<Value, String>>);
+struct Ask {
+    tool: String,
+    args: Value,
+    answer: SyncSender<std::result::Result<Value, String>>,
+    /// Nobody waits for the answer any more: it must not be run late, the Agent may have asked again.
+    dropped: Arc<AtomicBool>,
+}
 
 pub struct Link {
     asks: Receiver<Ask>,
+    next: Vec<Ask>,
     pub agent: Agent,
     /// Held while this window has the Agent's folder.
-    _lock: Option<std::fs::File>,
+    _lock: std::fs::File,
 }
 
 impl Link {
@@ -37,29 +46,49 @@ impl Link {
         // each window has its own chat: the first the lasting one, others one that goes with them
         let first = home.join("agent");
         std::fs::create_dir_all(&first)?;
+        let others = home.join("agent-windows");
+        clear_old(&others);
         let lock = std::fs::File::create(first.join("lock"))?;
-        let (dir, lock) = match lock.try_lock() {
-            Ok(()) => (first, Some(lock)),
-            Err(_) => (home.join("agent-windows").join(std::process::id().to_string()), None),
+        let (dir, lock) = if lock.try_lock().is_ok() {
+            // a chat left by a crash
+            for f in ["state.json", "sessions.json"] {
+                let _ = std::fs::remove_file(first.join(f));
+            }
+            (first, lock)
+        } else {
+            let dir = others.join(std::process::id().to_string());
+            std::fs::create_dir_all(&dir)?;
+            let _ = std::fs::copy(first.join("settings.json"), dir.join("settings.json"));
+            let lock = std::fs::File::create(dir.join("lock"))?;
+            let _ = lock.try_lock();
+            (dir, lock)
         };
-        std::fs::create_dir_all(&dir)?;
         let listener = TcpListener::bind(("127.0.0.1", 0))?;
         let password = password();
         let about = json!({"port": listener.local_addr()?.port(), "password": password}).to_string();
         write_private(&dir.join(FILE), &about)?;
         let (tx, asks) = channel::<Ask>();
         let wake = ctx.clone();
+        let attached = dir.join("work").join("attached");
         std::thread::spawn(move || {
             for c in listener.incoming().flatten() {
-                let (tx, wake, password) = (tx.clone(), wake.clone(), password.clone());
+                let (tx, wake, password, attached) = (tx.clone(), wake.clone(), password.clone(), attached.clone());
                 std::thread::spawn(move || {
                     let _ = serve(c, &password, |name, args| {
+                        if name == "read_attachment" {
+                            return attachment(&attached, args["name"].as_str().unwrap_or_default());
+                        }
                         let (answer, got) = sync_channel(1);
                         let gone = || "ScriptAI is closing.".to_owned();
-                        tx.send((name, args, answer)).map_err(|_| gone())?;
+                        let dropped = Arc::new(AtomicBool::new(false));
+                        let ask = Ask { tool: name, args, answer, dropped: dropped.clone() };
+                        tx.send(ask).map_err(|_| gone())?;
                         wake.request_repaint();
                         // a dialog of the system may hold the window for a while
-                        got.recv_timeout(Duration::from_secs(120)).map_err(|_| "ScriptAI is busy.".to_owned())?
+                        got.recv_timeout(Duration::from_secs(120)).unwrap_or_else(|_| {
+                            dropped.store(true, Ordering::SeqCst);
+                            Err("ScriptAI is busy with a dialog. Nothing was changed.".to_owned())
+                        })
                     });
                 });
             }
@@ -70,17 +99,59 @@ impl Link {
             out: sa_file::documents(),
             path: sa_ai::search_path(),
         });
-        Ok(Link { asks, agent: Agent::default(), _lock: lock })
+        Ok(Link { asks, next: Vec::new(), agent: Agent::default(), _lock: lock })
+    }
+
+    /// Something is asked: put what is being typed in a field into the script first.
+    pub fn waiting(&mut self) -> bool {
+        self.next.extend(self.asks.try_iter());
+        !self.next.is_empty()
     }
 
     /// Run what the Agent asked for since the last frame.
     pub fn tick(&mut self, mut script: Option<&mut Session>) {
-        while let Ok((tool, args, answer)) = self.asks.try_recv() {
+        if self.agent.has_read() && script.as_ref().is_some_and(|s| s.is_private()) {
+            // marked private after the Agent read it: the conversation goes, with what it remembers
+            adzim_agent::forget("ScriptAI");
+            self.agent = Agent::default();
+        }
+        self.next.extend(self.asks.try_iter());
+        for Ask { tool, args, answer, dropped } in std::mem::take(&mut self.next) {
+            if dropped.load(Ordering::SeqCst) {
+                continue;
+            }
             let r = match script.as_deref_mut() {
                 Some(s) => self.agent.call(s, &tool, &args),
                 None => Err("No script is open. Ask the writer to open one or start a new one.".into()),
             };
             let _ = answer.send(r);
+        }
+    }
+}
+
+/// The text of an attached file. Only of the folder the brain copies them to.
+fn attachment(folder: &Path, name: &str) -> std::result::Result<Value, String> {
+    let file = Path::new(name).file_name().map(|n| folder.join(n)).filter(|p| p.is_file());
+    let file = file.ok_or("No file with this name is attached.")?;
+    let script = match crate::doc::load(&file)? {
+        crate::doc::Loaded::Script { session, .. } => *session,
+        crate::doc::Loaded::Import(i) => Session::from_import(i),
+    };
+    if script.is_private() {
+        return Err("The writer marked this script private.".into());
+    }
+    let text: Vec<_> = script.paras().iter().map(|p| p.text.as_str()).collect();
+    let text = text.join("\n");
+    let short: String = text.chars().take(200_000).collect();
+    Ok(json!({"cut": short.len() < text.len(), "text": short}))
+}
+
+/// Folders of second windows that are gone.
+fn clear_old(folder: &Path) {
+    for d in std::fs::read_dir(folder).into_iter().flatten().flatten().map(|e| e.path()) {
+        let free = std::fs::File::open(d.join("lock")).map_or(true, |f| f.try_lock().is_ok());
+        if free {
+            let _ = std::fs::remove_dir_all(&d);
         }
     }
 }

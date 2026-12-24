@@ -149,7 +149,8 @@ impl Writer {
             },
         );
         let mut temp = Temp(util::temp_beside(&self.at), false);
-        let mut f = OpenOptions::new().append(true).create_new(true).open(&temp.0)?;
+        // Windows locks only a file that may also be read
+        let mut f = OpenOptions::new().read(true).append(true).create_new(true).open(&temp.0)?;
         // a disk without locks still keeps the journal
         let _ = f.try_lock();
         f.write_all(&data)?;

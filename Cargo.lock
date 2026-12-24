@@ -3383,19 +3383,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "sa-ui-assist"
-version = "0.1.1"
-dependencies = [
- "egui",
- "sa-ai",
- "sa-element",
- "sa-kit",
- "sa-model",
- "sa-page",
- "sa-session",
-]
-
-[[package]]
 name = "sa-ui-files"
 version = "0.1.1"
 dependencies = [
@@ -3497,7 +3484,6 @@ dependencies = [
  "sa-model",
  "sa-session",
  "sa-text",
- "sa-ui-assist",
  "sa-ui-files",
  "sa-ui-main",
  "sa-ui-plan",

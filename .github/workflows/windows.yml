@@ -1,3 +1,4 @@
+# Does not build as it is: it needs adzim-agent beside this repo, its brain files and uv.exe. Use tools/make_windows.sh.
 name: Windows
 
 on:

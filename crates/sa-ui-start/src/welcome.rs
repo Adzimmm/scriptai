@@ -2,8 +2,8 @@
 //! templates and stays there. A click or a key sends it on its way.
 
 use egui::emath::TSTransform;
-use egui::{Align2, Id, Order, Pos2, Sense, Shape, Ui, pos2, vec2};
-use sa_kit::{Area, Face, font, line, pal, script};
+use egui::{Id, Order, Pos2, Sense, Shape, Ui, pos2, vec2};
+use sa_kit::{Area, Face, font, line, pal};
 
 const WORDS: &str = "Welcome to ScriptAI";
 /// Its letters at rest.
@@ -61,10 +61,6 @@ impl Welcome {
             let large = (rect.width() / 20.0).clamp(34.0, 60.0);
             let g = line(ui, WORDS, font(Face::Semibold, large), p.ink, rect.width() - 48.0);
             let middle = rect.center() + vec2(0.0, (1.0 - come) * 10.0);
-            // the way a script writes it
-            let over = pos2(middle.x, middle.y - g.size().y / 2.0 - 10.0);
-            ui.set_opacity(come * (1.0 - t * 3.0).max(0.0));
-            ui.painter().text(over, Align2::CENTER_BOTTOM, "SUPER:", script(15.0), p.ink2);
             ui.set_opacity(if rest.is_some() { come } else { come * (1.0 - go) });
             let to = rest.unwrap_or(middle);
             let scale = if rest.is_some() { 1.0 + (SIZE / large - 1.0) * go } else { 1.0 };

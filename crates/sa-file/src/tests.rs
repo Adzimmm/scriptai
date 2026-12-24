@@ -5,7 +5,7 @@ use std::fs;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 struct Dir(PathBuf);
 
@@ -423,6 +423,31 @@ fn journal_then_save_then_crash() {
     let o = recover(&found[0]).unwrap();
     assert_eq!(o.bundle.project, b.project);
     assert!(o.repaired.is_empty(), "a torn last line is normal");
+}
+
+#[test]
+fn old_unsaved_work_does_not_go_over_a_newer_file() {
+    let d = Dir::new("newer");
+    let (home, path) = (d.home(), d.at("a.scriptai"));
+    let mut b = Bundle::new(project(12));
+    save(&path, &b).unwrap();
+    let mut j = Journal::start(&home, &b.project, Some(&path)).unwrap();
+    let mut crashed = b.project.clone();
+    j.record(&edit(&mut crashed, 1, " one"));
+    drop(j);
+    // the writer goes on in the file itself, later
+    edit(&mut b.project, 3, " later");
+    save(&path, &b).unwrap();
+    fs::File::options()
+        .append(true)
+        .open(&path)
+        .unwrap()
+        .set_modified(SystemTime::now() + Duration::from_secs(60))
+        .unwrap();
+    let found = find_unsaved(&home);
+    let o = recover(&found[0]).unwrap();
+    assert_eq!(o.bundle.project, crashed);
+    assert!(!o.repaired.is_empty(), "so it opens with no path");
 }
 
 #[test]

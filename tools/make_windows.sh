@@ -15,11 +15,27 @@ export CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER=$PWD/tools/zig-link.sh
 export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo/registry/src=crates --remap-path-prefix=$HOME=/build"
 CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-3} cargo build --release --locked -p scriptai --target $T
 cp target/$T/release/scriptai.exe dist/app/ScriptAI.exe
-mkdir -p dist/app/agent
-cp ../adzim-agent/brain/{kraf_otak.py,agent_jobs.py,SCRIPTAI.md} dist/app/agent/
+rm -rf dist/app/agent; tools/agent_files.sh dist/app
+cp NOTICE dist/app/NOTICE.txt
+# uv gets Python for the Agent's brain the first time it is used; this version and no other
+UV=0.14.0; UV_SUM=4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f
+UVZIP=$W/uv-$UV/uv.zip
+if [[ ! -f $UVZIP ]]; then
+  mkdir -p ${UVZIP:h}
+  curl -fsSL -o $UVZIP.part https://github.com/astral-sh/uv/releases/download/$UV/uv-x86_64-pc-windows-msvc.zip
+  mv $UVZIP.part $UVZIP
+fi
+echo "$UV_SUM  $UVZIP" | shasum -a 256 -c -
+mkdir -p dist/app/tools
+unzip -oqj $UVZIP uv.exe -d dist/app/tools
 # without a language set, makensis stops with bad_alloc on a Mac
 LC_ALL=en_US.UTF-8 makensis -V2 -DVERSION=$VERSION tools/windows.nsi
 rm -f dist/ScriptAI-$VERSION-windows-x64.zip
-cp NOTICE dist/app/NOTICE.txt
 (cd dist/app && zip -qr ../ScriptAI-$VERSION-windows-x64.zip .)
-ls -la dist
+# for AI Suite, whose apps share one tools folder; and its picture there
+rm -rf dist/suite; mkdir -p dist/suite
+COMMIT=$(git rev-parse --short=8 HEAD)
+(cd dist/app && zip -qr ../suite/ScriptAI-$COMMIT.zip . -x 'tools/*')
+PIC=dist/app/adzim/icon.png
+cp $PIC dist/suite/ScriptAI-icon-$(shasum -a 256 $PIC | cut -c1-8).png
+ls -la dist dist/suite

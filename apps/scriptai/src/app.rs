@@ -10,7 +10,6 @@ use sa_file::{Home, Recent, Unsaved};
 use sa_kit::{Language, pal, tr, trf};
 use sa_model::{PaperColor, Template};
 use sa_session::{ExportJob, Format, SaveState, SendTo, Session};
-use sa_ui_assist::Assistant;
 use sa_ui_files::{ExportSheet, ImportReview, Look, Outcome, Prefs, ScriptInfo, SettingsSheet};
 use sa_ui_main::{Chrome, FindBar, Scenes, ScriptMap, View};
 use sa_ui_plan::{Board, Breakdown, Characters};
@@ -73,6 +72,7 @@ impl Desk {
         self.board.finish(&mut self.s);
         self.breakdown.finish(&mut self.s);
         self.characters.finish(&mut self.s);
+        self.info.finish(&mut self.s);
     }
 }
 
@@ -89,7 +89,6 @@ pub struct App {
     welcome: Welcome,
     settings: SettingsSheet,
     chrome: Chrome,
-    assistant: Assistant,
     plan_ai: sa_ui_plan::Ai,
     runner: Runner,
     unsaved: Vec<Unsaved>,
@@ -122,7 +121,6 @@ impl App {
             unsaved: sa_file::find_unsaved(&home),
             recent: sa_file::recents(&home),
             chrome: Chrome { map: prefs.map, assistant: prefs.assistant, plan: true, ..Default::default() },
-            assistant: Assistant::new(runner.clone(), brain),
             plan_ai: sa_ui_plan::Ai::new(runner.clone(), brain),
             runner,
             home,
@@ -140,6 +138,11 @@ impl App {
             quitting: false,
             agent,
         }
+    }
+
+    /// The brain for the planning screens and the import. The Agent has its own choice, in its panel.
+    fn brain(&self) -> Brain {
+        if self.prefs.chatgpt { Brain::ChatGpt } else { Brain::Claude }
     }
 
     fn say(&mut self, t: impl Into<String>) {
@@ -164,6 +167,9 @@ impl App {
     /// Leave the open script. False when the writer pressed Cancel.
     fn leave(&mut self) -> bool {
         let Screen::Script(d) = &mut self.screen else {
+            if matches!(self.screen, Screen::Import(_)) && !ask_drop_import() {
+                return false;
+            }
             self.screen = Screen::Start;
             return true;
         };
@@ -194,7 +200,6 @@ impl App {
         if let Screen::Script(d) = std::mem::replace(&mut self.screen, Screen::Start) {
             d.s.close();
         }
-        self.assistant = Assistant::new(self.runner.clone(), self.assistant.brain);
         self.recent = sa_file::recents(&self.home);
         self.unsaved = sa_file::find_unsaved(&self.home);
         true
@@ -305,10 +310,14 @@ impl App {
         let u = self.unsaved.remove(i);
         match sa_file::recover(&u) {
             Ok(o) => {
+                let why = o.repaired.last().cloned();
                 let path = if o.repaired.is_empty() { u.path.clone() } else { None };
                 self.show(Session::from_file(o, path));
                 // the work is in the new journal now
                 let _ = sa_file::ignore(&self.home, &u);
+                if let Some(why) = why {
+                    self.say(tr(why.leak()));
+                }
             }
             Err(e) => self.problem = Some(e.to_string()),
         }
@@ -406,22 +415,15 @@ impl App {
             Cmd::ZoomIn => d.canvas.zoom = (d.canvas.zoom * 1.1).min(3.0),
             Cmd::ZoomOut => d.canvas.zoom = (d.canvas.zoom / 1.1).max(0.5),
             Cmd::ZoomReset => d.canvas.zoom = 1.0,
-            Cmd::NextSuggestion => {
-                self.chrome.view = View::Script;
-                if !d.canvas.next_suggestion(&mut d.s, true) {
-                    self.say(tr("No suggestions waiting."));
-                }
-            }
-            Cmd::Ask | Cmd::Continue | Cmd::Rewrite | Cmd::CleanUp | Cmd::AskScript => {
-                self.chrome.assistant = true;
+            Cmd::Ask | Cmd::Continue | Cmd::Rewrite | Cmd::CleanUp => {
                 d.canvas.focus_mode = false;
-                match c {
-                    Cmd::Continue => self.assistant.choose(Feature::Continue),
-                    Cmd::Rewrite => self.assistant.choose(Feature::Rewrite),
-                    Cmd::CleanUp => self.assistant.choose(Feature::CleanUp),
-                    Cmd::AskScript => self.assistant.choose(Feature::Ask),
-                    _ => self.assistant.focus(),
-                }
+                self.chrome.assistant = true;
+                compose(match c {
+                    Cmd::Continue => Some(Feature::Continue),
+                    Cmd::Rewrite => Some(Feature::Rewrite),
+                    Cmd::CleanUp => Some(Feature::CleanUp),
+                    _ => None,
+                });
             }
             _ => {}
         }
@@ -468,6 +470,7 @@ impl App {
         let plain = |fill| egui::Frame::new().fill(fill);
         let focus = d.canvas.focus_mode && self.chrome.view == View::Script;
         let mut around = Vec::new();
+        let mut agent_shown = false;
         if !focus {
             Panel::top("toolbar").exact_size(52.0).frame(plain(p.panel)).show_separator_line(false).show(ui, |ui| {
                 around.extend(sa_ui_main::toolbar(ui, &mut d.s, &mut self.chrome, !full));
@@ -485,22 +488,21 @@ impl App {
                     },
                 );
             }
-            if self.chrome.assistant {
+            if self.chrome.assistant && self.agent.is_some() {
                 let f = plain(p.panel);
                 let shown =
-                    Panel::right("assistant").default_size(280.0).size_range(250.0..=420.0).frame(f).resizable(true);
-                let events = shown.show(ui, |ui| {
+                    Panel::right("agent").default_size(330.0).size_range(300.0..=480.0).frame(f).resizable(true);
+                let closed = shown.show(ui, |ui| {
                     sa_kit::area(ui, ui.max_rect(), sa_kit::Area::Pane);
-                    self.assistant.show(ui, &mut d.s)
+                    let inside = egui::Frame::new().inner_margin(egui::Margin::same(14));
+                    inside.show(ui, |ui| adzim_agent::docked(ui, "ScriptAI")).inner
                 });
-                let events = events.inner;
-                for e in events {
-                    match e {
-                        sa_ui_assist::Event::Reveal => around.push(sa_ui_main::Event::Reveal),
-                        sa_ui_assist::Event::OpenPrivate => d.info.open = true,
-                    }
-                }
+                self.chrome.assistant = !closed.inner;
+                agent_shown = true;
             }
+        }
+        if !agent_shown {
+            adzim_agent::undocked(ui.ctx());
         }
         if d.was != self.chrome.view {
             d.finish();
@@ -535,7 +537,7 @@ impl App {
         });
         if let Some(f) = asked {
             self.chrome.assistant = true;
-            self.assistant.choose(f);
+            compose(Some(f));
         }
 
         let (mut copy, mut sent, mut wrote) = (None, None, None);
@@ -665,12 +667,7 @@ impl App {
             self.prefs.map = self.chrome.map;
             self.prefs.assistant = self.chrome.assistant;
         }
-        if self.settings.open {
-            self.assistant.brain = if self.prefs.chatgpt { Brain::ChatGpt } else { Brain::Claude };
-        } else {
-            self.prefs.chatgpt = self.assistant.brain == Brain::ChatGpt;
-        }
-        self.plan_ai.brain = self.assistant.brain;
+        self.plan_ai.brain = self.brain();
         if self.prefs != self.kept {
             look_changed = (self.prefs.look, self.prefs.ambience) != (self.kept.look, self.kept.ambience);
             sa_kit::set_language(if self.prefs.malay { Language::Malay } else { Language::English });
@@ -706,6 +703,7 @@ impl App {
 impl eframe::App for App {
     fn raw_input_hook(&mut self, _ctx: &Context, raw: &mut egui::RawInput) {
         // files dropped on the Agent are for it
+        adzim_agent::take_escape(raw);
         adzim_agent::take_drop(raw);
         #[cfg(not(target_os = "macos"))]
         self.menu.take_keys(raw);
@@ -770,6 +768,11 @@ impl eframe::App for App {
             }
         }
         if let Some(a) = &mut self.agent {
+            if a.waiting()
+                && let Screen::Script(d) = &mut self.screen
+            {
+                d.finish();
+            }
             a.tick(match &mut self.screen {
                 Screen::Script(d) => Some(&mut d.s),
                 _ => None,
@@ -779,7 +782,6 @@ impl eframe::App for App {
         let mut saved = false;
         if let Screen::Script(d) = &mut self.screen {
             d.s.tick();
-            self.assistant.tick(&mut d.s, ctx);
             self.plan_ai.tick(&mut d.s, ctx);
             if d.s.is_dirty() || d.s.save_state() == SaveState::Saving {
                 ctx.request_repaint_after(Duration::from_secs(1));
@@ -809,22 +811,22 @@ impl eframe::App for App {
             let f = egui::Frame::new();
             Panel::top("menus").exact_size(28.0).frame(f).show_separator_line(false).show(ui, |ui| self.menu.show(ui));
         }
+        let brain = self.brain();
         match &mut self.screen {
             Screen::Start => self.draw_start(ui),
             Screen::Loading(_, name) => {
                 let t = trf("Opening {}…", &[name]);
                 ui.centered_and_justified(|ui| ui.label(t));
             }
-            Screen::Import(r) => match r.show(ui, &self.runner, self.assistant.brain, !full) {
+            Screen::Import(r) => match r.show(ui, &self.runner, brain, !full) {
                 Some(Outcome::Cancel) => self.screen = Screen::Start,
                 Some(Outcome::Open(i)) => self.show(Session::from_import(i)),
                 None => {}
             },
             Screen::Script(_) => self.draw_script(ui),
         }
-        if self.settings.open {
-            self.settings.show(&ctx, &mut self.prefs, &self.runner);
-        }
+        // also when it is closed: it then forgets what it found, to look again the next time
+        self.settings.show(&ctx, &mut self.prefs, &self.runner);
         self.draw_toast(&ctx);
         if matches!(self.screen, Screen::Start) {
             self.welcome.show(ui, self.start.rest);
@@ -833,14 +835,37 @@ impl eframe::App for App {
             // a file opened at once: no waiting
             self.welcome.end();
         }
-        if self.agent.is_some() && self.welcome.over() {
-            adzim_agent::show(&ctx, "ScriptAI");
+        if !matches!(self.screen, Screen::Script(_)) {
+            adzim_agent::undocked(ui.ctx());
         }
     }
 }
 
+/// A request in the Agent's chat box, ready to send.
+fn compose(f: Option<Feature>) {
+    let words = match f {
+        Some(Feature::Continue) => tr("Continue the script from my cursor."),
+        Some(Feature::Rewrite) => tr("Rewrite the lines I selected."),
+        Some(Feature::CleanUp) => tr("Put each line I selected in the right Element. Keep the words."),
+        _ => "",
+    };
+    adzim_agent::compose("ScriptAI", words);
+}
+
 fn now() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
+}
+
+/// The lines of an import the writer has been checking are kept nowhere yet.
+fn ask_drop_import() -> bool {
+    use rfd::{MessageButtons, MessageDialogResult as R};
+    let (yes, stay) = (tr("Close"), tr("Cancel"));
+    let r = rfd::MessageDialog::new()
+        .set_title(tr("Close this import?"))
+        .set_description(tr("What you changed in its lines is lost. The old file stays as it is."))
+        .set_buttons(MessageButtons::OkCancelCustom(yes.into(), stay.into()))
+        .show();
+    matches!(r, R::Ok) || matches!(r, R::Custom(c) if c == yes)
 }
 
 /// The Mac's own question. Some(true) = save, Some(false) = don't, None = stay.
