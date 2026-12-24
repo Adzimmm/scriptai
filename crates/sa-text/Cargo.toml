@@ -1,0 +1,21 @@
+[package]
+name = "sa-text"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+sa-model.workspace = true
+sa-element.workspace = true
+quick-xml.workspace = true
+zip.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2.workspace = true
+objc2-foundation = { workspace = true }
+objc2-pdf-kit = { workspace = true }

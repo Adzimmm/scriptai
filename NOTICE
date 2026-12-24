@@ -1,0 +1,4 @@
+ScriptAI
+Page font: Courier Prime (SIL Open Font License 1.1), assets/fonts/OFL-CourierPrime.txt
+Fallback interface font: Inter (SIL Open Font License 1.1), assets/fonts/OFL-Inter.txt
+Interface: egui (MIT OR Apache-2.0)

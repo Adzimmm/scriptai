@@ -1,0 +1,1017 @@
+ScriptAI: Blueprint
+ScriptAI
+A light Mac app for writing film, drama and video scripts.
+You type the story. The app handles the format. The AI only suggests, and nothing changes until you press Accept.
+A plan. Not built yet.24 December 2026
+6 decisions are waiting for you
+1.
+1INT. LIGHTHOUSE - NIGHT1
+ScriptAI sets the format
+Rain hammers the windows. PAK MAN pours oil into an old lantern.
+You type the story
+AINA
+The office is sending people tomorrow morning. If she won't light, they close this place.
+They're here at eight tomorrow. The lamp dies, this place dies.
+AcceptReject
+The AI suggests, you choose
+PAK MAN stops pouring.
+The file saves every change
+The main idea in one picture. The sample script, THE LAST LAMP, is used in every drawing below. It is shown in English here. ScriptAI is planned for scripts in Malay, English or a mix.
+Contents
+1Summary
+2Who uses it
+3How it works
+4Screens
+5AI Assistant
+6Under the hood
+7Features
+8Build plan
+9Targets
+10Risks
+11Decisions
+12Not certain yet
+1The 1 minute summary
+1
+What
+You write scripts in the industry format without spacing anything by hand. Idea cards, the script and the shooting lists all come from one file.
+Why
+Word does not know script format. A normal AI chat gives back text you have to copy and arrange again. ScriptAI gives back formatted paragraphs and shows the old and new side by side.
+Internet
+Not needed for writing, counting pages, saving or exporting. Only the AI Assistant needs it.
+Sharing files
+Opens and saves .fdx, the Final Draft file format. Scripts also come out as PDF.
+Light
+This is a requirement, not a bonus. Target: 250 MB of RAM without AI on a MacBook M2 with 8 GB. Typing speed is tested before anything else is built.
+Work order
+Phase 0 tests the risks. Phase 1 is enough to write and send a PDF. Phase 2 is for planning, Phase 3 is for shooting with a crew.
+2Who uses it, and when
+2
+One person: you. You write, shoot and edit yourself, mixing Malay and English. These are the four situations ScriptAI must handle.
+Situation | You start with | In ScriptAI | What comes out |
+Short film | One paragraph of an idea | Arrange scenes, write, fix the dialogue of AINA and PAK MAN | PDF for actors, text for PremiereAI |
+Ad or social video | A client brief, 30 second limit | Time Estimate shows 34 seconds, the AI helps you cut it | PDF for the client, VO script |
+Drama series | The last episode | One file per episode, shared Character Book | PDF and .fdx for each episode |
+Old script | A PDF, Word file or WhatsApp text | The app guesses the format, you confirm the unsure lines | A clean script in .fdx |
+3How it works
+3
+These six ideas explain almost everything the app does.
+A script is made of typed paragraphs
+Every paragraph has a type called an Element, such as Scene Heading, Action or Dialogue. The type sets the spacing and capital letters.
+Return and Tab guess the next type
+After a character name, Return gives you Dialogue. You keep typing and never touch a format menu.
+One set of data, many views
+The pages, the scene list and the breakdown show the same scenes. Move a scene in one place and the script follows.
+A page measures time
+One page is about one minute on screen. That is why the font and line spacing are fixed.
+The AI suggests, you decide
+Every AI edit is shown as old text and new text. Accept or Reject, and one Undo brings the original back.
+Your files stay on your Mac
+There is no ScriptAI server. Text only leaves when you ask the AI, or when you export.
+From idea to shoot
+From here on, color in every drawing means one thing only: who is acting.
+You
+ScriptAI
+AI
+File
+Problem or warning
+From idea to shoot Phase 1, 2 and 3The left column is enough to write, export and edit. Phase 2 and Phase 3 add side paths. They do not replace the main path.
+YouScriptAIAIFile on diskDecisionStart or end
+Step by step
+You have an idea, THE LAST LAMP. In Phase 1 you pick the Film template. It gives you a title page and the first Scene Heading, and you start writing Scene 1: INT. LIGHTHOUSE - NIGHT.
+Once Phase 2 is ready, you can start with Idea Cards, arrange them by Act in the Storyline, then ask the AI to turn one card into one draft scene.
+Have an old script? Import the file. The app guesses the type of each line. Clean Up Text fixes only the lines it is unsure about, and you press Accept if you agree.
+While you write, the Assistant only suggests when you ask. You press Accept or Reject. Repeat until the script is done.
+Format Check looks for mistakes, such as the name PAK MAN with no dialogue under it. Then you export PDF and FDX.
+If a crew holds printed scripts, Lock Pages first (Phase 3). If it is just two of you shooting, skip it.
+Breakdown collects items such as the "flashlight" in Scene 3 and sends them to GridAI as .xlsx (Phase 2).
+After the shoot, ScriptAI saves a .txt and opens PremiereAI. You press Import in the Script panel to match the script with your takes. Loading by itself without Import comes in Phase 2.
+4Screen by screen
+4
+Ten screens in the order you would use them. Each one is a wireframe, which is a sketch of the layout. The final look can change. Two AI screens are in section 5.
+4AOpen the appPhase 1
+4A
+The first screen shows your latest scripts, four templates (Film, Drama Episode, Social Video, Blank) and a way to open old files.
+If the app crashed last time, it offers Recover or Ignore before you start. Even a script with no name yet can be recovered.
+Start screen: new script, import, recoverPhase 1
+Recovery notice. Shows only if the app closed before it could save. Recover opens the last file together with the journal (a record of every change, written every 2 seconds). Ignore opens the last file only.
+Script with no name. There is no file, so Recover rebuilds the script from the journal. Ignore goes back to the Start screen, and the journal is kept in the Backups folder.
+Four templates. Click one and start writing. Film and Drama Episode give you a title page and the first Scene Heading. Social Video gives you VO, On-Screen Text and a time limit. No story content is filled in. ⌘N opens the same choices.
+Import an old script. Drop or pick a file. The import screen opens first so you can check it. The original file is not touched.
+Paste text. The text becomes a new script, then Clean Up Text guesses the Elements. Long text is cleaned piece by piece, scene by scene. Finished pieces are not lost if you cancel.
+Recent files. Click to keep writing where you left off. ⌘O finds other files.
+Language. Switch the menus between BM (Malay) and English. Terms such as Scene Heading stay in English.
+Swipe sideways to see the whole drawing.
+ScriptAI7LanguageBMEnglish
+1The app closed by itself at 22:41:08. Some work was not saved yet.
+THE LAST LAMP3 paragraphs are newer than the file. Last journal entry 22:41:06.IgnoreRecover
+Script with no name18 paragraphs, never saved. Rebuilt from the journal. 2IgnoreRecover
+New script 3
+TITLE
+written by
+WriterINT. PLACE - TIME
+FilmTitle page and first Scene Heading
+SERIES TITLE
+Episode 1
+WriterINT. PLACE - TIME
+Drama EpisodeTitle page with episode number, Scene Heading
+ON-SCREEN TEXT:
+Three things.
+VO
+Most people get this wrong.
+0:08 / 0:30
+Social VideoVO and On-Screen Text, 30 second limit
+BlankJust write, nothing set up
+Import an old script 4
+Drop a file here. Accepts: .fdx, .fountain, .pdf with text, .docx, .txt
+Choose file…
+Paste text 5
+From WhatsApp or Notes. Becomes a new script.
+Paste…
+Recent files 6Open file…
+THE LAST LAMP.scriptai
+14 pages, 13 min 25 secToday
+22:40
+Canned coffee ad.scriptai
+1 page, 28 secYesterday
+Next Door Ep 04.scriptai
+31 pages, 30 min19 Dec
+THE LAST LAMP draft 1.fdx
+9 pages, FDX file12 Dec
+Files are saved in
+~/Adzim/ScriptAI
+Open the app, start new, or recover Phase 1Every time it opens, ScriptAI first looks for unsaved work. Only then does it show the Start screen.
+YouScriptAIFile on diskProblemDecisionStart or end
+Step by step
+You click the icon. The window appears within a 1.5 second target, without waiting for the internet.
+The app checks the journal, a record of every change, written within 2 seconds. If your Mac shut down last night during Scene 2, the journal is still there.
+Press Recover: the last file opens and the journal is added on top. ZUL's unsaved dialogue comes back. A script with no name yet is rebuilt straight from the journal.
+Press Ignore: the journal moves to the Backups folder, it is not deleted. THE LAST LAMP already has a name, so its last file opens. A script with no name has no file, so you go back to the Start screen.
+New script: pick the Film template. It gives you a title page and the first Scene Heading. Until you name it "THE LAST LAMP", your work is safe only in the journal.
+Opening other files: .fdx or PDF follows the Import chart. For a .scriptai file, the version and contents are checked first. If a newer ScriptAI made it, you can only read it until you update the app.
+If the file is damaged, the good parts open and the bad parts are replaced from a snapshot or backup. The result is a copy called "THE LAST LAMP (recovered)". The original file is not touched.
+4BMain screenPhase 1
+4B
+This is where you spend your time. The page is in the middle, the Script Map on the left, the Assistant on the right. Focus Mode hides all the panels, so only the page is left.
+For social videos you can set a time limit, such as 30 seconds. The Time Estimate shows when the script runs over. How it counts (an assumption, adjusted after the first project): Dialogue 150 words a minute, Action 1 minute a page, On-Screen Text 3 words a second.
+Main screen: writing Scene 1Phase 1
+Switch views. Script and Scenes are the same data. Board, Breakdown and Characters appear here in Phase 2.
+Current Element. The paragraph type at the cursor. Click to change it, or press ⌘1 to ⌘8 in this order: Scene Heading, Action, Character, Parenthetical, Dialogue, Transition, Shot, On-Screen Text.
+Script Map. Click a scene, character or Note to jump to it. ⌘\ hides the panel.
+A4 page. A real page, 54 lines, in Courier Prime. What you see here is what the PDF shows. The app sets the spacing of every Element and the scene numbers on the left and right.
+Autocomplete. Appears after one letter. Arrow keys to choose, Return or Tab to accept, Esc closes only this list. The list comes from the characters and locations in this script.
+Assistant. The AI panel, docked on the right. The AI only gets what is written under "Will read". The Read all button sends the full script. Esc cancels the AI only when the cursor is in this panel.
+Return and Tab hint. Tells you the next Element, so there is no table to memorize. On an empty line, Return opens the Element Menu.
+Time Estimate and saving. Dialogue counts as 150 words a minute, Action as one minute a page. These are assumptions and will be adjusted. The file saves itself every 60 seconds, the journal every 2 seconds. ⇧⌘S saves a named version.
+Swipe sideways to see the whole drawing.
+ScriptScenes1THE LAST LAMPDraft 22Character Export
+Script Map 3
+1INT. LIGHTHOUSENIGHT, page 1
+4:50
+2EXT. JETTYDAWN, page 6
+3:40
+3INT. LAMP ROOMDAY, page 10
+4:55
+Characters
+AINA31 linesPAK MAN24 linesZUL12 lines
+Notes 2 still open
+Lantern: borrow or buy?
+Scene 1, page 1
+What time is the boat?
+Scene 2, page 6
+4
+1INT. LIGHTHOUSE - NIGHT1
+Rain hammers the windows. PAK MAN (61) pours oil into an old lantern. His hands shake.
+AINA (28) enters, soaking wet. Toolbox in her right hand.
+AINA
+Pak Man, is the big lamp dead?
+PAK MAN
+(without turning)
+Not yet. She's just tired.
+AINA puts down the toolbox. She looks up at the iron stairs spiraling to the top.
+AINA
+The office is sending people tomorrow morning. If she won't light, they close this place.
+PAK MAN stops pouring. Oil drips on the floor.
+CharacterPA
+5
+PAK MANReturn
+PAK MAN (O.S.)off screen
+PAK MAN (V.O.)voice over
+Assistant 6Claude
+No suggestions waiting. The AI only works when you ask.
+Continue
+Writes from the cursor, up to half a page
+Rewrite
+Select text first
+Clean Up Text
+Formats raw text
+Ask the Script
+Answers with scene numbers
+Will read: Scene 1 and summaries of other scenes
+Ask or give an instruction… ⌘K
+Read allSend
+Page 1 / 14Scene 1 / 37Return accepts PAK MAN, then Return Dialogue Tab Parenthetical8Estimate: scene 4:50, script 13:25 / 15:00Saved 22:40
+4CScript InfoPhase 1
+4C
+One place for the title page, old versions and the Private switch. Open an old version as a copy, or restore it directly. The current version is saved first.
+The Private switch turns off the AI for that script only. Everything else works as usual.
+Script Info: title page, versions, PrivatePhase 1
+Title page form. Five fixed fields, so you never arrange the page yourself. Open this screen by clicking the script title in the toolbar.
+Preview. Changes as you type. This is the first page of the PDF, and it is not counted in the script page numbers.
+Version list. Named versions are saved by you. Automatic versions are made by the app before you accept AI text, import, or reorder scenes.
+Open a copy. Opens that version as a separate script. The current script is not touched. Good for copying back one old line.
+Restore. The whole script goes back to that version. The current script is saved first as an automatic version, so you can undo this choice.
+Save Version. Give it a name, for example "Draft 2 done". The shortcut ⇧⌘S works from any screen.
+Private switch. Saved in this script file only. Other scripts are not affected.
+What gets turned off. All AI features stop, and no script text is sent. The AI features that come in Phase 2 are turned off too.
+Swipe sideways to see the whole drawing.
+Script InfoTHE LAST LAMPDone
+Title page 1
+TitleTHE LAST LAMPWriterAdzimDraftDraft 2Date24 December 2026Phone012-555 0142
+Empty fields are not printed. Drama Episode has one more field: the episode number.
+Preview 2
+THE LAST LAMP
+written by
+AdzimDraft 2
+24 December 2026
+012-555 0142
+Private 7When on, no text from this script is sent to the AI.Off
+When on, these are off 8
+Assistant panel
+Continue and Rewrite
+Ask the Script
+Clean Up Text with AI
+These still work
+Writing, Autocomplete, Scene List
+Import, with the app's own guesses only
+Export and Send to
+Save Version and restore
+Versions 3AllNamedAutomatic
+NowToday 23:05The file open now14 pages
+Before accepting AI textToday 22:54Automatic14 pages
+Draft 2 doneToday 21:30Named14 pagesOpen a copy4Restore5
+Before reordering scenesYesterday 20:14Automatic13 pages
+Draft 112 Dec 09:10Named9 pages
+Save Version6⇧⌘S
+The last 50 automatic versions are kept. Named versions are never removed.
+4DImport an old scriptPhase 1
+4D
+Bring in FDX, Fountain (a script in plain text), PDF with text, DOCX or TXT. The app guesses the type of every paragraph and marks the ones it is unsure about. Scanned PDFs are not included.
+The AI can clean up messy text. The app compares every word with the original, so no line disappears without you knowing.
+Import and check an old scriptPhase 1
+Original text. Exactly as in the file, line by line. The original file is not changed.
+Guessed Element. ScriptAI guesses from the position and shape of the text. Click the type to change it.
+Unsure lines. Marked with a triangle and a red background. ↓ jumps straight to the next unsure line.
+Fix with numbers. Press 1 to 8 to change the Element, and the cursor moves to the next line. Split divides one line into two Elements.
+Clean Up Text. The AI only gets the unsure lines. Its suggestions are shown as changes: green is added, crossed out is removed. Lines 7 and 8 are still not certain, so they are left for you.
+Word check. The app compares every word with the original and tells you what will be lost or added before you accept. Capital letters and punctuation are not counted. Keep "old" rejects that one change only.
+Open as a new script. Becomes a new .scriptai file. If the 2 AI lines are not accepted, the original text is used. Lines that are still unsure are carried over as Notes.
+Swipe sideways to see the whole drawing.
+Import: old-lamp-script.pdf9 pages, PDF with textCancel
+Original text 1Guessed Element 232 unsure linesNext ↓
+1INT. LIGHTHOUSE - NIGHTScene Heading1INT. LIGHTHOUSE - NIGHT
+2rain hammers the windows pak man pours oil into an old lanternAIAction2Rain hammers the windows. Pak Man pours oil into an old lantern.
+3AINACharacter3AINA
+4Pak Man, is the big lamp dead?Dialogue5Pak Man, is the big lamp dead?
+5PAK MAN (without turning)Character3PAK MAN
+Parenthetical4(without turning)
+6Not yet. She's just tired.Dialogue5Not yet. She's just tired.
+7The phone rings. ZULAction2The phone rings. ZUL
+8Kak, the boat is at six. Don't be late.Dialogue5Kak, the boat is at six. Don't be late.
+9jetty dawnAIScene Heading1EXT. JETTY - DAWN
+Line 7 needs a decision 4
+Maybe Action, then Character ZUL. Press a number, or split the line.
+Split at "ZUL"Leave it
+Clean Up Text5Lines 2 and 9
+The original words are used until you accept these suggestions.
+Accept 2 AI linesReject
+Word check 6
+Now: 1,412 words, same as the original.
+If you accept the 2 AI lines:
+Lost 1old, line 2Keep "old"Added 1EXT., line 9
+212 lines208 sure2 unsure2 AI suggestionsAI lines you have not accepted use the original text7Open as a new script
+Import a file and Clean Up Text Phase 1During import, the AI only gets the lines the app is unsure about. When you paste messy text and click Clean Up, the AI gets that text. Your original words stay until you press Accept.
+YouScriptAIAIProblemDecisionStart or end
+Step by step
+You drag old-lamp-script.pdf into the app. The app checks the file type and whether it can be opened.
+If the PDF is a scan of paper, there is no text in it. The app tells you right away and suggests OCR, a tool that turns pictures into text.
+Does the PDF have text? The app guesses each line type from its position. For example, it reads 212 lines and marks 2 as unsure, such as "The phone rings. ZUL".
+Click Clean Up Text. During import, the AI gets only the unsure lines, not the whole file. No internet? Skip the AI and press 1 to 8 to fix them yourself.
+The second way: paste messy text and click Clean Up. The AI gets all the text you pasted, piece by piece, scene by scene. Each piece has a 10 minute limit. Stopped halfway? Finished pieces stay, the rest keep the original text.
+AI suggestions are shown as changes. If the word "old" disappears from line 2, you see it right away. The original words stay until you press "Accept 2 AI lines".
+An import always becomes a new script. Pasted text goes into the open script after a snapshot. No script open? It becomes a new script too. Lines that are still unsure are carried over as Notes.
+Cancel before that? Nothing changes. Target: at least 95% of PDF lines get the right type. This has not been measured yet.
+4EScene ListPhase 1, the Scene Cards grid comes in Phase 2
+4E
+Each scene is one row. Drag the row to another place and the whole scene moves in the script.
+Before the order changes, the app takes a snapshot, which is a copy of the script at that moment. Undo also brings it back.
+Scenes: arrange them as a list or as cardsList in Phase 1, Cards in Phase 2
+List, Cards or both. Two ways to see the same scenes. Change one and the other follows. Cards come in Phase 2.
+Scene length. One page is divided into eighths. 5 2/8 pages means five full pages and two eighths. Under it is the Time Estimate.
+Summary. Click to type. It is not in the PDF. The AI gets it as "summaries of other scenes". If it is empty, the app uses the Scene Heading and the first Action line. A Summarize with AI button comes in Phase 2, and it still goes through Accept.
+A scene being dragged. Grab the lines on the left and pull. The whole scene moves: heading, Action, dialogue and Notes.
+Drop line. Shows where the scene will land. Let go to accept, Esc to cancel.
+The effect before you let go. Tells you which scene numbers and pages will change. A snapshot is made first, and one ⌘Z brings the order back.
+Scene Cards. Drag cards the same way as the list. Double-click to open that scene in Script.
+Card label. Your own text and color. This drawing shows text only, so that color keeps meaning who is acting.
+Swipe sideways to see the whole drawing.
+ScriptScenesBoardBreakdownCharactersTHE LAST LAMPDraft 21ListCardsBoth Scene
+Scene List3 scenes, 14 pages
+1INT. LIGHTHOUSE - NIGHT
+AINA arrives in the rain. PAK MAN will not admit the lamp is dead.5 2/8 pages
+4:5032
+5
+3INT. LAMP ROOM - DAY
+AINA opens the lamp panel and finds out why it died.5 pages
+4:55
+4
+2EXT. JETTY - DAWN
+ZUL arrives by boat. AINA admits the lamp has been dark for three nights.3 6/8 pages
+3:40
+Where scene 3 was
+6When you let go: INT. LAMP ROOM becomes scene 2. Pages 6 to 14 are recalculated.
+⌘Z brings the order back. Esc cancels the drag.
+Scene Cards 7Color by: Status
+11
+INT. LIGHTHOUSE
+NIGHTAINA arrives in the rain. PAK MAN will not admit the lamp is dead.
+AINA, PAK MAN
+5 2/8 pages8Done
+22
+EXT. JETTY
+DAWNZUL arrives by boat. AINA admits the lamp has been dark for three nights.
+AINA, ZUL
+3 6/8 pagesFix dialogue
+33
+INT. LAMP ROOM
+DAYAINA opens the lamp panel and finds out why it died.
+AINA, PAK MAN
+5 pagesFirst draft
+New scene after 3
+3 scenesAINA 31, PAK MAN 24, ZUL 12 linesScript 13:25 / 15:00Saved 23:05
+4FIdea Board and StorylinePhase 2
+4F
+The Idea Board is a free space for Idea Cards: text, color and pictures. When a card is clear enough, send it to the script.
+The Storyline shows the shape of the story, measured in pages or minutes. It has only two fixed lanes, Act and Scene, to keep it simple.
+Idea Board and StorylinePhase 2
+Idea Card. Double-click an empty spot to make a card. Drag it anywhere. A card is not in the script until you send it.
+Picture card. Drop a picture from Finder. A smaller copy is saved inside the script file.
+Idea to Cards. Type one idea and a target length. The AI gives up to 12 cards with dashed borders. Only the ones you tick are saved.
+Send to script. The card becomes the summary of the scene you pick, or a new scene. The original card stays on the board.
+Act lane. Drag the end of a block to set the target length of each Act.
+Scene lane. Comes straight from the script. The width of a block is the real length. Drag a block to move the scene, just like the Scene List.
+Pages or Minutes. Switches the ruler between page count and Time Estimate.
+Swipe sideways to see the whole drawing.
+ScriptScenesBoardBreakdownCharactersTHE LAST LAMPDraft 2 Card Picture3Idea to Cards
+1The tired lampPAK MAN talks about the lamp as if it were a person.
+Why won't he move away?His wife is buried behind the lighthouse.
+2Reference: light from two sidesjetty-night.png
+4ZUL brings a letterThe office decided before AINA even arrived.
+Send to scriptto Scene 2
+EndingAINA goes up alone. The lamp lights. We never learn who turned it on.
+Idea to Cards: 2 suggestionsTick the cards you want to keep.
+The logbook
+PAK MAN writes in it every night. The last three pages are empty.
+Ships out there
+The lamp is dead, but ships still depend on it.
+Keep 1 cardDiscard all
+Storyline7PagesMinutes
+Pages1234567891011121314
+Act5Act 1
+Lamp dead, the night before the inspection
+Act 2
+The truth on the jetty
+Act 3
+Who lit the lamp
+Scene61 INT. LIGHTHOUSE - NIGHT
+5 2/8 pages
+2 EXT. JETTY - DAWN
+3 6/8 pages, card target
+3 INT. LAMP ROOM - DAY
+5 pages
+5 Idea Cards, 1 selected2 AI suggestions not saved yetSaved 21:18
+4GBreakdown and Shot ListPhase 2
+4G
+A breakdown is the list of things you need for the shoot: props, costumes, SFX, vehicles. Select a word in the script, give it a category, and it goes on the list.
+The AI can suggest tags and shots. Suggested tags have a dashed line until you confirm them. The finished list comes out as .xlsx for GridAI.
+Breakdown and Shot List for Scene 1Phase 2
+Categories. Click to filter. The number next to each one is the key for tagging, and the category name appears under the word.
+Tag an item. Select a word and press 1 to 7, for example 1 for Props. The script text does not change, it is only marked. This drawing shows Action only.
+AI suggestion. Dashed line and a question mark. Not in any report until you press Confirm.
+Item details. Quantity, status and notes. The same item in another scene uses the same record.
+Shot List. Type right in the table. Shot numbers follow the scene number: 1A, 1B and so on.
+Suggest shots. The AI reads this scene only and gives new rows. Check and change them before you save.
+Send to GridAI. Saves the breakdown and the Shot List as .xlsx, then opens GridAI.
+Swipe sideways to see the whole drawing.
+ScriptScenesBoardBreakdownCharactersTHE LAST LAMPDraft 2Auto Breakdown7Send to GridAI
+Category 1
+1Props3
+2Costume1
+3Set1
+4SFX1
+5Sound0
+6Vehicles0
+7Extras0
+Solid line: confirmed
+Dashed line: AI suggestion
+1  INT. LIGHTHOUSE - NIGHT1
+Rain4 SFX hammers the windows3 Set. PAK MAN (61) pours oil1 Props into an
+old lantern1 Props. His hands shake.
+AINA (28) enters, soaking wet2 Costume. Toolbox1 Props in her right hand.
+She looks up at the iron stairs3 Set? spiraling to the top. AINA's phone1 Props? lights up on the table.
+2Select a word, press 1 to 732 AI suggestionsConfirmDiscard
+old lantern 4
+CategoryPropsQuantity2, one spareStatusBorrowNotesMust really light. Ask the museum.
+Appears in Scene 1, Scene 3
+Every appearance shares the same notes.
+Shot List, Scene 1 55 shots, about 1:206Suggest shots Shot
+Shot | Size | Angle | Move | Content | Items | Source |
+1A | Wide | Eye level | Static | Lighthouse from inside, rain on the windows, PAK MAN small at the table | old lantern | Yourself |
+1B | Close up | High | Static | Oil going into the lantern, shaking hands | old lantern, oil | Yourself |
+1C | Medium | Eye level | Pan to the door | AINA enters, soaking wet | toolbox | Yourself |
+1D | Wide | Low | Tilt up | Spiral iron stairs, dark at the top | iron stairs | AI, checked |
+1E | Insert | High | Static | ZUL's name on the phone screen | phone | AI, checked |
+Scene 1 / 35 2/8 pages (one page in eighths)6 items confirmed2 waitingSaved 16:03
+From scene to item list, shots and GridAI Phase 2, PhotoAI in Phase 3Items are tagged right on the words in the script, so the list follows the scene numbers by itself.
+YouScriptAIAIFile on diskProblemDecisionStart or end
+Step by step
+Open Scene 3: INT. LAMP ROOM - DAY. Action: "AINA shines a flashlight on the cracked lens."
+By hand: select "flashlight" and press 1 for Props. Other categories use 2 to 7, such as Costume, Vehicles and Extras. With AI: click Auto Breakdown, and the AI suggests "flashlight" and "cracked lens".
+AI suggestions have dashed lines. They are not on the list until you confirm them. Wrong ones are removed.
+The app collects items by scene number. Scene 3 needs a flashlight and a cracked lens.
+Want shots? The AI suggests, for example, "Close-up, cracked lens, camera still". You fix the table, then save.
+The app writes an .xlsx to the folder ~/Adzim/ScriptAI/THE LAST LAMP/ and opens GridAI.
+No GridAI? The file is still made and shown in Finder. No internet for the AI? Tag by hand. All the other steps are the same.
+4HCharacter BookPhase 2
+4H
+Age, way of speaking, dialect and sample dialogue for every character. The AI uses this profile so AINA does not sound like PAK MAN.
+For a drama series, all episodes share one Character Book.
+Character Book: AINAPhase 2
+Character list. Filled in by itself from the Character names in the script. Changing a name here changes it in the whole script after you confirm.
+Profile. You fill this in. Short is enough. No field is required.
+Way of speaking. Short labels for sound, dialect, forms of address and things to avoid. This is the main instruction for the AI.
+Sample dialogue. Real dialogue from the script. Tick up to 15 that sound the most like AINA.
+Appearances. Lines of dialogue in each scene, counted from the script. Click a bar to open that scene.
+Character Voice. The result goes in as a Dialogue Version next to the original. The original is not lost.
+Share. Use the same profile for every episode in one Series Project.
+Swipe sideways to see the whole drawing.
+ScriptScenesBoardBreakdownCharactersTHE LAST LAMPDraft 2Series Project: noneShare…7
+Characters 1
+AINA
+31 lines, 3 scenes
+PAK MAN
+24 lines, 2 scenes
+ZUL
+12 lines, 1 scene
+Character
+AINA28, lamp engineer
+Profile 2
+WantsTo finish the job and leave before ZUL arrivesFearsBeing the one who closes this lighthouseRelationsZUL's older sister. Has known PAK MAN since she was small.
+Way of speaking 3
+SoundShort sentencesDirectTechnical terms when nervous
+DialectEveryday spoken Malay
+Calls themPAK MAN: "Pak Man"ZUL: "dik" (little brother)
+AvoidGiving adviceFlowery lines
+Sample dialogue 4Ticked lines guide the AI
+Pak Man, is the big lamp dead?Scene 1
+That lamp has been dark for three nights.Scene 2
+Fuse is fine. Wiring is fine. So why won't you light?Scene 3
+The office is sending people tomorrow morning.Scene 1
+Appearances 531 lines
+1  INT. LIGHTHOUSE12 lines
+2  EXT. JETTY14 lines
+3  INT. LAMP ROOM5 lines
+First: Scene 1, page 1. Last: Scene 3, page 14.
+See all of AINA's lines
+Character Voice6
+Pick a line, and the AI rewrites it the way AINA speaks.
+Will read: the line you pick, this profile and the 3 ticked samples
+Pick a line…
+3 characters67 linesSaved 20:11
+4IExport and Send toPhase 1, more app connections in Phase 2 and 3
+4I
+Export gives you PDF, FDX, Fountain or TXT. Send to saves the file in ~/Adzim/ScriptAI, then opens the app you picked.
+Phase 1: PremiereAI opens and the .txt script is ready in the folder. You press Import in the Script panel.
+Phase 2: the script goes into the Script panel by itself (PremiereAI needs a small change). GridAI gets .xlsx, WordAI gets .docx, AudioAI gets the VO script.
+Phase 3: PhotoAI gets picture prompts and sends back a storyboard.
+Export and Send to another appPhase 1, partly Phase 2
+Format. Pick one. The options in the middle change with the format. ⌘E opens this dialog.
+Options. What to include. For PDF: title page, scene numbers, page range, and a watermark in Phase 2.
+Format Check. Five checks before the file goes out. Show jumps to the place. You can still export.
+Not carried over. What will be lost or changed. FDX data the app does not know is written back if the text in that place has not changed. The rest is listed here. Page number target: at most 1 page off per 100 pages.
+File location. The folder follows the script title. A file with the same name is never overwritten without asking.
+Send to. One way, through a file, with no sync. In Phase 1 you import the script yourself in the PremiereAI Script panel. Going straight into that panel comes in Phase 2.
+Phase 2 receivers. GridAI, WordAI and AudioAI. The buttons stay hidden until those connections are ready.
+Swipe sideways to see the whole drawing.
+Export THE LAST LAMPDraft 2, 14 pages
+Format 1
+PDF .pdf
+For actors, clients and printing
+FDX .fdx
+For exchanging files with Final Draft
+Fountain .fountain
+Plain text, many apps can read it
+Text .txt
+No layout
+.fdx options 2
+Title page
+Notes 2 notes
+Scene colors
+Selected scenes only
+Format Check 3
+Character with no Dialogue: ZUL, page 7Show
+Scene Heading without INT. or EXT.: none
+Scene Heading without a time: none
+Empty paragraphs: none
+Names almost the same, such as AINA and AINNA: none
+Not carried over to .fdx 4
+Idea Cards and Storyline | 5 cards |
+Dialogue Versions | 3 options, only the active one goes |
+Character Book | 3 profiles |
+On-Screen Text | 4 lines, turned into Action starting with ON-SCREEN TEXT: |
+Unknown FDX data | 1 place, the text there has changed |
+Everything is still in the .scriptai file. Page numbers are close, not exact.
+Send to 6
+Saves the right file, then opens the app.
+PremiereAIPhase 1SendSaves and opens PremiereAI. There, press Import in the Script panel. .txt
+GridAI7Phase 2SendBreakdown, Shot List, reports. .xlsx
+WordAIPhase 2SendScript, synopsis, Review. .docx
+AudioAIPhase 2SendNumbered VO script and temporary voice. .txt, .wav
+5~/Adzim/ScriptAI/THE LAST LAMP/THE LAST LAMP.fdxChange…CancelExport .fdx
+Export and Send to another app Phase 1, apps other than PremiereAI in Phase 2 and 3Finished files always go to the same folder. Send to saves the file, then opens the app. In PremiereAI, you press Import yourself.
+YouScriptAIFile on diskProblemDecisionStart or end
+Five things Format Check looks for
+A Character with no Dialogue, such as ZUL in Scene 2 with no words under the name.
+A Scene Heading without INT. or EXT.
+A Scene Heading without a time, for example a missing DAWN.
+Empty paragraphs.
+Two character names that are almost the same, such as AINA and AINNA.
+Step by step
+You click Send to, PremiereAI. The app runs five format checks first.
+The app finds the name ZUL in Scene 2 with no dialogue under it. You can fix it now or carry on anyway.
+PremiereAI only takes .txt, so the app picks that type for you. For a normal export, you choose PDF, FDX, Fountain or TXT.
+Picked FDX? The app lists what will not be carried over, such as Idea Cards and Dialogue Versions. Unknown data from the original FDX file is written back only if the text in that place has not changed. The rest goes on that list.
+The file is written to ~/Adzim/ScriptAI/THE LAST LAMP/. If that fails, pick another folder. The script itself is not affected.
+PremiereAI opens. You press Import in the Script panel and pick that .txt file. Do not open the .txt directly, because PremiereAI treats it as media.
+Loading by itself without pressing Import comes in Phase 2, because PremiereAI must be changed first. GridAI, WordAI and AudioAI are also Phase 2. PhotoAI is Phase 3.
+4JColor Revisions and Lock PagesPhase 3
+4J
+This is for shoots where the crew holds printed scripts. After Lock Pages, page numbers no longer change. If page 12 overflows, the extra text becomes page 12A.
+Every round of changes has its own color, so the crew knows which pages to swap.
+Color Revisions and Lock PagesPhase 3
+Lock Pages. Click to lock the page numbers once the script has been handed out. Unlocking needs you to confirm, and a snapshot is made first.
+Page list. Pages with a padlock never change number. Extra pages get a letter.
+The * mark. Every line changed in the active set is marked in the right margin, also in the PDF.
+Page header. The set name and date are written automatically on pages that changed.
+Page 12A. Extra text from page 12 goes to a new page. The app adds (MORE) and (CONT'D) to split dialogue. Nobody types them.
+Page 13 does not move. Its number and content stay the same even when the page before it grows.
+Set list. One set for each round of changes. New text counts toward the active set only.
+Export changed pages. A PDF with only pages 12 and 12A. ⌘E for the full script.
+Swipe sideways to see the whole drawing.
+ScriptScenesBoardBreakdownCharactersTHE LAST LAMPShooting script1 Pages lockedExport
+Pages 2
+1-9Scenes 1 and 2
+10Scene 3
+11original
+12Pink
+12APink, new
+13original
+14original
+14 locked pages,
+1 extra page
+End of
+page 12
+AINA
+Fuse is fine. Wiring is fine. So why won't you light?
+PAK MAN appears at the door. He is holding a worn logbook.*
+PAK MAN*
+Because I turned her off.*
+AINA*
+Three nights you left the sea dark? There are ships out there.**
+(MORE)
+3
+THE LAST LAMPPink 24/12/202612A.
+4
+AINA (CONT'D)*
+You taught me yourself. The lamp first, then we eat.**
+5
+PAK MAN opens the logbook. The last three pages are empty.*
+PAK MAN*
+I wanted to see who would come if she went dark.**
+The rest of page 12A is left empty.
+THE LAST LAMP13.
+6
+AINA picks up a screwdriver. She opens the panel cover once more.
+AINA
+Hold this flashlight.
+PAK MAN hesitates. Then he steps inside.
+PAK MAN
+The main switch is at the back.
+Color Revisions 7
+White
+Original script, locked 20 Dec
+14 pages
+Blue
+22 Dec
+Pages 3 and 7
+Pink active
+Today, 24 Dec
+Pages 12 and 12A
+Yellow
+Next set
+Not used yet
+Start a new set
+Give to the crew 8
+2 pages changed in the Pink set. The crew only swaps those pages.
+Export 2 pages
+The box patterns stand for paper colors in this drawing. The real app uses real colors.
+Page 12AScene 3 / 3Active set: PinkSnapshot "before Lock Pages" 20 Dec
+Lock Pages, Color Revisions and page 12A Phase 3Once the crew holds printed scripts, page numbers must not move. Extra text goes to page 12A and does not push page 13.
+YouScriptAIFile on diskDecisionStart or end
+Step by step
+The script THE LAST LAMP has been printed for the crew. You click Lock Pages. The app takes a snapshot, then every page gets a fixed starting point.
+The Blue set was already used for pages 3 and 7. You open a new set, Pink, and add half a page of PAK MAN's dialogue on page 12.
+The new text is marked Pink. Page 12 already had 50 lines and you added 27, so now it is 77 lines.
+The first 54 lines stay on page 12. The other 23 lines go to page 12A. Page 13 does not change.
+In the next round, 12A is already locked and gets full too? The extra text goes to 12AA.
+If everything on page 12 is deleted, the numbers are merged into "12-13" so the crew does not look for a missing page.
+You export the PDF. The crew swaps page 12 and adds 12A. There is no need to print everything again.
+Locked by mistake? Unlock at any time. The app asks you to confirm and takes a snapshot first. Do not mix these up: this is about page numbers. Scene numbers are separate. They are automatic (Phase 1) and can be locked (Phase 2).
+5AI Assistant
+5
+The Assistant sits in the right panel. It uses Claude or ChatGPT through the subscription you already have, not an API key (a key you pay for by use).
+Before anything is sent, the panel shows what will be read, for example "Scene 2 and summaries of other scenes". The AI gets only that list. If it needs another scene, the panel asks you first. Marking a script Private turns the AI off completely.
+The Assistant in four statesPhase 1
+Choose the AI. Claude or ChatGPT, using your own subscription through its CLI (a command line program). No API key.
+Four features. Click one to start. Continue needs a cursor, Rewrite needs selected text. ⌘K jumps to the message box.
+Will read. The full list of what the AI gets, and nothing more. Scene summaries are the ones you type in the Scene List. If one is empty, the app uses the Scene Heading and the first Action line.
+Read all. Sends the full script for this question only. Over 40,000 tokens (the unit AI reads in), the app stops and asks you first.
+AI asks to read another scene. Work stops until you answer. Allow sends that scene only. No tells the AI to answer with what it already has.
+Cancel. Stops the work. Finished suggestions stay, half-done ones are thrown away. Esc works only when the cursor is in this panel.
+Evidence. Click a scene number to jump to that line. With no evidence, the answer says "Not found in the script". Below it, "Sent" lists what the app has sent.
+No internet, or quota used up. Everything else works as usual and your message is not lost. When the quota runs out, you can switch AI and keep the same message.
+Swipe sideways to see the whole drawing.
+Empty
+Assistant1Claude
+Pick one, or type below.2
+Continue
+Writes from the cursor, up to half a page
+Rewrite
+Select text, get up to 3 options
+Clean Up Text
+Gives raw text its Elements
+Ask the Script
+Answers with evidence from scenes
+Will read: Scene 1 and summaries of other scenes3
+Read all, 14 pages4
+Ask or give an instruction…
+Send
+Reading
+AssistantClaude
+You
+When does ZUL learn the lamp is broken?
+Will read:Scene 2 and summaries of other scenes
+Summaries of other scenes
+Scene 2, pages 6 to 9
+Stopped, waiting for your answer
+AI asks to read Scene 3.5
+Scene 3 has not been sent.
+AllowNo
+Answer above, or cancel
+6Cancel Esc
+Answer
+AssistantClaude
+You
+When does ZUL learn the lamp is broken?
+ZUL learns it in Scene 2. AINA admits it on the jetty. Scene 3 does not mention it.
+Evidence7
+Scene 2, page 7AINA: "That lamp has been dark for three nights."
+Scene 2, page 8ZUL: "Kak, why didn't you say so last night?"
+CopyMake a Note
+Sent: Scene 2, Scene 3 (allowed) and summaries of other scenes
+Ask or give an instruction…
+Send
+Problem
+AssistantClaude
+No internetYou can still write. Your message is kept in the box below.
+Try again
+or8
+Claude quota used upOpens again at 02:30. Finished suggestions are still here.
+Switch to ChatGPT
+Shorten PAK MAN's dialogue in Scene 3
+Send
+The path of one request
+The AI never holds your file. It only gets 18 tools the app allows: 8 for reading and 10 for suggesting. There is no tool to accept, save, export or open files.
+A 120 page script is roughly 40,000 to 60,000 tokens, the unit AI reads in (an assumption). So the app sends one scene plus summaries of the others. You write those summaries. If one is empty, the app uses the Scene Heading and the first Action line. The full script goes out only when you press Read all.
+One AI request, end to end Phase 1Four parties, one lane each. The AI only gets the text in the "Will read" list. If it needs more, work stops and the panel asks you first.
+YouScriptAIAIProblemDecisionStart or endBorder between Mac and internet
+Step by step
+You select AINA's dialogue in Scene 2: EXT. JETTY - DAWN, click Rewrite and type "shorter".
+The panel shows "Will read: Scene 2 and summaries of other scenes". You write those summaries yourself. If one is empty, the app uses the Scene Heading and the first Action line. No text leaves before you press Send.
+The Assistant checks three things: internet, sign-in and quota. If one fails, you get a clear message and you can keep writing.
+The app gives only the text on that list and saves a hash of each paragraph. A hash is a fingerprint of the text: change one letter and the fingerprint changes. If the total is over 40,000 tokens (the unit AI reads in), for example after you press "Read all", the app stops and asks you first.
+Does the AI need Scene 3? Work stops and the panel says "AI asks to read Scene 3". Press Allow and Scene 3 joins the list. Press No and the AI goes on with the text it has.
+The time limit is 10 minutes. You can press Cancel at any time. Finished suggestions stay, half-done ones are thrown away.
+The AI sends a suggestion: "That lamp has never gone out." The app checks that the AI really read that paragraph, then shows the changes on the page. Your original dialogue changes only if you press Accept.
+Not certain yet: ChatGPT may still be able to read other files on your Mac. Phase 0 tests this, and the target is 0 other files read. If it fails, ChatGPT runs with no tools: the app sends text and gets an answer back, nothing more.
+Suggestions appear on the page
+Old and new text are shown together, in the same place. If you change that paragraph after the AI read it, the suggestion becomes Outdated and cannot be accepted directly.
+AI suggestions on the pagePhase 1
+Old text. Crossed out, but still the real script text. A PDF exported now has this sentence.
+Suggested text. A green background means the AI wrote it and it is not in the script yet.
+Accept. A snapshot (a copy of the script) is made first, then the text is replaced. One ⌘Z brings everything back. Shortcut: ⌘Return.
+Reject. The suggestion disappears and the script is not touched. Shortcut: ⌘Delete.
+Options 1 to 3. Click a number to see another option in the same place. ⌥1 to ⌥3 while the suggestion is selected.
+Reason. One or two sentences from the AI about what changed and why.
+Outdated. The original text has changed, so there is no Accept button. The app does not try to merge by itself.
+Compare. Shows what the AI read, the text now, and the suggestion. Copy the part you want, or press Ask again.
+Swipe sideways to see the whole drawing.
+ScriptScenesTHE LAST LAMPDraft 2Dialogue Export
+PAK MAN
+(without turning)
+Not yet. She's just tired.
+AINA puts down the toolbox. She looks up at the iron stairs spiraling to the top.
+AINA
+1The office is sending people tomorrow morning. If she won't light, they close this place.
+2They're here at eight tomorrow. The lamp dies, this place dies.
+Accept ⌘Return3Reject ⌘Delete4
+5Option123
+6Reason: shorter, and the exact time adds pressure. "Dies" is repeated so the lamp and the place share one fate.
+PAK MAN stops pouring. Oil drips on the floor.
+PAK MAN
+Thirty-eight years I kept her. Only today does someone come.
+7
+OutdatedThis line changed after the AI read it.
+CompareAsk againReject
+AINA's phone lights up on the table. Name on screen: ZUL.
+She doesn't pick up.
+Assistant2 suggestionsClaude
+Rewrite: more tense
+AINA and PAK MAN's dialogue, Scene 1
+AINA Waiting
+1 shown
+They're here at eight tomorrow. The lamp dies, this place dies.
+2
+They come in the morning. We only have tonight.
+3
+Tomorrow they close this place. Unless she lights.
+PAK MAN Outdated
+AI readThirty-eight years I kept her. Only now they want to come.NowThirty-eight years I kept her. Only today does someone come.AI suggestsThirty-eight years. Not one person came up here.
+8Opened by the Compare button
+Sent: Scene 1 and summaries of other scenes.
+The script has not changed.
+Page 1 / 14Scene 1 / 31 waiting1 outdatedSaved 22:52
+Accept, Reject or Outdated Phase 1, Lock Pages in Phase 3Before a suggestion goes into the script, the app makes sure the text is still the same as when the AI read it.
+YouScriptAIFile on diskProblemDecisionStart or end
+Step by step
+AINA's original dialogue: "That lamp has not gone out once, not since it was built." The suggestion: "That lamp has never gone out." You press Accept.
+The app looks for that paragraph. If you already deleted it, the suggestion shows "Target missing" and you can only copy its text.
+The app compares the hash (text fingerprint) now with the hash from when the AI read it. The same hash means nobody touched it.
+Different? Say you already changed "lamp" to "lantern". The status becomes Outdated. The app never merges by itself: you pick Ask again, Compare or Reject.
+A suggestion for 4 pieces of dialogue, and one has changed? The app asks first, then accepts only the 3 that still match.
+A snapshot is taken, the text is replaced, and the journal is written within 2 seconds. One ⌘Z brings everything back.
+If the pages are already locked (Phase 3), the change is marked in the active Color Revisions set.
+13 AI features
+The first four are ready in Phase 1. The rest come in Phase 2.
+Feature | You do | AI reads | AI gives back | You check | Phase |
+Clean Up Text | Paste or import, click Clean Up | That text, or only the unsure lines during import | Paragraphs with Element types | Words that were lost or added | Phase 1 |
+Continue | Place the cursor, click Continue | This scene, summaries of other scenes | Up to half a page | Suggested text on the page | Phase 1 |
+Rewrite | Select text and give an instruction, such as more tense | This scene, summaries of other scenes | Up to 3 options | Old and new text | Phase 1 |
+Ask the Script | Type "When does ZUL learn the lamp is broken?" | All summaries, then the scenes you allow | An answer with scene numbers | Click a number to see the evidence | Phase 1 |
+Idea to Cards | Type an idea and a target length | Only that idea | Up to 12 Idea Cards | Which cards to keep | Phase 2 |
+Card to Draft | Click a card, Write Draft | This card, the cards next to it, Character Book | One scene | Accept paragraph by paragraph | Phase 2 |
+Character Voice | Select dialogue, click a character name | The profile and up to 15 of their lines | Dialogue in that character's voice | Goes in as a Dialogue Version | Phase 2 |
+Translate | Pick a scene: Malay, English or a dialect | Selected text, character profiles | Translated dialogue, names stay | Original next to the translation | Phase 2 |
+Continuity Check | Click Check | Time, items, injuries and clothes in each scene | A list of issues, each with two quotes | Turn into a Note or ignore | Phase 2 |
+Script Review | Click Script Review | All summaries, 3 key scenes | Strengths, weaknesses, 5 suggestions | Every point refers to a scene | Phase 2 |
+Auto Breakdown | Click on one scene or all | The Action in each scene | Item, category, original word | Confirm each tag | Phase 2 |
+Shot List | Click on a scene | This scene, location notes | Size, angle, move and content of each shot | Edit the table before saving | Phase 2 |
+Title and Logline | Click Suggest | All summaries | 5 titles, 3 loglines (the story in one sentence) | Pick one | Phase 2 |
+The AI must never
+change, delete or reorder the script without Accept
+make suggestions by itself while you type
+write more than one scene in one suggestion
+send the script out before you click, or hide what was sent
+follow hidden instructions inside an imported file, open other files or run commands (for ChatGPT, reading other files is not confirmed yet and is tested in Phase 0)
+answer questions about the script without pointing to a scene
+copy an existing script or the style of a real, named writer
+6Under the hood
+6
+This part is more technical. Read it if you want to know how the app stays light and safe.
+How the app is put together
+The engine is written from scratch in Rust, the same language as the other apps in this family. The screens use egui, a light tool for drawing app interfaces. The Assistant panel reuses the Agent panel you already have.
+WordAI is not used as the base. It is 303 MB and carries tables, mail merge and formulas a script does not need. Its paragraphs also have no permanent ID, and notes and AI suggestions depend on that.
+ScriptAI system map Phase 1, Idea Board, Breakdown and sa-pejabat in Phase 2Every path to the script goes through one Control center. The AI comes in through one door only, and text leaves your Mac at one place only.
+YouScriptAIAIFile on diskBorder between Mac and internetArrow from A to B: A uses B
+Step by step
+You type AINA's dialogue. The screen takes the key press and sends a command to the Control center.
+The Control center is the only part that can change the script. Every change gets an Undo step and goes into the journal within 2 seconds.
+Seven modules do special jobs. For example, the page engine lays out 54 lines per page, and the save module looks after THE LAST LAMP.scriptai. The Excel and Word module comes in Phase 2.
+All modules share one set of script data at the bottom. That part knows nothing about the screen or the AI, so it is easy to test.
+When you ask for a Rewrite, the Assistant panel starts the AI runner, and the runner starts the Claude or ChatGPT program with your own subscription.
+The panel shows "Will read: Scene 2 and summaries of other scenes". That is all the AI gets through the AI door, and it is the only script text that goes out to Anthropic or OpenAI. If the AI wants Scene 3, work stops and the panel asks you first.
+The AI door has 18 tools: 8 to read and 10 to suggest. Two of the suggest tools, for the Shot List and titles, come in Phase 2. There is no tool to accept, save, export or open files.
+Turn off Wi-Fi: everything on the left still works, except the AI. One thing is not certain yet: ChatGPT may be able to read other files on your Mac. The Phase 0 test must prove that 0 other files are read.
+One key press
+From one key press to the page Phase 1The app only recalculates and redraws the part that changed. That keeps typing light even in a 120 page script.
+ScriptAIFile on diskDecisionStart or end
+Step by step
+You type the letter T in AINA's dialogue: "That lamp has never gone out." The app adds the letter and records one Undo step.
+If the key is Return or Tab, the app follows the Return and Tab chart to choose the type of the next line.
+The app breaks only that paragraph into lines again. One Dialogue line fits 35 characters, so this 29 character sentence stays on one line.
+Same number of lines? Draw it right away. Most key presses stop here.
+More lines? The app lays out page after page, 54 lines each, and stops as soon as the next page starts at the same place as before.
+Only the pages on screen are drawn. Target: 95% of key presses finish in under 16 ms (0.016 seconds). This has not been measured yet.
+At the same time, the journal writes the change to disk within 2 seconds and the real file is saved every 60 seconds. You never have to wait.
+Return, Tab and paragraph types
+There are eight types: Scene Heading, Action, Character, Parenthetical, Dialogue, Transition, Shot and On-Screen Text. On-Screen Text is writing that appears over the video.
+The chart has one more, General. It is only for imported text the app does not recognize. You never need to pick it yourself.
+Return and Tab: the next line type Phase 1Each box is the type of line you are typing now. The arrows show the next type when you press Return or Tab.
+Line type, set by ScriptAIReturn (solid line)Tab (dashed line)
+The same rules as a tableCurrent line | Return | Tab, line has text | Tab, empty line |
+Scene Heading | Action | Next part: INT., location, time. Then Action | Action |
+Action | Action | Character | Character |
+Character | Dialogue | Parenthetical | Transition |
+Parenthetical | Dialogue | Dialogue | Dialogue |
+Dialogue | Action | Parenthetical | Parenthetical |
+Transition | Scene Heading | Scene Heading | Scene Heading |
+Shot | Action | Action | Action |
+On-Screen Text | Action | Character | Character |
+General (imported text only) | General | Action | Action |
+Every type | Return on an empty line opens the Element Menu. Pick with the first letter or the arrow keys. |
+Step by step
+Type int. on a new line. The app knows this is a Scene Heading and turns it into INT. Press Tab to go to the location, type LIGHTHOUSE, press Tab again, pick NIGHT.
+Press Return. The next line becomes Action. Type "AINA climbs the iron stairs." Return again gives a new Action line.
+Press Tab on that empty Action line. It turns into Character. Type A, and Autocomplete suggests AINA. The first Return takes the suggestion, Esc closes it.
+Press Return once more to get Dialogue. Type "That lamp has never gone out."
+Want to note how she says it? Press Tab inside Dialogue to get a Parenthetical, such as (whispering). Return or Tab takes you back to Dialogue.
+Return after Dialogue gives an Action line. Press Tab there to turn it into Character, and now it is PAK MAN's turn.
+Wrong type? Press Return on an empty line and pick from the Element Menu. ⌘Z also undoes the automatic change.
+Page engine
+A4 paper can really hold 58 lines. ScriptAI stops at 54, the same as US Letter paper, so page numbers stay close when files change hands. Target: at most 1 page off per 100 pages.
+Page engine: how a script becomes pages Phase 1One page has 54 lines. The app fills each page from the top and has special rules for parts that do not fit.
+ScriptAIDecisionStart or end
+Step by step
+The app breaks the text into lines. Every Courier letter has the same width, so one Dialogue line always fits 35 characters and one Action line fits 60.
+Lines are grouped into blocks. The name AINA and her dialogue are one block, so a name is never left alone at the bottom of a page.
+The app places blocks one by one until 54 lines are full. A4 also uses 54 lines, the same as US Letter paper, so page numbers stay close when files are exchanged. Target: at most 1 page off per 100 pages.
+EXT. JETTY - DAWN lands on line 53? A Scene Heading needs at least 2 lines after it, so it counts as not fitting and moves to a new page.
+AINA's dialogue is 6 lines but only 4 lines are left? The app splits it: this page ends with (MORE), the new page starts with AINA (CONT'D).
+A block longer than a whole page is forced to split, so the app never gets stuck. A Transition such as CUT TO: is not left alone at the top of a page.
+When all blocks are placed, the pages are numbered. (MORE) and (CONT'D) are only shown on the page. They are not part of your script text.
+Save and recover
+Besides normal saving, the app takes a snapshot before you accept AI text, import, reorder scenes or lock pages. You can also save a version with your own name.
+Save, autosave and recover after a crash Phase 1Your work lives in two places: the journal, written every 2 seconds, and the real file, saved every 60 seconds.
+YouScriptAIFile on diskProblemDecisionStart or end
+Step by step
+You type PAK MAN's dialogue. Within 2 seconds the change is added to the journal, a small record on disk.
+Every 60 seconds, or when you press ⌘S, the file THE LAST LAMP.scriptai is saved.
+The app writes a temporary file first, reads it back and checks its hash (file fingerprint). The old file is replaced only when the new one is proven complete.
+Disk full? The old file and the journal are not touched. The app asks you to free up space.
+Another app opened and changed the file? The app asks first: replace it, or save a copy. It never overwrites silently.
+Mac died while you were writing Scene 3? Open the app again and press Recover. Target: lose at most 5 seconds of work.
+A script with no name exists only in the journal. After a crash, Recover rebuilds it from the journal. Ignore takes you to the Start screen, and the journal moves to Backups. It is not deleted.
+Two kinds of files
+.scriptai is your main file. It is one ZIP that holds the script, cards, notes, breakdown, suggestions and old versions. The script is stored one paragraph per line, so one damaged line does not bring down the others.
+.fdx is the Final Draft file, for exchanging with other people. Data the app does not know is written back, as long as the text in that place has not changed. What cannot be carried over is listed when you export. On-Screen Text comes out as Action starting with "ON-SCREEN TEXT:". Idea Cards, locked pages and Dialogue Versions are not carried over.
+7Features and phases
+7
+Phase 1 is for writing and sending. Phase 2 is for planning and improving. Phase 3 is for production. The AI features are in section 5.
+AllPhase 1Phase 2Phase 3Not planned
+Feature | What it does | Phase |
+Elements | Eight paragraph types, including On-Screen Text for writing over the video | Phase 1 |
+Return and Tab | Guess the next paragraph type | Phase 1 |
+Autocomplete | Remembers characters, locations and times, in Malay and English | Phase 1 |
+Real pages | A4, 54 lines, with (MORE) and (CONT'D) | Phase 1 |
+Time Estimate | Minutes and seconds for each scene, with an optional limit | Phase 1 |
+Title page | A form for title, writer, draft, date and phone | Phase 1 |
+Script Map | Left panel: scenes, characters, notes. Click to jump | Phase 1 |
+Scene List | Title, summary, color. Drag to move a scene | Phase 1 |
+Notes | Notes on the text, with colors and a done mark | Phase 1 |
+Fix Elements | Press a number to change the type after an import | Phase 1 |
+Format Check | Before export: Character with no Dialogue, Scene Heading without INT./EXT., Scene Heading without a time, empty paragraphs, two character names that are almost the same | Phase 1 |
+Find and replace | Includes renaming a character in the whole script | Phase 1 |
+Save Version | Autosave, backups and named versions | Phase 1 |
+Import and export | In: FDX, Fountain, PDF with text, DOCX, TXT. Out: FDX, Fountain, PDF, TXT | Phase 1 |
+Templates | Film, Drama Episode, Social Video, Blank | Phase 1 |
+Focus Mode, dark mode | Hides panels, dark colors | Phase 1 |
+Dual Dialogue | Two characters speaking at once. Phase 1 keeps the data and shows one above the other, Phase 2 shows them side by side | Phase 1 and 2 |
+Idea Board | Free Idea Cards with text, color and pictures | Phase 2 |
+Storyline | Two fixed lanes: Act and Scene | Phase 2 |
+Scene Cards | The Scene List as a grid | Phase 2 |
+Dialogue Versions | Several options for one piece of dialogue | Phase 2 |
+Character Book, Series Project | Character profiles shared between episodes | Phase 2 |
+Compare Versions | The differences between two versions of a script | Phase 2 |
+Breakdown | Tag props, costumes, SFX and vehicles | Phase 2 |
+Scene numbers | Phase 1 numbers automatically, Phase 2 locks the numbers and supports 12A | Phase 1, 2 |
+Reports | Only three: Scenes, Characters, Locations | Phase 2 |
+Read Aloud | A macOS voice reads the script so you can check the rhythm | Phase 2 |
+AV View | Two columns, Visual and Audio. For reading and exporting only | Phase 2 |
+Spelling | English uses macOS, Malay needs its own dictionary | Phase 2 |
+Watermark | The receiver's name on the PDF | Phase 2 |
+Track Changes | Marks other people's edits, accept or reject | Phase 3 |
+Color Revisions, Lock Pages | A color for each round, page 12A, omitted scenes | Phase 3 |
+Fixing locked pages one by one | Special work for big productions | Not planned |
+Writing together live | Needs a server. Just send .fdx or PDF | Not planned |
+Streaks, goals and graphs | Today's word count is enough | Not planned |
+Macros | Autocomplete already does this | Not planned |
+Connecting lines on the board | Card position and color are enough | Not planned |
+Custom Elements | They break page counts and FDX files | Not planned |
+Thesaurus, name database, bookmarks | The AI, Notes or the web already cover these | Not planned |
+8Build plan
+8
+One phase must pass before the next one starts. The amount of work is an estimate, and every number in the checklists is a target.
+Phase 0Test the risks. Medium size. The code is thrown away after the tests, so there is nothing for you to use yet.
+Scope
+Four small prototypes: typing, page count, reading and writing FDX, and restricted AI.
+Decision gate: if the typing test fails, the screens move to SwiftUI, Apple's own tool. The engine stays.
+Done when
+Typing on pages 1, 60 and 120 meets the speed and RAM targets
+10 FDX files are read and written with no data lost, also after one edit
+3 scripts: at most 1 page off per 100 pages, compared with the original PDF
+20 instructions for Claude and 20 for ChatGPT: at least 19 of each follow the structure, 0 files changed and 0 other files read
+Phase 1Write and send. Large size. The first version you can use.
+Scope
+Write from scratch or from an old file, Scene List, Notes, versions, import and export, 4 AI features, send to PremiereAI.
+Done when
+THE LAST LAMP is written in full without touching a format setting
+Everything except the AI works with Wi-Fi off
+The app is forced to quit while typing: at most 5 seconds of work lost
+The same script can be imported in the PremiereAI Script panel
+An automatic test proves the AI cannot change the script without Accept
+Phase 2Plan and improve. Large size.
+Scope
+In this order: Idea Board and Character Book, then Breakdown and Shot List, then the rest. Nine more AI features.
+Done when
+An idea becomes cards, then the first draft scene, with no copy and paste
+Moving a Scene Card changes the script, and Undo brings it back
+Breakdown and Shot List open in GridAI with the right columns
+A test script with 10 continuity mistakes: the AI finds at least 7
+Phase 3Production. Medium size. Starts only when there is a real project with a crew.
+Scope
+Lock Pages, Color Revisions, Track Changes, storyboards from PhotoAI, scene markers in PremiereAI.
+Done when
+Add half a page to a locked script: later page numbers do not change
+Changed text is marked, and pages follow the color of the round
+The storyboard shows up on the right shots
+9Targets and how to test them
+9
+Every number here is a target. Nothing has been measured yet. Tests run on a MacBook M2 with 8 GB and a 120 page script.
+16 msTarget for 95% of key presses. That is the time a screen takes to redraw once.
+1.5 secTarget for opening the app. Opening a 120 page script: 1 second.
+250 MBRAM target when the AI is not running.
+5 secThe most work you should lose if the app crashes.
+What | Target | How to test |
+App size | 100 MB | Measure the finished app |
+FDX files | No data lost | Open, save, then compare with the original |
+Page count | At most 1 page off per 100 pages | Compare with real Final Draft PDFs |
+PDF import | 95% of paragraphs get the right type | Count the fixes needed |
+Partial page count | Always the same as a full count | 10,000 random edits |
+Saving files | The old or the new file is always valid | Kill the app at every step of saving |
+AI changes without Accept | 0 times | Automatic test with a fake AI, no account needed |
+AI suggestions accepted | 40% or more | Counted on your Mac only, never sent |
+The real measure is just one: you finish one project from idea to PDF without opening another writing app.
+10Risks
+10
+The biggest one is the first. That is why it is tested first.
+Risk | Answer | Tested in |
+The typing area must be built by hand | Test the cursor, text selection, dictation and accents. If it fails, the screens move to SwiftUI | Phase 0 |
+FDX has no official documentation | Keep unknown data, keep the original file, list what is not carried over | Phase 0 |
+Pages differ from Final Draft | Test with real pairs of FDX and PDF. Never promise an exact match | Phase 0 |
+The app gets heavy | RAM and speed limits must be met to pass. The AI process closes after it answers | Every phase |
+The AI is slow or the quota runs out | Basic features do not depend on the AI. There is a Cancel button, and you can switch between Claude and ChatGPT | Phase 1 |
+AI dialogue is stiff or the dialect is wrong | Character Book with real samples, several options, a "check with a speaker" label | Phase 2 |
+A private script reaches an AI company | Show what is sent. Private turns off the AI for that file | Phase 1 |
+The scope grows into a copy of Final Draft | "Not planned" features stay that way until a real project gets stuck without them | Every phase |
+11Decisions you need to make
+11
+If you agree with every suggestion, reply "agree to all". If not, name the number, for example "K3, I want to sell it".
+K1Should the AI in ScriptAI be restricted, or have full access like your other apps?Answer before Phase 0
+My suggestion: restricted. Read and suggest only.
+In your other apps, the AI can change files directly. Here that would break the promise "nothing changes without Accept".
+If you choose full access: the AI can do more by itself, but the app cannot guarantee your script stays as it is.
+K2Do you know someone who uses Final Draft?Answer before Phase 0
+My suggestion: ask for 10 .fdx files, 3 of them with the original PDF.
+The PDF pairs test the page numbers, and the 10 files test that no data is lost. You do not need to buy Final Draft.
+If not: use the trial version. Without real files, we cannot promise it is compatible.
+K3For your own use, or to share and sell?Answer before Phase 1
+My suggestion: your own use first.
+The scope stays small and the app is usable sooner.
+If you want to share it: the ScriptAI name, code licenses and the way it signs in to AI must be checked first.
+K4What is the first script you will write?Answer before Phase 1
+My suggestion: a 5 to 10 page short film you will really shoot.
+That script becomes the real test for Phase 1.
+K5Which dialect first?Answer before Phase 2
+My suggestion: everyday spoken Malay, plus one dialect you can judge yourself.
+AI often gets dialects wrong. Someone has to know what sounds right.
+K6Do you need Color Revisions and Lock Pages?Answer before Phase 3
+My suggestion: wait until there is a shoot with a crew holding printed scripts.
+If you shoot by yourself, the latest PDF is enough.
+12What is not certain yet
+12
+Finish date. There is no date yet. It can only be estimated after Phase 0.
+FDX compatibility. What we know comes from third-party code. It has not been confirmed in the real Final Draft.
+Margin sizes. The values now are common practice (an assumption). Imported FDX files use their own values.
+ChatGPT in restricted mode. It cannot write, but it may still be able to read other files on your Mac (an assumption). Tested in Phase 0. If it fails, ChatGPT only gets the text the app sends, with no tools at all.
+RAM while the AI answers. Claude and ChatGPT run as separate processes. Not measured yet.
+Malay spelling. macOS on this Mac has no Malay dictionary. We need a word list with a suitable license.
+PDF import. The app guesses from text position, so you always need to check the result.

@@ -1,0 +1,20 @@
+[package]
+name = "sa-ui-main"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+egui.workspace = true
+sa-model.workspace = true
+sa-element.workspace = true
+sa-page.workspace = true
+sa-session.workspace = true
+sa-kit.workspace = true
+
+[dev-dependencies]
+sa-kit = { workspace = true, features = ["shot"] }

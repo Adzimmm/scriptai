@@ -1,0 +1,17 @@
+[package]
+name = "sa-pdf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+sa-model.workspace = true
+sa-page.workspace = true
+pdf-writer.workspace = true
+subsetter.workspace = true
+skrifa.workspace = true
+thiserror.workspace = true
