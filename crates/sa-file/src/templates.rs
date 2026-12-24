@@ -15,6 +15,16 @@ pub struct Own {
     pub path: PathBuf,
 }
 
+/// What the path of a template of the app's own set begins with: they are in no folder, and no file has this path.
+pub const SET: &str = "scriptai:";
+
+impl Own {
+    /// One of the app's own set, not a file of the writer's.
+    pub fn in_set(&self) -> bool {
+        self.path.to_str().is_some_and(|p| p.starts_with(SET))
+    }
+}
+
 const MOST: usize = 500;
 const MAX_BYTES: u64 = 16 << 20;
 /// These come first, in this order; the other groups follow by name.

@@ -202,6 +202,35 @@ fn main() {
             );
         }
     }
+    // the app's own set, as it is
+    for (name, malay, dark, down) in
+        [("set", false, false, 0.0), ("set-bm", true, true, -300.0), ("set-end", false, false, -2000.0)]
+    {
+        if name.contains(&only) {
+            let mut start = Start::with(sa_session::template_set(malay));
+            start.arrived = true;
+            for t in &start.templates {
+                let (p, _) = sa_session::open_template(&t.path, malay).expect("one of the set");
+                let peek = sa_ui_start::Peek {
+                    titled: false,
+                    lines: p.paras.iter().map(|x| (x.element, x.text.clone())).collect(),
+                    acts: p.side.acts.iter().map(|a| (a.name.clone(), a.pages)).collect(),
+                    cards: vec![],
+                };
+                start.peeks.insert(t.path.clone(), peek);
+            }
+            sa_kit::set_language(if malay { sa_kit::Language::Malay } else { sa_kit::Language::English });
+            sa_kit::set_glass(Some([0x2F, 0x86, 0xE8]));
+            Shot::new(big.0, big.1).dark(dark).then(Do::Scroll(pos2(600.0, 300.0), down)).then(Do::Wait).run(
+                format!("target/shots/sa-ui-start/{name}.png"),
+                |ui| {
+                    start.show(ui, &[], &[], None);
+                },
+            );
+            sa_kit::set_glass(None);
+            sa_kit::set_language(sa_kit::Language::English);
+        }
+    }
     for c in cases.into_iter().filter(|c| c.name.contains(&only)) {
         let mut start = Start::default();
         let recent: Vec<_> = recents().into_iter().take(c.recent).collect();

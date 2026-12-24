@@ -54,6 +54,11 @@ for Claude and ChatGPT (View > Light or Dark, Agent > Log In or Log Out…). The
 this repository tagged `v<version>-<first 8 of the commit>`, and the entry into `suite.json` of `Adzimmm/AI-Suite`
 (the format: `adzim/SUITE-FORMAT.md` in PremiereAI's repository). The setup and the disk image are in `v<version>`.
 
+## The app's own set of templates
+
+Sixteen, in `crates/sa-session/src/set.txt`: written for this app, in English and Malay, so every installer has them. They
+stand first in the group Templates, in the language of the app, and cannot be removed. How a line is read is at the top of the file.
+
 ## Own templates
 
 On the first screen, under the four of the app, with the same look: Final Draft templates (`.fdxt`, or a zip of them; dropping works too) are copied to `Templates` in

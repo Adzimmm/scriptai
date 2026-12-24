@@ -82,6 +82,8 @@ pub struct App {
     kept: Prefs,
     menu: Bar,
     menu_malay: bool,
+    /// The language the templates of the set are shown in.
+    set_malay: bool,
     dark: Option<bool>,
     title: String,
     screen: Screen,
@@ -103,6 +105,13 @@ pub struct App {
     agent: Option<crate::agent::Link>,
 }
 
+/// The app's own set, then the writer's.
+fn all_templates(home: &Home, malay: bool) -> Vec<sa_file::Own> {
+    let mut all = sa_session::template_set(malay);
+    all.extend(sa_file::templates(home));
+    all
+}
+
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>) -> App {
         let ctx = &cc.egui_ctx;
@@ -122,7 +131,8 @@ impl App {
             menu_malay: prefs.malay,
             unsaved: sa_file::find_unsaved(&home),
             recent: sa_file::recents(&home),
-            start: Start::with(sa_file::templates(&home)),
+            start: Start::with(all_templates(&home, prefs.malay)),
+            set_malay: prefs.malay,
             chrome: Chrome { map: prefs.map, assistant: prefs.assistant, plan: true, ..Default::default() },
             plan_ai: sa_ui_plan::Ai::new(runner.clone(), brain),
             runner,
@@ -254,23 +264,8 @@ impl App {
 
     /// A new script from one of the writer's own templates.
     fn new_from(&mut self, t: &sa_file::Own) {
-        let read = std::fs::read(&t.path).map_err(|e| e.to_string());
-        let p = read.and_then(|b| {
-            let p = sa_fdx::read_template(&b, &Session::new_uid()).map_err(|e| e.to_string())?;
-            Ok((p, sa_fdx::has_title_page(&b)))
-        });
-        match p {
-            Ok((p, titled)) => {
-                let mut s = Session::new(p);
-                let (writer, letter) = (self.prefs.writer.clone(), self.prefs.letter);
-                s.prepare(|side| {
-                    if titled {
-                        side.title_page.writer = writer;
-                        side.title_page.draft = "Draft 1".into();
-                        side.title_page.date = Session::today();
-                    }
-                    side.settings.paper = if letter { sa_model::Paper::Letter } else { sa_model::Paper::A4 };
-                });
+        match Session::from_file_template(&t.path, self.prefs.malay, &self.prefs.writer, self.prefs.letter) {
+            Ok(s) => {
                 let board = s.is_empty_script() && !(s.side().acts.is_empty() && s.side().cards.is_empty());
                 self.problem = None;
                 self.show(s);
@@ -305,11 +300,13 @@ impl App {
         let (tx, rx) = std::sync::mpsc::channel();
         self.peeking = Some(rx);
         let ctx = ctx.clone();
+        let malay = self.prefs.malay;
         std::thread::spawn(move || {
             let read = |path: PathBuf| {
-                let b = std::fs::read(&path).unwrap_or_default();
-                let peek = sa_fdx::read_template(&b, "peek").ok().map(|p| sa_ui_start::Peek {
-                    titled: sa_fdx::has_title_page(&b),
+                let set = path.to_str().is_some_and(|p| p.starts_with(sa_file::TEMPLATE_SET));
+                let peek = sa_session::open_template(&path, malay).ok().map(|(p, titled)| sa_ui_start::Peek {
+                    // the set shows what is in it: its names are under the pages
+                    titled: titled && !set,
                     lines: p.paras.iter().take(40).map(|x| (x.element, x.text.chars().take(1500).collect())).collect(),
                     acts: p.side.acts.iter().map(|a| (a.name.clone(), a.pages)).collect(),
                     cards: p.side.cards.iter().filter(|c| !c.title.is_empty()).map(|c| c.title.clone()).collect(),
@@ -331,7 +328,7 @@ impl App {
                 Err(e) => why = Some(trf("Not added: {}", &[&e])),
             }
         }
-        self.start.templates = sa_file::templates(&self.home);
+        self.start.templates = all_templates(&self.home, self.prefs.malay);
         // one may have replaced another with the same name
         self.start.peeks.clear();
         // what is being read now may be the one that was replaced
@@ -529,6 +526,13 @@ impl App {
     fn draw_start(&mut self, ui: &mut Ui) {
         use sa_ui_start::Event as E;
         let ctx = ui.ctx().clone();
+        if self.set_malay != self.prefs.malay {
+            // the app's own set is in the language of the app
+            self.set_malay = self.prefs.malay;
+            self.start.templates = all_templates(&self.home, self.prefs.malay);
+            self.start.peeks.clear();
+            self.peeking = None;
+        }
         self.peek_templates(&ctx);
         for e in self.start.show(ui, &self.unsaved, &self.recent, self.problem.as_deref()) {
             match e {
@@ -544,7 +548,7 @@ impl App {
                     if let Err(e) = sa_file::remove_template(&self.home, &p) {
                         self.problem = Some(e.to_string());
                     }
-                    self.start.templates = sa_file::templates(&self.home);
+                    self.start.templates = all_templates(&self.home, self.prefs.malay);
                 }
                 E::Choose => self.choose_file(&ctx),
                 E::Open(p) => self.open(p, &ctx),

@@ -25,7 +25,7 @@ pub use load::load;
 pub use recovery::{Unsaved, find_unsaved, ignore, recover};
 pub use save::{changed_outside, save};
 pub use store::{Recent, add_recent, back_up, recents};
-pub use templates::{Own, add_templates, remove_template, templates};
+pub use templates::{Own, SET as TEMPLATE_SET, add_templates, remove_template, templates};
 
 /// `major.minor` of the file format. A larger major is opened read only.
 pub const FORMAT: (u32, u32) = (1, 0);

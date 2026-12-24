@@ -1,0 +1,264 @@
+; ScriptAI's own templates, written for this app. English // Malay. A line without // is the same in both.
+; # name    @ what it is: titled, episode, unnumbered, time=seconds
+; = pages  Act: what happens in it        * Idea Card: text (it belongs to the act above it)
+; H A C P D T S O: a paragraph of the script (Scene Heading, Action, Character, Parenthetical, Dialogue, Transition,
+; Shot, On-Screen Text)
+
+# Three-Act Film // Filem Tiga Babak
+@ titled
+= 26 Act One: Who they are, what they lack, and what pushes them out of the door. // Babak Satu: Siapa mereka, apa yang kurang, dan apa yang memaksa mereka keluar.
+* The first picture: One image that tells the mood and the world. No explanation yet. // Gambar pertama: Satu imej yang beri rasa dan dunia cerita. Jangan terangkan lagi.
+* An ordinary day: Show the lead doing what they are good at, and the hole they do not talk about. // Hari biasa: Tunjuk watak utama buat apa yang dia pandai, dan kekosongan yang dia tak sebut.
+* The disturbance: Something happens that cannot be undone. // Gangguan: Sesuatu berlaku yang tak boleh dipatah balik.
+* The choice: They could still say no. Why do they go? // Pilihan: Dia masih boleh menolak. Kenapa dia pergi juga?
+= 28 Act Two, first half: New rules. Small wins that cost more than they seem to. // Babak Dua, separuh pertama: Peraturan baru. Kemenangan kecil yang bayarannya lebih mahal.
+* The first try: Their old way does not work here. // Cubaan pertama: Cara lama tak jalan di sini.
+* A friend and a rival: Who helps, who wants the same thing? // Kawan dan saingan: Siapa menolong, siapa mahu benda yang sama?
+* The middle: They get what they asked for, or lose it. Either way the question changes. // Titik tengah: Dia dapat apa yang diminta, atau hilang terus. Soalannya berubah.
+= 28 Act Two, second half: Everything gets closer and heavier. // Babak Dua, separuh kedua: Semua makin dekat dan makin berat.
+* The answer from the other side: The opponent has learned too. // Balasan pihak lawan: Lawan pun sudah belajar.
+* The secret comes out: What was hidden in Act One hurts now. // Rahsia terbongkar: Yang disorok dalam Babak Satu kini menyakitkan.
+* The bottom: The plan, the friend or the faith is gone. // Titik paling bawah: Rancangan, kawan atau keyakinan sudah tiada.
+= 24 Act Three: One last try, by a person who is not the same any more. // Babak Tiga: Cubaan terakhir, oleh orang yang sudah berubah.
+* The new plan: Built from what they learned, not from what they had. // Rancangan baru: Dibina daripada apa yang dipelajari, bukan apa yang ada dulu.
+* The hardest moment: They must give up one of the two things they want. // Saat paling sukar: Dia mesti lepaskan satu daripada dua perkara yang dia mahu.
+* The last picture: The same place as the first, seen with other eyes. // Gambar terakhir: Tempat yang sama seperti mula, dilihat dengan mata lain.
+
+# Short Film // Filem Pendek
+@ titled
+= 2 One situation: One place, one person, one problem. Start late. // Satu keadaan: Satu tempat, satu orang, satu masalah. Mula selewat mungkin.
+* What we see first: A detail that raises a question. // Yang pertama kita nampak: Satu perincian yang timbulkan soalan.
+* The wish: What do they want in the next ten minutes? // Kemahuan: Apa yang dia mahu dalam sepuluh minit ini?
+= 5 It gets worse: Each scene closes one way out. // Makin sempit: Setiap babak tutup satu jalan keluar.
+* First door closes: The easy answer fails. // Pintu pertama tertutup: Jawapan mudah gagal.
+* Second door closes: Now it is personal. // Pintu kedua tertutup: Kini ia jadi peribadi.
+= 3 The turn: One act that shows who they are. End early. // Pusingan: Satu perbuatan yang tunjuk siapa dia. Tamat secepat mungkin.
+* What they do: Do it, do not say it. // Apa yang dia buat: Tunjuk dengan perbuatan, bukan kata-kata.
+* What stays: The picture people carry home. // Yang tinggal: Gambar yang penonton bawa balik.
+
+# Series Pilot // Episod Pertama Drama Bersiri
+@ titled episode
+= 4 Before the titles: A scene that promises what this series is. // Sebelum tajuk: Satu babak yang berjanji inilah siri ini.
+* The hook: End it on a question, not on an answer. // Umpan: Tamatkan dengan soalan, bukan jawapan.
+= 12 Part One: The people, the place, and the first crack. // Bahagian Satu: Orangnya, tempatnya, dan retak pertama.
+* Meet the household: Each one enters while doing something only they would do. // Kenal seisi rumah: Setiap orang masuk sambil buat sesuatu yang cuma dia akan buat.
+* The story of this episode: A problem that can end today. // Cerita episod ini: Masalah yang boleh selesai hari ini.
+* The story of the season: A problem that cannot. // Cerita sepanjang musim: Masalah yang tak boleh selesai hari ini.
+= 12 Part Two: Two people want opposite things and both are right. // Bahagian Dua: Dua orang mahu perkara bertentangan, dan dua-dua betul.
+* Pressure: Work, money or family asks for the same hour. // Tekanan: Kerja, duit atau keluarga menuntut masa yang sama.
+* A lie: Small, kind, and it will grow. // Satu pembohongan: Kecil, berniat baik, dan akan membesar.
+= 12 Part Three: The lie meets the truth. // Bahagian Tiga: Pembohongan bertemu kebenaran.
+* It breaks: In front of the one person who must not know. // Pecah: Di depan satu-satunya orang yang tak patut tahu.
+= 8 Part Four: Today's problem ends. The big one starts. // Bahagian Empat: Masalah hari ini tamat. Yang besar bermula.
+* An ending: Close the story of this episode honestly. // Penutup: Tutup cerita episod ini dengan jujur.
+* The last minute: One new fact that makes people want Episode 2. // Minit terakhir: Satu fakta baru yang buat orang mahu Episod 2.
+
+# Telemovie // Telefilem
+@ titled
+= 14 Part One: A home, a promise, and the day it is broken. // Bahagian Satu: Sebuah rumah, satu janji, dan hari ia dimungkiri.
+* The promise: Said aloud, in the first ten minutes. // Janji: Disebut dengan jelas dalam sepuluh minit pertama.
+* Before the break: Something the viewer cannot leave. // Sebelum iklan: Sesuatu yang penonton tak sanggup tinggalkan.
+= 18 Part Two: Trying to repair it quietly. // Bahagian Dua: Cuba baiki dalam diam.
+* The help that hurts: Someone means well and makes it worse. // Pertolongan yang menyakitkan: Ada yang berniat baik tapi burukkan keadaan.
+* Before the break: The other one finds out. // Sebelum iklan: Yang seorang lagi dapat tahu.
+= 20 Part Three: No more secrets, only sides. // Bahagian Tiga: Tiada lagi rahsia, yang ada cuma pihak.
+* The gathering: Everyone at one table. // Perjumpaan: Semua orang di satu meja.
+* Before the break: Somebody leaves. // Sebelum iklan: Seseorang pergi.
+= 20 Part Four: What life is without each other. // Bahagian Empat: Hidup tanpa satu sama lain.
+* An old thing found: A letter, a voice note, a photo that changes the story. // Barang lama dijumpai: Surat, nota suara atau gambar yang mengubah cerita.
+* Before the break: The way back is almost closed. // Sebelum iklan: Jalan pulang hampir tertutup.
+= 16 Part Five: The promise is kept in another way. // Bahagian Lima: Janji ditunaikan dengan cara lain.
+* Forgiveness: Shown in a small daily act. // Maaf: Ditunjuk lewat satu perbuatan harian yang kecil.
+* Last scene: The home again, one chair moved. // Babak akhir: Rumah yang sama, satu kerusi beralih tempat.
+
+# Sitcom // Sitkom
+@ titled episode
+= 2 Cold open: A joke that stands alone. // Pembuka: Satu jenaka yang boleh berdiri sendiri.
+* The warm-up: Who they are when nothing is wrong. // Pemanas: Siapa mereka bila tiada masalah.
+= 11 First half: A small wish becomes a big plan. // Separuh pertama: Kemahuan kecil jadi rancangan besar.
+* Story A: What does the lead want today, and why will they not simply ask for it? // Cerita A: Apa watak utama mahu hari ini, dan kenapa dia tak minta saja?
+* Story B: Two others with a sillier version of the same problem. // Cerita B: Dua watak lain dengan versi lebih mengarut masalah yang sama.
+* The point of no return: The lie is told to one person too many. // Tak boleh undur: Pembohongan terlepas kepada seorang lagi.
+= 9 Second half: The plan works, and that is the problem. // Separuh kedua: Rancangan menjadi, dan itulah masalahnya.
+* Everyone in one room: Story A and Story B collide. // Semua dalam satu bilik: Cerita A dan Cerita B bertembung.
+* The honest line: Ten seconds without a joke. // Ayat jujur: Sepuluh saat tanpa jenaka.
+= 1 Tag: Nobody has learned anything. // Penutup: Tiada siapa belajar apa-apa.
+* One more laugh: Bring back the joke from the opening. // Satu lagi ketawa: Bawa balik jenaka pembuka.
+
+# Mystery // Misteri
+@ titled
+= 20 The question: Something is wrong, and one person will not let it go. // Persoalan: Ada yang tak kena, dan seorang tak mahu lepaskan.
+* What happened: Write the whole truth here first. The viewer must not see this card. // Apa sebenarnya berlaku: Tulis seluruh kebenaran di sini dulu. Penonton tak boleh tahu kad ini.
+* The scene of it: Hide one true clue among three loud ones. // Tempat kejadian: Sorok satu petunjuk benar antara tiga yang menonjol.
+* Who asks: Why does this case touch them? // Siapa yang bertanya: Kenapa kes ini menyentuh dirinya?
+= 35 The people: Everyone lies, each for a reason of their own. // Orang-orangnya: Semua berbohong, masing-masing ada sebab.
+* First suspect: Guilty of something else. // Suspek pertama: Bersalah, tapi atas hal lain.
+* Second suspect: Too helpful. // Suspek kedua: Terlalu suka menolong.
+* The clue read wrongly: It fits, and it is wrong. // Petunjuk disalah baca: Nampak kena, tapi salah.
+= 30 The wrong answer: The case is closed, and somebody pays for it. // Jawapan salah: Kes ditutup, dan seseorang menanggungnya.
+* What does not fit: The quiet clue comes back. // Yang tak kena: Petunjuk senyap tadi muncul semula.
+* Alone: No one believes them any more. // Keseorangan: Tiada siapa percaya dia lagi.
+= 20 The truth: Everything we saw, seen again. // Kebenaran: Semua yang kita lihat, dilihat semula.
+* How they are caught: By something only the guilty one could know. // Cara terperangkap: Oleh sesuatu yang cuma si pelaku tahu.
+* What it cost: The answer does not give back what was lost. // Harganya: Jawapan tak pulangkan apa yang hilang.
+
+# Horror // Seram
+@ titled
+= 18 The rule: A place with one thing that must not be done. // Pantang: Satu tempat dengan satu perkara yang tak boleh dibuat.
+* Who was here before: One minute, and we do not see it clearly. // Siapa di sini dulu: Satu minit, dan kita tak nampak dengan jelas.
+* The rule is said: By someone nobody listens to. // Pantang disebut: Oleh orang yang tak dipedulikan.
+* The rule is broken: For a good reason. // Pantang dilanggar: Atas sebab yang baik.
+= 25 Small things: Each one could be explained. // Perkara kecil: Semuanya masih boleh diterangkan.
+* A sound: From a room that should be empty. // Satu bunyi: Dari bilik yang sepatutnya kosong.
+* The one who sees it first: A child, an old person, an animal. // Yang nampak dulu: Budak, orang tua atau binatang.
+* A quiet scene: Let them laugh. It makes the next one worse. // Babak tenang: Biar mereka ketawa. Babak selepas ini jadi lebih menakutkan.
+= 27 No more doubt: It knows their names. // Tiada lagi ragu: Ia tahu nama mereka.
+* The first loss: And the way out is gone. // Kehilangan pertama: Dan jalan keluar pun hilang.
+* Where it comes from: What it wants is almost fair. // Asal usulnya: Apa yang ia mahu hampir adil.
+= 20 The last night: Face it, feed it, or leave somebody behind. // Malam terakhir: Hadapi, beri apa yang ia mahu, atau tinggalkan seseorang.
+* The price: What they did in the first part comes back. // Bayarannya: Perbuatan di bahagian pertama kembali menuntut.
+* Morning: It is over. One detail says it is not. // Pagi: Sudah tamat. Satu perincian kata belum.
+
+# Love Story // Kisah Cinta
+@ titled
+= 22 Two people: Each has a good reason not to fall in love now. // Dua orang: Masing-masing ada sebab kukuh untuk tidak jatuh cinta sekarang.
+* The first one: Whole, busy, and a little lonely. // Yang pertama: Sempurna, sibuk, dan sedikit sunyi.
+* The other one: Has what the first one hides. // Yang seorang lagi: Ada apa yang yang pertama sorokkan.
+* How they meet: At the worst moment for one of them. // Cara berjumpa: Pada saat paling teruk bagi salah seorang.
+= 28 Closer: A reason to keep meeting that is not love. // Makin rapat: Ada sebab untuk terus berjumpa yang bukan cinta.
+* Something only they share: A place, a joke, a song. // Milik mereka berdua: Satu tempat, satu jenaka, satu lagu.
+* Almost: They nearly say it. // Hampir: Mereka hampir menyebutnya.
+= 25 The wall: The good reason from the start was real. // Tembok: Sebab kukuh di awal tadi memang benar.
+* What was not told: Not a mistake in hearing, a real choice. // Yang tak diberitahu: Bukan salah dengar, tapi pilihan sebenar.
+* Apart: Both do what they are good at, and it is not enough. // Berpisah: Dua-dua buat apa yang mereka pandai, dan ia tak cukup.
+= 18 An open door: One of them changes something in their own life first. // Pintu terbuka: Salah seorang ubah sesuatu dalam hidupnya sendiri dulu.
+* The offer: Without knowing the answer. // Tawaran: Tanpa tahu jawapannya.
+* Together or not: Either end is good if both are more than they were. // Bersama atau tidak: Dua-dua penamat elok jika mereka lebih baik daripada dulu.
+
+# Documentary // Dokumentari
+@ unnumbered
+H EXT. MAIN PLACE - EARLY MORNING // EXT. TEMPAT UTAMA - AWAL PAGI
+A The place wakes up. Ordinary sounds only. // Tempat itu mula hidup. Bunyi biasa sahaja.
+C NARRATOR (V.O.) // PENCERITA (V.O.)
+D The question this film asks, in one sentence. // Soalan yang ditanya filem ini, dalam satu ayat.
+O TITLE OF THE FILM // TAJUK FILEM
+H INT. FIRST PERSON'S HOME - DAY // INT. RUMAH ORANG PERTAMA - SIANG
+A They work while they talk. Hands, tools, a photo on the wall. // Dia bekerja sambil bercakap. Tangan, perkakas, gambar di dinding.
+O NAME, WHAT THEY DO // NAMA, PEKERJAAN
+C FIRST PERSON // ORANG PERTAMA
+D How it began, in their own words. // Bagaimana ia bermula, dengan kata-kata sendiri.
+H EXT. WHERE IT HAPPENED - DAY // EXT. TEMPAT KEJADIAN - SIANG
+A Old pictures over the same place today. // Gambar lama di atas tempat yang sama hari ini.
+C SECOND PERSON // ORANG KEDUA
+D The other side of the story. // Sisi lain cerita ini.
+H EXT. MAIN PLACE - EVENING // EXT. TEMPAT UTAMA - PETANG
+A We come back to the first image. It means something else now. // Kita kembali ke imej pertama. Maknanya sudah lain.
+
+# Commercial, 30 Seconds // Iklan 30 Saat
+@ unnumbered time=30
+H INT. A PLACE THE CUSTOMER KNOWS - MORNING // INT. TEMPAT YANG PELANGGAN KENAL - PAGI
+A Seconds 0 to 5. The problem, seen at once. No product yet. // Saat 0 hingga 5. Masalah, terus nampak. Produk belum keluar.
+C CUSTOMER // PELANGGAN
+D One line anyone has said before. // Satu ayat yang semua orang pernah sebut.
+A Seconds 5 to 20. The product does its work. Show it, do not list it. // Saat 5 hingga 20. Produk buat kerjanya. Tunjuk, jangan senaraikan.
+C VO
+D The one promise. Only one. // Satu janji. Satu sahaja.
+S CLOSE ON PRODUCT // DEKAT PADA PRODUK
+A Seconds 20 to 30. The same person, the problem gone. // Saat 20 hingga 30. Orang yang sama, masalahnya hilang.
+O Name of the product. What to do now. // Nama produk. Apa yang perlu dibuat sekarang.
+
+# Stage Play // Drama Pentas
+@ titled unnumbered
+H ACT ONE, SCENE ONE // BABAK SATU, ADEGAN SATU
+A A room with two doors. One of them never opens. A table, three chairs. Afternoon light from the left. // Sebuah bilik dengan dua pintu. Satu tak pernah dibuka. Sebuah meja, tiga kerusi. Cahaya petang dari kiri.
+A FIRST is alone, laying the table for three. // PERTAMA seorang diri, menyusun meja untuk tiga orang.
+C FIRST // PERTAMA
+P (to the empty chair) // (kepada kerusi kosong)
+D They said they would come. // Kata mereka, mereka akan datang.
+A SECOND enters and stays near the door. // KEDUA masuk dan kekal dekat pintu.
+C SECOND // KEDUA
+D Who is the third one for? // Yang ketiga itu untuk siapa?
+A Silence. FIRST moves the third chair closer to the table. // Senyap. PERTAMA rapatkan kerusi ketiga ke meja.
+T BLACKOUT. // GELAP.
+
+# Audio Drama // Drama Audio
+@ titled unnumbered
+H SCENE 1. A KITCHEN AT NIGHT // ADEGAN 1. DAPUR WAKTU MALAM
+A SOUND: Rain on a tin roof. A clock. A kettle begins to boil. // BUNYI: Hujan atas bumbung zink. Jam berdetik. Cerek mula mendidih.
+C MOTHER // IBU
+P (close to the microphone) // (dekat dengan mikrofon)
+D Say who is here and where, without explaining it. // Beritahu siapa ada dan di mana, tanpa menerangkannya.
+A SOUND: Three knocks, far away. The kettle stops. // BUNYI: Tiga ketukan, dari jauh. Cerek berhenti.
+C SON // ANAK
+P (whispers) // (berbisik)
+D Did you hear that? // Mak dengar tak?
+A MUSIC: One low note. It stays under the next scene. // MUZIK: Satu nada rendah. Ia kekal di bawah adegan seterusnya.
+
+# Music Video // Video Muzik
+@ unnumbered time=240
+O ARTIST - SONG // ARTIS - LAGU
+H EXT. PERFORMANCE PLACE - NIGHT // EXT. TEMPAT PERSEMBAHAN - MALAM
+A INTRO, 0:00 to 0:15. One image that belongs to this song only. // INTRO, 0:00 hingga 0:15. Satu imej milik lagu ini sahaja.
+H INT. STORY PLACE - DAY // INT. TEMPAT CERITA - SIANG
+A VERSE 1, 0:15 to 0:50. The story begins. Nobody sings to the camera yet. // RANGKAP 1, 0:15 hingga 0:50. Cerita bermula. Belum ada yang menyanyi ke kamera.
+H EXT. PERFORMANCE PLACE - NIGHT // EXT. TEMPAT PERSEMBAHAN - MALAM
+A CHORUS, 0:50 to 1:20. Wide, fast, full of colour. // KORUS, 0:50 hingga 1:20. Luas, laju, penuh warna.
+H INT. STORY PLACE - NIGHT // INT. TEMPAT CERITA - MALAM
+A VERSE 2 and BRIDGE, 1:20 to 2:50. The story turns against them. The slowest shot of the video. // RANGKAP 2 dan BRIDGE, 1:20 hingga 2:50. Cerita berpaling. Syot paling perlahan dalam video.
+H EXT. BOTH PLACES IN ONE - DAWN // EXT. DUA TEMPAT JADI SATU - SUBUH
+A LAST CHORUS, 2:50 to 4:00. Story and performance meet. // KORUS AKHIR, 2:50 hingga 4:00. Cerita dan persembahan bertemu.
+
+# Explainer Video // Video Penerangan
+@ unnumbered time=90
+O The question in the viewer's own words // Soalan dalam ayat penonton sendiri
+C VO
+D Say the problem in one sentence. // Sebut masalahnya dalam satu ayat.
+A Picture: someone stuck at exactly that point. // Gambar: seseorang tersekat tepat di situ.
+C VO
+D The answer first. The reasons come after it. // Jawapan dulu. Sebabnya kemudian.
+O 1. First step // 1. Langkah pertama
+C VO
+D What to do, and what they will see when it worked. // Apa perlu dibuat, dan apa yang nampak bila ia berjaya.
+O 2. Second step // 2. Langkah kedua
+C VO
+D Only what this step needs. // Hanya apa yang langkah ini perlukan.
+O 3. Third step // 3. Langkah ketiga
+C VO
+D Finish the job. // Selesaikan kerja.
+O What to do now // Apa perlu dibuat sekarang
+C VO
+D One thing. Not three. // Satu perkara. Bukan tiga.
+
+# Interview Show // Rancangan Temu Bual
+@ unnumbered
+H INT. STUDIO - DAY // INT. STUDIO - SIANG
+A Two chairs, one small table. The guest is already seated. // Dua kerusi, satu meja kecil. Tetamu sudah duduk.
+C HOST // HOS
+P (to the camera) // (kepada kamera)
+D Who is here today, and why now. Two sentences. // Siapa tetamu hari ini, dan kenapa sekarang. Dua ayat.
+O GUEST, WHAT THEY ARE KNOWN FOR // TETAMU, DIKENALI KERANA APA
+C HOST // HOS
+D An easy question with a story in it. // Soalan mudah yang ada cerita di dalamnya.
+C GUEST // TETAMU
+D (Notes for the answer you hope for.) // (Nota untuk jawapan yang diharapkan.)
+C HOST // HOS
+D The question everyone at home is asking. // Soalan yang semua orang di rumah tertanya.
+S PICTURES OF THE STORY THEY TELL // GAMBAR CERITA YANG DISEBUT
+C HOST // HOS
+D The hard question. Ask it kindly, then wait. // Soalan sukar. Tanya dengan baik, kemudian tunggu.
+C HOST // HOS
+P (to the camera) // (kepada kamera)
+D Thanks, and what comes next week. // Terima kasih, dan apa yang akan datang minggu depan.
+
+# Children's Animation // Animasi Kanak-kanak
+@ titled episode
+= 1 A happy start: The song, the friends, the place. // Permulaan ceria: Lagu, kawan-kawan, tempatnya.
+* The game today: Something a child has really played. // Permainan hari ini: Sesuatu yang budak memang pernah main.
+= 3 Uh-oh: A small problem that feels very big. // Alamak: Masalah kecil yang terasa sangat besar.
+* What went wrong: Nobody is bad. Somebody was in a hurry. // Apa yang tak kena: Tiada yang jahat. Ada yang tergesa-gesa.
+* First idea: Funny, and it fails. // Idea pertama: Kelakar, dan gagal.
+= 4 Try, try again: Three tries. The third one is done together. // Cuba lagi: Tiga cubaan. Yang ketiga dibuat bersama.
+* Second idea: Bigger, and it fails bigger. // Idea kedua: Lebih besar, gagal pun lebih besar.
+* Listening: The smallest friend knew the answer from the start. // Mendengar: Kawan paling kecil tahu jawapannya dari awal.
+= 2 All together: They do it, and say what they felt. // Bersama-sama: Mereka berjaya, dan cerita apa yang dirasa.
+* The kind word: One sentence a child can repeat at dinner. // Kata yang baik: Satu ayat yang budak boleh ulang masa makan malam.

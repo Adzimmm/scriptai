@@ -302,6 +302,12 @@ fn long() -> Session {
 }
 
 fn main() {
+    // the app's own set of templates on the Idea Board
+    for (name, n, malay) in [("set-film", 0, false), ("set-telemovie", 3, true)] {
+        let t = &sa_session::template_set(malay)[n];
+        let s = Session::from_file_template(&t.path, malay, "Writer", false).expect("one of the set");
+        scene(name, B, "", vec![]).with(s).run();
+    }
     let hold = |a: Pos2, b: Pos2| Do::Hold(a, b);
     let idea = || {
         vec![click(995.0, 34.0), Do::Text("A lamp that lights by itself, and the woman sent to switch it off"), send()]

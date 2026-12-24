@@ -4,6 +4,19 @@ use std::path::PathBuf;
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
+    // `convert --set folder`: the app's own templates as PDF and FDX, in both languages
+    if a[1] == "--set" {
+        for malay in [false, true] {
+            for t in sa_session::template_set(malay) {
+                let mut s = Session::from_file_template(&t.path, malay, "Writer", false).expect("one of the set");
+                for f in [Format::Pdf, Format::Fdx] {
+                    let out = PathBuf::from(&a[2]).join(format!("{} {malay}.{}", t.name, f.extension()));
+                    s.export(&ExportJob::new(f), &out, true).expect("export");
+                }
+            }
+        }
+        return;
+    }
     let text = if a[1] == "--long" {
         let one = "INT. ROOM 1 - NIGHT\n\nRain hammers the windows. AINA pours oil into an old lantern. Her hands shake.\n\nAINA\nThey said that last year. And the year before. Every year somebody comes with a clipboard.\n\nPAK MAN\n(without turning)\nNot yet. She is just tired.\n\n";
         let pages: usize = a[2].parse().expect("pages");

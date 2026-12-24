@@ -1,4 +1,4 @@
-//! The writer's own templates on the first screen: pages under the four of the app, by group.
+//! The app's set and the writer's own templates on the first screen: pages under the four of the app, by group.
 
 use crate::Event;
 use crate::pages::{self, Peek};
@@ -77,7 +77,8 @@ fn one(ui: &mut Ui, t: &Own, peek: Option<&Peek>, paper: Rect, detail: bool) -> 
 
     let remove = || tr("Remove from my templates");
     let mut hit = Hit::None;
-    if over {
+    let mine = !t.in_set();
+    if over && mine {
         let at = Rect::from_min_size(pos2(top.right() - 34.0, top.top() + 6.0), vec2(28.0, 26.0));
         ui.painter().rect_filled(at, 6.0, p.panel);
         // a child of its own: a scope would move the place of the next row
@@ -86,12 +87,14 @@ fn one(ui: &mut Ui, t: &Own, peek: Option<&Peek>, paper: Rect, detail: bool) -> 
             hit = Hit::Remove;
         }
     }
-    r.context_menu(|ui| {
-        if ui.button(remove()).clicked() {
-            hit = Hit::Remove;
-            ui.close();
-        }
-    });
+    if mine {
+        r.context_menu(|ui| {
+            if ui.button(remove()).clicked() {
+                hit = Hit::Remove;
+                ui.close();
+            }
+        });
+    }
     let r = if cut { sa_kit::tip(r, &t.name, "") } else { r };
     let r = r.on_hover_cursor(egui::CursorIcon::PointingHand);
     if matches!(hit, Hit::None) && r.clicked() { Hit::Open } else { hit }

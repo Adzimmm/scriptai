@@ -17,6 +17,7 @@ mod moves;
 mod notes;
 mod sample;
 mod scenes;
+mod set;
 mod suggest;
 mod tags;
 mod templates;
@@ -33,6 +34,7 @@ pub use find::{Find, Found};
 pub use moves::Step;
 pub use notes::NoteAt;
 pub use scenes::SceneRow;
+pub use set::{open_template, set as template_set};
 pub use suggest::{Op, Standing, Suggestion};
 
 use sa_element::{CastMember, Memory};

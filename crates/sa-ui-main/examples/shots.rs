@@ -30,6 +30,14 @@ fn main() {
     let many = |v| window(saved(long(60), "Long.scriptai"), v);
     let title = "The Very Long and Winding Story of the Last Lamp on the Northern Coast, and of the Woman Who Lit It";
 
+    // new scripts from the app's own set
+    for (name, n, malay) in [("set-stage", 10, false), ("set-commercial", 9, true), ("set-interview", 14, false)] {
+        shot(name, big, false, vec![], &|| {
+            let t = &sa_session::template_set(malay)[n];
+            window(Session::from_file_template(&t.path, malay, "Writer", false).expect("one of the set"), View::Script)
+        });
+    }
+
     // the window
     shot("window", big, false, vec![], &sample);
     shot("window-dark", big, true, vec![], &sample);
