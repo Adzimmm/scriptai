@@ -282,7 +282,10 @@ impl Reader {
 }
 
 pub fn read_fountain(text: &str, uid: &str) -> Project {
-    let text = text.trim_start_matches('\u{feff}').replace("\r\n", "\n").replace('\r', "\n").replace(PIN, "");
+    let text = sa_model::join_accents(text.trim_start_matches('\u{feff}'))
+        .replace("\r\n", "\n")
+        .replace('\r', "\n")
+        .replace(PIN, "");
     let text = drop_boneyard(&text);
     let (text, notes) = pull_notes(&text);
     let lines: Vec<&str> = text.split('\n').collect();

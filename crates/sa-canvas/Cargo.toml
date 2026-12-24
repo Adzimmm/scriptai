@@ -16,6 +16,9 @@ sa-page.workspace = true
 sa-session.workspace = true
 sa-kit.workspace = true
 sa-ai.workspace = true
+unicode-segmentation.workspace = true
 
 [dev-dependencies]
 sa-kit = { workspace = true, features = ["shot"] }
+sa-file.workspace = true
+egui_kittest.workspace = true

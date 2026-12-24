@@ -105,8 +105,14 @@ impl Session {
         ]) {
             s.edit_scene(id, |i| i.summary = t.into());
         }
-        s.add_note_at(s.paras()[1].id, 53, 64, "Lantern: borrow or buy?", PaperColor::Yellow);
-        s.add_note_at(s.paras()[31].id, 0, 3, "What time is the boat?", PaperColor::Blue);
+        for (words, note, color) in [
+            ("an old lantern", "Lantern: borrow or buy?", PaperColor::Yellow),
+            ("the boat goes back at six", "What time is the boat?", PaperColor::Blue),
+        ] {
+            let p = s.paras().iter().find(|p| p.text.contains(words)).expect("the sample has these words").clone();
+            let at = p.text.find(words).unwrap_or(0);
+            s.add_note_at(p.id, at, at + words.len(), note, color);
+        }
         s.undo.clear();
         s.saved_revision = s.revision;
         s.place_cursor(Pos::new(8, 0), false);

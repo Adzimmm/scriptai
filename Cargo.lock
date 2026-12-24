@@ -2890,6 +2890,7 @@ name = "sa-canvas"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "egui_kittest",
  "sa-ai",
  "sa-element",
  "sa-file",
@@ -2949,6 +2950,7 @@ dependencies = [
 name = "sa-model"
 version = "0.1.0"
 dependencies = [
+ "icu_normalizer",
  "serde",
  "serde_json",
  "unicode-segmentation",
@@ -3069,12 +3071,16 @@ name = "sa-ui-plan"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "image",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
  "sa-ai",
  "sa-element",
  "sa-kit",
  "sa-model",
  "sa-page",
  "sa-session",
+ "unicode-segmentation",
 ]
 
 [[package]]
@@ -3128,6 +3134,7 @@ dependencies = [
  "sa-ui-main",
  "sa-ui-start",
  "serde_json",
+ "wgpu",
  "winit",
 ]
 

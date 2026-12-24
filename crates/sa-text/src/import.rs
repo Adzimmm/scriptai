@@ -6,7 +6,7 @@ use sa_model::{TitlePage, caps};
 
 /// Pasted or typed text without positions (WhatsApp, Notes, .txt). Text laid out with spaces keeps its columns.
 pub fn import_text(text: &str, kind: SourceKind) -> Import {
-    let text = text.trim_start_matches('\u{feff}');
+    let text = sa_model::join_accents(text.trim_start_matches('\u{feff}'));
     let pages: Vec<&str> = text.split('\x0c').collect();
     let spaced = text.lines().filter(|l| !l.trim().is_empty() && lead(l) >= 8).count();
     let total = text.lines().filter(|l| !l.trim().is_empty()).count();

@@ -16,7 +16,7 @@ mod para;
 mod scenes;
 mod side;
 
-pub use caps::{caps, eq_ignore_case, words};
+pub use caps::{caps, eq_ignore_case, join_accents, words};
 pub use change::{Change, Pos, Selection, Splice, Transaction};
 pub use para::{
     Dual, Element, Foreign, Mark, MarkKind, Note, PaperColor, Paragraph, SceneInfo, Style, StyleSpan, Versions,

@@ -288,6 +288,9 @@ impl Session {
 
     /// Change the title page, settings, cards, characters… as one Undo step.
     pub fn edit_side(&mut self, label: &str, f: impl FnOnce(&mut Side)) {
+        if !self.editable() {
+            return;
+        }
         let before = self.project.side.clone();
         let mut after = (*before).clone();
         f(&mut after);

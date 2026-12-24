@@ -56,6 +56,9 @@ impl Session {
     }
 
     pub fn edit_note(&mut self, id: Id, f: impl FnOnce(&mut Note)) {
+        if !self.editable() {
+            return;
+        }
         let Some(i) = self.paras().iter().position(|p| p.marks.iter().any(|m| m.id == id)) else { return };
         self.change_para("Edit note", i, |p| {
             if let Some(Mark { kind: MarkKind::Note(n), .. }) = p.marks.iter_mut().find(|m| m.id == id) {
@@ -65,6 +68,9 @@ impl Session {
     }
 
     pub fn delete_note(&mut self, id: Id) {
+        if !self.editable() {
+            return;
+        }
         let Some(i) = self.paras().iter().position(|p| p.marks.iter().any(|m| m.id == id)) else { return };
         self.change_para("Delete note", i, |p| p.marks.retain(|m| m.id != id));
     }

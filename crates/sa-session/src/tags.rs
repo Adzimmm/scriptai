@@ -43,8 +43,8 @@ impl Session {
         out
     }
 
-    /// Tag words (paragraph, bytes, category), all in one Undo step. Words with the name and category of a known item share its record. A word has
-    /// one tag: older tags under the new words go. Returns the ids of the tags made.
+    /// Tag words (paragraph, bytes, category), all in one Undo step. Words with the name and category of a known item
+    /// share its record. A word has one tag: older tags under the new words go. Returns the ids of the tags made.
     pub fn add_tags(&mut self, list: &[(Id, Range<usize>, TagCategory)]) -> Vec<Id> {
         if self.read_only {
             return Vec::new();

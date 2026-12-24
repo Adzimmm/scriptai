@@ -68,13 +68,13 @@ fn become_element(p: &mut Paragraph, e: Element) -> isize {
 }
 
 impl Session {
-    fn editable(&self) -> bool {
+    pub(crate) fn editable(&self) -> bool {
         !self.read_only
     }
 
     /// Type (or dictate) text without line breaks at the cursor, in place of the selection.
     pub fn insert_text(&mut self, text: &str) -> Did {
-        let text: String = text.chars().filter(|c| !c.is_control()).collect();
+        let text: String = sa_model::join_accents(text).chars().filter(|c| !c.is_control()).collect();
         if text.is_empty() || !self.editable() {
             return Did::Nothing;
         }

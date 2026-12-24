@@ -36,6 +36,7 @@ serde_json = "1"
 thiserror = "2"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
 unicode-segmentation = "1"
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
 quick-xml = "0.42"
 zip = { version = "9.8", default-features = false, features = ["deflate"] }
 sha2 = "0.11"

@@ -31,6 +31,12 @@ pub fn eq_ignore_case(a: &str, b: &str) -> bool {
     }
 }
 
+/// Accents typed as a letter plus a mark ("e" + "´", as PDFs and some web pages give them) become one letter, so that
+/// each letter takes one place on the page. Use it on any text that comes from outside.
+pub fn join_accents(s: &str) -> Cow<'_, str> {
+    if s.is_ascii() { Cow::Borrowed(s) } else { icu_normalizer::ComposingNormalizerBorrowed::new_nfc().normalize(s) }
+}
+
 /// How many words: runs of characters between spaces that hold at least one letter or digit.
 pub fn words(s: &str) -> usize {
     s.split_whitespace().filter(|w| w.chars().any(char::is_alphanumeric)).count()
@@ -39,6 +45,13 @@ pub fn words(s: &str) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn accents_join_their_letter() {
+        assert_eq!(join_accents("cafe\u{301} né"), "café né");
+        assert_eq!(join_accents("plain"), "plain");
+    }
+
     #[test]
     fn capitals_keep_offsets() {
         for s in ["int. rumah api - malam", "café straße ŉ ﬁ", "ZUL", "kak, “okay”…"] {

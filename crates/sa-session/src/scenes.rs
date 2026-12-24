@@ -75,6 +75,9 @@ impl Session {
 
     /// Change a scene's summary, colour, label or number.
     pub fn edit_scene(&mut self, id: Id, f: impl FnOnce(&mut SceneInfo)) {
+        if !self.editable() {
+            return;
+        }
         let Some(i) = self.index_of(id) else { return };
         self.change_para("Scene details", i, |p| {
             let mut info = p.scene.take().unwrap_or_default();
@@ -85,6 +88,9 @@ impl Session {
 
     /// A new empty scene after scene `after` (None = at the end), with the cursor in its heading.
     pub fn new_scene(&mut self, after: Option<usize>) {
+        if !self.editable() {
+            return;
+        }
         let at = after.and_then(|i| self.scenes().get(i)).map_or(self.paras().len(), |s| s.paras.end);
         let id = self.new_id();
         let p = Arc::new(Paragraph::new(id, Element::SceneHeading, "INT. "));
@@ -93,6 +99,9 @@ impl Session {
 
     /// Take a whole scene out.
     pub fn delete_scene(&mut self, i: usize) {
+        if !self.editable() {
+            return;
+        }
         let Some(r) = self.scenes().get(i).map(|s| s.paras.clone()) else { return };
         let whole = r.len() == self.paras().len();
         let id = self.new_id();

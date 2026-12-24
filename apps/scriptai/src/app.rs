@@ -339,6 +339,7 @@ impl App {
             }
             Cmd::AddNote => {
                 let id = d.s.add_note("", PaperColor::Yellow);
+                self.chrome.view = View::Script;
                 self.chrome.map = true;
                 d.map.open_note(id);
             }
@@ -358,6 +359,12 @@ impl App {
             Cmd::ZoomIn => d.canvas.zoom = (d.canvas.zoom * 1.1).min(3.0),
             Cmd::ZoomOut => d.canvas.zoom = (d.canvas.zoom / 1.1).max(0.5),
             Cmd::ZoomReset => d.canvas.zoom = 1.0,
+            Cmd::NextSuggestion => {
+                self.chrome.view = View::Script;
+                if !d.canvas.next_suggestion(&mut d.s, true) {
+                    self.say(tr("No suggestions waiting."));
+                }
+            }
             Cmd::Ask | Cmd::Continue | Cmd::Rewrite | Cmd::CleanUp | Cmd::AskScript => {
                 self.chrome.assistant = true;
                 d.canvas.focus_mode = false;
@@ -419,7 +426,7 @@ impl App {
             });
             Panel::bottom("status").exact_size(28.0).frame(plain(p.panel)).show_separator_line(true).show(ui, |ui| {
                 let c = (self.chrome.view == View::Script).then(|| d.canvas.completion()).flatten().map(str::to_owned);
-                around.extend(sa_ui_main::status_bar(ui, &mut d.s, c.as_deref()));
+                around.extend(sa_ui_main::status_bar_in(ui, &mut d.s, self.chrome.view, c.as_deref()));
             });
             if self.chrome.view == View::Script && self.chrome.map {
                 let f = plain(p.panel);
@@ -634,7 +641,7 @@ impl eframe::App for App {
             self.command(c, ctx);
         }
         let mut files: Vec<PathBuf> = mac::OPEN.lock().map(|mut o| std::mem::take(&mut *o)).unwrap_or_default();
-        files.extend(ctx.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.clone()).collect::<Vec<_>>()));
+        files.extend(ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_owned()).collect::<Vec<_>>()));
         if !files.is_empty() {
             let first = files.remove(0);
             files.iter().for_each(|f| mac::new_window(Some(f)));

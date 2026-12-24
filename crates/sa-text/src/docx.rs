@@ -202,7 +202,12 @@ pub fn import_docx(bytes: &[u8]) -> Result<Import, TextError> {
             if centre == Some(true) {
                 indent = margin as f32 / 1440.0 + (6.0 - text.chars().count() as f32 * 0.1).max(0.0) / 2.0;
             }
-            let raw = RawLine { text: text.to_owned(), indent: Some(indent), gap: std::mem::take(&mut gap), page: 0 };
+            let raw = RawLine {
+                text: sa_model::join_accents(text).into_owned(),
+                indent: Some(indent),
+                gap: std::mem::take(&mut gap),
+                page: 0,
+            };
             lines.push((raw, forced));
         }
     }

@@ -23,6 +23,8 @@ sa-ui-files.workspace = true
 sa-ui-main.workspace = true
 sa-ui-assist.workspace = true
 eframe.workspace = true
+# not used by name: turns on Metal
+wgpu.workspace = true
 egui.workspace = true
 muda.workspace = true
 rfd.workspace = true

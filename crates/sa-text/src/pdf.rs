@@ -159,7 +159,7 @@ fn raw_lines(lines: Vec<Line>) -> Vec<RawLine> {
             _ => 0,
         };
         last = Some((l.page, l.base));
-        RawLine { text: l.text, indent: Some(l.left / 72.0), gap, page: l.page }
+        RawLine { text: sa_model::join_accents(&l.text).into_owned(), indent: Some(l.left / 72.0), gap, page: l.page }
     });
     raw.collect()
 }
