@@ -13,11 +13,12 @@ screens' AI and most features with the real programs; Send to the other apps; ac
 
 Next ideas: text put in by accessibility tools (AXSelectedText) is ignored by the page; ⌥1-⌥3 to pick an option; "Ask
 again" on the page; Find "only this character".
-Decisions: the AI has no tools and no MCP (text in, JSON out); paragraph text never holds a line break.
+Decisions: planning and import AI has no tools (text in, JSON out); the Agent has only the script's own tools; paragraph
+text never holds a line break.
 
 ## Windows (24 December 2026)
 
-Repository: github.com/Adzimmm/scriptai (private). `tools/make_windows.sh` builds the installer and a zip on the Mac
+Repository: github.com/Adzimmm/scriptai (public: AI Suite downloads the app from its releases). `tools/make_windows.sh` builds the installer and a zip on the Mac
 with Zig and NSIS. `.github/workflows/windows.yml` (started by hand) builds, installs, uses and photographs it on a real
 Windows, and runs the tests there; on 24 December GitHub refused to start it because of the account's billing.
 
@@ -46,3 +47,9 @@ stays there. A click or a key sends it on; opening a file at once skips it (`sa-
 Settings: Look (Same as the Mac, Light, Dark), Liquid Glass (always on, no switch) in seven colours or the writer's own, and Log in / Log out
 for Claude and ChatGPT (View > Light or Dark, Agent > Log In or Log Out…). The glass is drawn by
 `sa_kit::area`: use it for every part of the window that lies under the rest, never `rect_filled(…, p.panel)`.
+
+## AI Suite
+
+`tools/make_windows.sh` also writes `dist/suite/`: the zip and picture AI Suite installs from. They go into a release of
+this repository tagged `v<version>-<first 8 of the commit>`, and the entry into `suite.json` of `Adzimmm/AI-Suite`
+(the format: `adzim/SUITE-FORMAT.md` in PremiereAI's repository). The setup and the disk image are in `v<version>`.
