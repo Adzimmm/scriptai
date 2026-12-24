@@ -126,6 +126,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "adzim-agent"
+version = "1.0.0"
+dependencies = [
+ "egui",
+ "serde_json",
+]
+
+[[package]]
 name = "aes"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3471,6 +3479,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 name = "scriptai"
 version = "0.1.1"
 dependencies = [
+ "adzim-agent",
  "eframe",
  "egui",
  "log",

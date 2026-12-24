@@ -28,10 +28,18 @@ Documents\ScriptAI and %APPDATA%\ScriptAI, `claude.exe`/`codex.exe` found in the
 Not proven: ScriptAI has never been run on Windows. To look at first: the icons, the menus with the keyboard, saving over
 an open file, recovery after a crash, Claude and ChatGPT, log in and log out.
 
+## The Agent (24 December 2026)
+
+The panel and brain of the family's other apps (`../adzim-agent`, needed beside this repo to build). `ScriptAI --mcp` is
+the tool server the brain starts; it reaches the open window through a local connection with a password
+(`apps/scriptai/src/agent.rs`). The tools are in `sa-session/src/agent.rs`: each change is one Undo step, and paragraphs
+the writer changed since the Agent read them are refused. Unlike in the other apps the brain has no shell and no files
+but the attached ones, because scripts from other people may carry instructions. On Windows it needs Python on the PC.
+
 ## The super (24 December 2026)
 
-"Welcome to ScriptAI" stands over the first screen for about two and a half seconds when the app opens. A click or a key
-ends it; opening a file at once skips it (`sa-ui-start/src/welcome.rs`).
+"Welcome to ScriptAI" stands large over the first screen when the app opens, then moves up to its place over the templates and
+stays there. A click or a key sends it on; opening a file at once skips it (`sa-ui-start/src/welcome.rs`).
 
 ## Glass and log out (24 December 2026)
 

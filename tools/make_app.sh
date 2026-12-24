@@ -18,6 +18,8 @@ WORK=$ROOT/target/app; APP=$WORK/ScriptAI.app
 rm -rf "$WORK"; mkdir -p "$APP"/Contents/{MacOS,Resources}
 cp target/release/scriptai "$APP/Contents/MacOS/ScriptAI"
 cp tools/brand/{ScriptAI,document}.icns "$APP/Contents/Resources/"
+mkdir -p "$APP/Contents/Resources/agent"
+cp ../adzim-agent/brain/{kraf_otak.py,agent_jobs.py,SCRIPTAI.md} "$APP/Contents/Resources/agent/"
 cp NOTICE assets/fonts/OFL-*.txt "$APP/Contents/Resources/"
 sed -e "s/@VERSION@/$VERSION/" -e "s/@BUILD@/$BUILD/" tools/Info.plist.in > "$APP/Contents/Info.plist"
 plutil -lint -s "$APP/Contents/Info.plist"

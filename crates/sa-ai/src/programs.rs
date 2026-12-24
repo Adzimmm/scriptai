@@ -32,6 +32,11 @@ fn folders() -> Vec<PathBuf> {
     v
 }
 
+/// The folders the programs are looked for in, as a PATH.
+pub fn search_path() -> std::ffi::OsString {
+    std::env::join_paths(folders()).unwrap_or_default()
+}
+
 #[cfg(unix)]
 fn runs(p: &Path) -> bool {
     use std::os::unix::fs::PermissionsExt;

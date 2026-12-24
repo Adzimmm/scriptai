@@ -15,6 +15,7 @@ mod run;
 mod tests;
 
 pub use check::tidy;
+pub use programs::search_path;
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;

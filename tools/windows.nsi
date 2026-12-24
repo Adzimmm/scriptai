@@ -39,6 +39,9 @@ Section
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "ScriptAI is open. Close it, then press Retry." /SD IDCANCEL IDRETRY again
     Abort
   written:
+  SetOutPath "$INSTDIR\agent"
+  File "..\dist\app\agent\*.*"
+  SetOutPath "$INSTDIR"
   File /oname=NOTICE.txt "..\NOTICE"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\ScriptAI.lnk" "$INSTDIR\ScriptAI.exe"
@@ -63,6 +66,11 @@ SectionEnd
 Section Uninstall
   Delete "$INSTDIR\ScriptAI.exe"
   Delete "$INSTDIR\NOTICE.txt"
+  Delete "$INSTDIR\agent\kraf_otak.py"
+  Delete "$INSTDIR\agent\agent_jobs.py"
+  Delete "$INSTDIR\agent\SCRIPTAI.md"
+  RMDir /r "$INSTDIR\agent\__pycache__"
+  RMDir "$INSTDIR\agent"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\ScriptAI.lnk"

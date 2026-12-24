@@ -4,6 +4,7 @@
 // no console window beside the app
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agent;
 mod app;
 mod doc;
 mod menu;
@@ -14,6 +15,14 @@ use egui::vec2;
 use std::path::PathBuf;
 
 fn main() -> eframe::Result {
+    // no window: the Agent's way to the script
+    if std::env::args_os().nth(1).is_some_and(|a| a == "--mcp") {
+        if let Err(e) = agent::mcp() {
+            eprintln!("ScriptAI is not open: {e}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
     // `scriptai file.scriptai`; Finder's own arguments (-psn_…) are not files
     for a in std::env::args_os().skip(1).map(PathBuf::from).filter(|p| p.exists()) {
         system::OPEN.lock().unwrap().push(std::path::absolute(&a).unwrap_or(a));

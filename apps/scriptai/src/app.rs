@@ -99,6 +99,7 @@ pub struct App {
     toast: Option<(String, Instant)>,
     commands: Vec<Cmd>,
     quitting: bool,
+    agent: Option<crate::agent::Link>,
 }
 
 impl App {
@@ -113,6 +114,7 @@ impl App {
             .unwrap_or_default();
         sa_kit::set_language(if prefs.malay { Language::Malay } else { Language::English });
         let runner = Runner::new(home.0.join("work"));
+        let agent = crate::agent::Link::open(&home.0, ctx);
         let brain = if prefs.chatgpt { Brain::ChatGpt } else { Brain::Claude };
         App {
             menu: Bar::new(ctx),
@@ -136,6 +138,7 @@ impl App {
             toast: None,
             commands: Vec::new(),
             quitting: false,
+            agent,
         }
     }
 
@@ -151,6 +154,9 @@ impl App {
         }
         self.chrome.view = View::Script;
         self.problem = None;
+        if let Some(a) = &mut self.agent {
+            a.agent = Default::default();
+        }
         self.screen = Screen::Script(Desk::new(s, self.prefs.zoom));
         self.note_recent();
     }
@@ -699,6 +705,8 @@ impl App {
 
 impl eframe::App for App {
     fn raw_input_hook(&mut self, _ctx: &Context, raw: &mut egui::RawInput) {
+        // files dropped on the Agent are for it
+        adzim_agent::take_drop(raw);
         #[cfg(not(target_os = "macos"))]
         self.menu.take_keys(raw);
         for c in chosen() {
@@ -761,6 +769,12 @@ impl eframe::App for App {
                 }
             }
         }
+        if let Some(a) = &mut self.agent {
+            a.tick(match &mut self.screen {
+                Screen::Script(d) => Some(&mut d.s),
+                _ => None,
+            });
+        }
         let mut title = "ScriptAI".to_owned();
         let mut saved = false;
         if let Screen::Script(d) = &mut self.screen {
@@ -813,10 +827,14 @@ impl eframe::App for App {
         }
         self.draw_toast(&ctx);
         if matches!(self.screen, Screen::Start) {
-            self.welcome.show(ui);
+            self.welcome.show(ui, self.start.rest);
+            self.start.arrived = self.welcome.over();
         } else {
             // a file opened at once: no waiting
             self.welcome.end();
+        }
+        if self.agent.is_some() && self.welcome.over() {
+            adzim_agent::show(&ctx, "ScriptAI");
         }
     }
 }

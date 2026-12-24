@@ -6,6 +6,7 @@
 //! The AI is not here on purpose. It can only leave [`Suggestion`]s; [`Session::accept`] is called by the writer's
 //! click or ⌘Return and nothing else.
 
+mod agent;
 mod assist;
 mod clip;
 mod edit;
@@ -22,6 +23,7 @@ mod templates;
 #[cfg(test)]
 mod tests;
 
+pub use agent::{Agent, agent_tools};
 pub use assist::{Asked, Built, ReadList, build_request, take_reply};
 pub use clip::Clip;
 pub use edit::{Did, Unit};

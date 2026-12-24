@@ -30,6 +30,9 @@ sa-ui-main = { path = "crates/sa-ui-main" }
 sa-ui-assist = { path = "crates/sa-ui-assist" }
 sa-ui-plan = { path = "crates/sa-ui-plan" }
 
+# the Agent panel and brain the family of apps shares, beside this repo
+adzim-agent = { path = "../adzim-agent" }
+
 # foundation
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"

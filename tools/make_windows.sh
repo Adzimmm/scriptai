@@ -15,8 +15,11 @@ export CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER=$PWD/tools/zig-link.sh
 export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo/registry/src=crates --remap-path-prefix=$HOME=/build"
 CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-3} cargo build --release --locked -p scriptai --target $T
 cp target/$T/release/scriptai.exe dist/app/ScriptAI.exe
+mkdir -p dist/app/agent
+cp ../adzim-agent/brain/{kraf_otak.py,agent_jobs.py,SCRIPTAI.md} dist/app/agent/
 # without a language set, makensis stops with bad_alloc on a Mac
 LC_ALL=en_US.UTF-8 makensis -V2 -DVERSION=$VERSION tools/windows.nsi
 rm -f dist/ScriptAI-$VERSION-windows-x64.zip
-zip -qj dist/ScriptAI-$VERSION-windows-x64.zip dist/app/ScriptAI.exe NOTICE
+cp NOTICE dist/app/NOTICE.txt
+(cd dist/app && zip -qr ../ScriptAI-$VERSION-windows-x64.zip .)
 ls -la dist

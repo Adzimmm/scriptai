@@ -23,6 +23,7 @@ sa-ui-files.workspace = true
 sa-ui-main.workspace = true
 sa-ui-assist.workspace = true
 sa-ui-plan.workspace = true
+adzim-agent.workspace = true
 eframe.workspace = true
 # not used by name: turns on Metal, and DirectX 12 or Vulkan on Windows
 wgpu.workspace = true

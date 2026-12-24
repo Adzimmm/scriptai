@@ -105,14 +105,21 @@ fn main() {
         case("least-recover-dark", (760.0, 480.0), true, 2, 7),
         case("least-first", (760.0, 480.0), false, 0, 0),
     ];
-    for (name, dark, at) in [("welcome-light", false, 1.0), ("welcome-dark", true, 1.0), ("welcome-going", true, 2.35)]
-    {
+    for (name, dark, at) in [
+        ("welcome-light", false, 1.0),
+        ("welcome-dark", true, 1.0),
+        ("welcome-going", true, 2.1),
+        ("welcome-rest", true, 9.0),
+    ] {
         if name.contains(&only) {
             sa_kit::set_glass(Some([0x2F, 0x86, 0xE8]));
             let recent = recents();
             Shot::new(big.0, big.1).dark(dark).run(format!("target/shots/sa-ui-start/{name}.png"), |ui| {
-                Start::default().show(ui, &[], &recent, None);
-                Welcome::at(at).show(ui);
+                let mut w = Welcome::at(at);
+                let mut start = Start::default();
+                start.arrived = w.over();
+                start.show(ui, &[], &recent, None);
+                w.show(ui, start.rest);
             });
             sa_kit::set_glass(None);
         }

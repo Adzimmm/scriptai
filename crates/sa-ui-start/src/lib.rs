@@ -34,6 +34,9 @@ const TOP: f32 = 52.0;
 const FOOT: f32 = 44.0;
 /// Over the pages.
 const HEAD: f32 = 38.0;
+/// The super's place over the templates, in a window high enough for it.
+const SUPER: f32 = 58.0;
+const SUPER_FROM: f32 = 640.0;
 /// The least there is under the strips: small pages with their names, and two old scripts.
 const LEAST: f32 = HEAD + pages::LEAST * pages::A4 + pages::CAPTION + 112.0 + FOOT;
 /// Unsaved scripts shown before the list scrolls.
@@ -48,6 +51,10 @@ pub struct Start {
     seen: Option<String>,
     /// Height of what is above the pages, as it was drawn last.
     top: f32,
+    /// The super has come to rest: it is part of the page.
+    pub arrived: bool,
+    /// The middle of its place, as it was drawn last.
+    pub rest: Option<egui::Pos2>,
 }
 
 impl Start {
@@ -110,15 +117,21 @@ impl Start {
         let gap = if width < 860.0 { 32.0 } else { 44.0 };
         let cell = (width - 3.0 * gap) / 4.0;
         let floor = all.bottom() - FOOT - if first { 118.0 } else { 210.0 };
-        let room = floor - (y + HEAD + pages::CAPTION);
+        let over = if all.height() >= SUPER_FROM { SUPER } else { 0.0 };
+        let room = floor - (y + over + HEAD + pages::CAPTION);
         let least = vec2(pages::LEAST, pages::LEAST * pages::A4);
         let page = vec2(cell, cell * pages::A4).min(vec2(room / pages::A4, room)).max(least);
         // narrow: only the names, the rest is in the tip
         let detail = cell > 160.0;
-        let end = y + HEAD + page.y + pages::CAPTION - if detail { 0.0 } else { 16.0 };
+        let end = y + over + HEAD + page.y + pages::CAPTION - if detail { 0.0 } else { 16.0 };
         // with no old scripts the desk takes the room of their list
         let band = if first { end.max(floor) } else { end };
         y += ((band - end) * 0.42).round();
+        self.rest = (over > 0.0).then(|| pos2(all.center().x, y + SUPER / 2.0 - 8.0));
+        if let Some(at) = self.rest.filter(|_| self.arrived) {
+            welcome::words(ui, at);
+        }
+        y += over;
         ui.scope_builder(UiBuilder::new().max_rect(column(y, y + HEAD)), |ui| sa_kit::title(ui, tr("New script")));
         y += HEAD;
         for (i, t) in [Template::Film, Template::Episode, Template::Social, Template::Blank].into_iter().enumerate() {

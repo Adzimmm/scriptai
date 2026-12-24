@@ -1,22 +1,28 @@
-//! The super over the first screen when the app opens. A click or a key ends it.
+//! The super over the first screen when the app opens. It stands large in the middle, then moves up to its place over the
+//! templates and stays there. A click or a key sends it on its way.
 
-use egui::{Align2, Id, Order, Sense, Ui, pos2, vec2};
+use egui::emath::TSTransform;
+use egui::{Align2, Id, Order, Pos2, Sense, Shape, Ui, pos2, vec2};
 use sa_kit::{Area, Face, font, line, pal, script};
 
 const WORDS: &str = "Welcome to ScriptAI";
-/// Seconds: the words come, stay, and all of it goes.
+/// Its letters at rest.
+const SIZE: f32 = 26.0;
+/// Seconds: the words come, stay, and go to their place while the screen behind them appears.
 const IN: f32 = 0.5;
-const STAY: f32 = 1.6;
-const OUT: f32 = 0.5;
+const STAY: f32 = 1.1;
+const MOVE: f32 = 0.9;
 
-pub struct Welcome {
-    at: f32,
+/// The words in their place.
+pub(crate) fn words(ui: &Ui, middle: Pos2) {
+    let p = pal(ui);
+    let g = line(ui, WORDS, font(Face::Semibold, SIZE), p.ink, f32::INFINITY);
+    ui.painter().galley(middle - g.size() / 2.0, g, p.ink);
 }
 
-impl Default for Welcome {
-    fn default() -> Self {
-        Welcome { at: 0.0 }
-    }
+#[derive(Default)]
+pub struct Welcome {
+    at: f32,
 }
 
 impl Welcome {
@@ -26,38 +32,46 @@ impl Welcome {
     }
 
     pub fn over(&self) -> bool {
-        self.at >= IN + STAY + OUT
+        self.at >= IN + STAY + MOVE
     }
 
     /// Nothing more to show, such as when a script opens at once.
     pub fn end(&mut self) {
-        self.at = IN + STAY + OUT;
+        self.at = IN + STAY + MOVE;
     }
 
-    pub fn show(&mut self, ui: &Ui) {
+    /// `rest`: the middle of its place on the first screen. None in a low window: it fades where it is.
+    pub fn show(&mut self, ui: &Ui, rest: Option<Pos2>) {
         if self.over() {
             return;
         }
         let ctx = ui.ctx().clone();
         let all = ctx.content_rect();
-        let ease = |t: f32| 1.0 - (1.0 - t.clamp(0.0, 1.0)).powi(3);
-        let come = ease(self.at / IN);
-        let cover = 1.0 - ((self.at - IN - STAY) / OUT).clamp(0.0, 1.0);
+        let come = 1.0 - (1.0 - (self.at / IN).clamp(0.0, 1.0)).powi(3);
+        let t = ((self.at - IN - STAY) / MOVE).clamp(0.0, 1.0);
+        // slow, fast, slow
+        let go = if t < 0.5 { 4.0 * t.powi(3) } else { 1.0 - (2.0 - 2.0 * t).powi(3) / 2.0 };
         let area = egui::Area::new(Id::unique("welcome")).order(Order::Foreground).fixed_pos(all.min).fade_in(false);
         area.show(&ctx, |ui| {
             let (rect, r) = ui.allocate_exact_size(all.size(), Sense::click());
             r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, WORDS));
-            ui.set_opacity(cover);
+            ui.set_opacity(1.0 - go);
             sa_kit::area(ui, rect, Area::Desk);
-            ui.set_opacity(cover * come);
             let p = pal(ui);
-            let size = (rect.width() / 20.0).clamp(34.0, 60.0);
-            let words = line(ui, WORDS, font(Face::Semibold, size), p.ink, rect.width() - 48.0);
-            let c = rect.center() + vec2(0.0, (1.0 - come) * 10.0);
-            let top = c.y - words.size().y / 2.0;
+            let large = (rect.width() / 20.0).clamp(34.0, 60.0);
+            let g = line(ui, WORDS, font(Face::Semibold, large), p.ink, rect.width() - 48.0);
+            let middle = rect.center() + vec2(0.0, (1.0 - come) * 10.0);
             // the way a script writes it
-            ui.painter().text(pos2(c.x, top - 10.0), Align2::CENTER_BOTTOM, "SUPER:", script(15.0), p.ink2);
-            ui.painter().galley(pos2(c.x - words.size().x / 2.0, top), words, p.ink);
+            let over = pos2(middle.x, middle.y - g.size().y / 2.0 - 10.0);
+            ui.set_opacity(come * (1.0 - t * 3.0).max(0.0));
+            ui.painter().text(over, Align2::CENTER_BOTTOM, "SUPER:", script(15.0), p.ink2);
+            ui.set_opacity(if rest.is_some() { come } else { come * (1.0 - go) });
+            let to = rest.unwrap_or(middle);
+            let scale = if rest.is_some() { 1.0 + (SIZE / large - 1.0) * go } else { 1.0 };
+            let now = middle + (to - middle) * go;
+            let mut s = Shape::galley(pos2(-g.size().x / 2.0, -g.size().y / 2.0), g, p.ink);
+            s.transform(TSTransform::new(now.to_vec2(), scale));
+            ui.painter().add(s);
         });
         let (dt, skip) = ctx.input(|i| {
             let key =
@@ -80,7 +94,7 @@ mod tests {
     fn frame(ctx: &egui::Context, w: &mut Welcome, events: Vec<egui::Event>) {
         let screen_rect = Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(900.0, 640.0)));
         let raw = egui::RawInput { screen_rect, events, ..Default::default() };
-        ctx.run_ui(raw, |ui| w.show(ui)).textures_delta.clear();
+        ctx.run_ui(raw, |ui| w.show(ui, Some(pos2(450.0, 80.0)))).textures_delta.clear();
     }
 
     #[test]
