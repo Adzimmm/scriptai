@@ -24,7 +24,12 @@ pub fn fits(t: &Own, want: &str) -> bool {
 pub fn rows(ui: &mut Ui, seen: &[&Own], peeks: &Peeks, page: Vec2, step: f32, detail: bool, out: &mut Vec<Event>) {
     let width = ui.available_width();
     for group in seen.chunk_by(|a, b| a.group == b.group) {
-        let name = if group[0].group.is_empty() { tr("My templates") } else { &group[0].group };
+        // Final Draft's own folder "Script" says little on a screen where all of them are scripts
+        let name = match group[0].group.as_str() {
+            "" => tr("My templates"),
+            "Script" => tr("Templates"),
+            other => other,
+        };
         let (r, _) = ui.allocate_exact_size(vec2(width, NAME), Sense::hover());
         let g = line(ui, name, font(Face::Semibold, 13.0), pal(ui).ink, width);
         ui.painter().galley(r.min, g, pal(ui).ink);
