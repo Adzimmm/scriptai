@@ -2878,11 +2878,11 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 name = "sa-ai"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "log",
  "sa-model",
  "serde",
  "serde_json",
- "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -2890,6 +2890,7 @@ name = "sa-canvas"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "sa-ai",
  "sa-element",
  "sa-kit",
  "sa-model",
@@ -2955,6 +2956,7 @@ dependencies = [
 name = "sa-office"
 version = "0.1.0"
 dependencies = [
+ "quick-xml 0.42.0",
  "sa-element",
  "sa-model",
  "sa-page",
@@ -2967,12 +2969,14 @@ name = "sa-page"
 version = "0.1.0"
 dependencies = [
  "sa-model",
+ "unicode-segmentation",
 ]
 
 [[package]]
 name = "sa-pdf"
 version = "0.1.0"
 dependencies = [
+ "miniz_oxide 0.8.9",
  "pdf-writer",
  "sa-model",
  "sa-page",
@@ -3020,6 +3024,7 @@ name = "sa-ui-assist"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "sa-ai",
  "sa-element",
  "sa-kit",
  "sa-model",
@@ -3032,11 +3037,15 @@ name = "sa-ui-files"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "sa-ai",
  "sa-element",
+ "sa-file",
  "sa-kit",
  "sa-model",
  "sa-page",
  "sa-session",
+ "sa-text",
+ "serde",
 ]
 
 [[package]]
@@ -3056,6 +3065,7 @@ name = "sa-ui-plan"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "sa-ai",
  "sa-element",
  "sa-kit",
  "sa-model",
@@ -3069,6 +3079,7 @@ version = "0.1.0"
 dependencies = [
  "egui",
  "sa-element",
+ "sa-file",
  "sa-kit",
  "sa-model",
  "sa-page",
@@ -3100,6 +3111,19 @@ dependencies = [
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
  "rfd",
+ "sa-ai",
+ "sa-canvas",
+ "sa-element",
+ "sa-fdx",
+ "sa-file",
+ "sa-kit",
+ "sa-model",
+ "sa-session",
+ "sa-text",
+ "sa-ui-assist",
+ "sa-ui-files",
+ "sa-ui-main",
+ "sa-ui-start",
  "serde",
  "serde_json",
  "wgpu",

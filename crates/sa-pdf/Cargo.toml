@@ -15,3 +15,4 @@ pdf-writer.workspace = true
 subsetter.workspace = true
 skrifa.workspace = true
 thiserror.workspace = true
+miniz_oxide = "0.8"

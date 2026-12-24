@@ -61,6 +61,8 @@ fn undo_takes_back_only_the_change_of_type() {
     assert_eq!(s.element(), Element::SceneHeading);
     s.undo();
     assert_eq!((s.element(), s.para().text.as_str()), (Element::Action, "ext. "));
+    s.insert_text("x");
+    assert_eq!(s.element(), Element::Action, "the writer took it back");
 }
 
 #[test]

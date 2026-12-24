@@ -12,5 +12,5 @@ workspace = true
 sa-model.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-thiserror.workspace = true
+chrono.workspace = true
 log.workspace = true

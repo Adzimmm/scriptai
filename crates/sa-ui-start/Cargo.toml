@@ -15,6 +15,7 @@ sa-element.workspace = true
 sa-page.workspace = true
 sa-session.workspace = true
 sa-kit.workspace = true
+sa-file.workspace = true
 
 [dev-dependencies]
 sa-kit = { workspace = true, features = ["shot"] }

@@ -4,8 +4,18 @@
 //! (0 is the first line under the top margin) and a column (0 is the Action margin, 1.5 inches from the paper's left
 //! edge). The screen and the PDF draw the same [`Layout`].
 
+mod engine;
+mod wrap;
+
+#[cfg(test)]
+mod tests;
+
+pub use engine::Engine;
+pub use wrap::breaks;
+
 use sa_model::{Element, Para, Pos};
 use std::ops::Range;
+use unicode_segmentation::UnicodeSegmentation;
 
 /// Lines of text on a page, on A4 as on US Letter, so page numbers stay close when files change hands.
 pub const LINES: u16 = 54;
@@ -118,7 +128,8 @@ impl Layout {
         let l = &self.pages[best.0].lines[best.1];
         let text = paras.get(pos.para).map_or("", |p| p.text.as_str());
         let upto = pos.at.clamp(l.start, text.len().max(l.start));
-        let col = l.col + text.get(l.start..upto).map_or(0, |s| s.chars().count() as u16);
+        let along = text.get(l.start..upto).map_or(0, |s| s.chars().count());
+        let col = l.col.saturating_add(u16::try_from(along).unwrap_or(u16::MAX));
         Place { page: best.0, line: best.1, row: l.row, col }
     }
 
@@ -134,11 +145,18 @@ impl Layout {
             return Pos::default();
         };
         let text = &paras[l.para].text[l.start..l.end];
-        let want = (col - f32::from(l.col)).round().max(0.0) as usize;
-        // a wrapped line's last space is not a place of its own: the cursor would jump to the next line
+        let want = (col - f32::from(l.col)).max(0.0);
+        // the end of a wrapped line is not a place of its own: the cursor would jump to the next line
         let wrapped = l.end < paras[l.para].text.len();
-        let n = text.chars().count().saturating_sub(usize::from(wrapped && text.ends_with(' ')));
-        let at = text.char_indices().nth(want.min(n)).map_or(text.len(), |(i, _)| i);
+        let (mut at, mut near, mut n) = (0, f32::MAX, 0usize);
+        for (i, g) in text.grapheme_indices(true).map(|(i, g)| (i, g.chars().count())).chain([(text.len(), 0)]) {
+            let off = (n as f32 - want).abs();
+            if off > near || (wrapped && i == text.len()) {
+                break;
+            }
+            (at, near) = (i, off);
+            n += g;
+        }
         Pos::new(l.para, l.start + at)
     }
 
@@ -170,76 +188,4 @@ pub fn eighths_text(e: u32) -> String {
         (w, 0) => w.to_string(),
         (w, r) => format!("{w} {r}/8"),
     }
-}
-
-/// Keeps the pages of one script up to date.
-#[derive(Clone, Debug)]
-pub struct Engine {
-    layout: Layout,
-}
-
-impl Engine {
-    pub fn new(paras: &[Para]) -> Self {
-        Engine { layout: whole(paras) }
-    }
-
-    pub fn layout(&self) -> &Layout {
-        &self.layout
-    }
-
-    /// `removed` paragraphs at `at` were replaced by `inserted` new ones; `paras` is the script now. Lays out only what
-    /// can have changed and returns the pages that did.
-    pub fn splice(&mut self, paras: &[Para], at: usize, removed: usize, inserted: usize) -> Range<usize> {
-        let _ = (at, removed, inserted);
-        self.layout = whole(paras);
-        0..self.layout.pages.len()
-    }
-}
-
-/// STUB: lines only, no (MORE)/(CONT'D) or keep-together rules yet.
-fn whole(paras: &[Para]) -> Layout {
-    let mut pages = vec![Page { label: "1".into(), lines: Vec::new() }];
-    let mut starts = Vec::with_capacity(paras.len());
-    let mut row = 0u16;
-    for (i, p) in paras.iter().enumerate() {
-        let r = rule(p.element);
-        if row > 0 {
-            row += r.before;
-        }
-        for (n, (start, end)) in breaks(&p.text, r.width as usize).into_iter().enumerate() {
-            if row >= LINES {
-                pages.push(Page { label: (pages.len() + 1).to_string(), lines: Vec::new() });
-                row = 0;
-            }
-            let pg = pages.len() - 1;
-            if n == 0 {
-                starts.push((pg as u32, pages[pg].lines.len() as u32));
-            }
-            let len = p.text[start..end].trim_end().chars().count() as u16;
-            let col = if r.right { COLS.saturating_sub(len) } else { r.left };
-            pages[pg].lines.push(Line { row, col, para: i, start, end, kind: LineKind::Text, made: None });
-            row += 1;
-        }
-    }
-    Layout { pages, starts }
-}
-
-/// The lines of a text, `width` letters at most: byte ranges that cover it with no gap.
-pub fn breaks(text: &str, width: usize) -> Vec<(usize, usize)> {
-    let mut out = Vec::new();
-    let (mut start, mut n, mut space) = (0usize, 0usize, None::<usize>);
-    for (i, c) in text.char_indices() {
-        if n >= width && c != ' ' {
-            let cut = space.filter(|s| *s > start).unwrap_or(i);
-            out.push((start, cut));
-            n = text[cut..i].chars().count();
-            (start, space) = (cut, None);
-        }
-        n += 1;
-        if c == ' ' {
-            space = Some(i + 1);
-        }
-    }
-    out.push((start, text.len()));
-    out
 }

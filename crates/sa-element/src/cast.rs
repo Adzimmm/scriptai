@@ -56,3 +56,30 @@ pub fn cast(paras: &[Para]) -> Vec<CastMember> {
     out.sort_by_key(|c| std::cmp::Reverse(c.lines));
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tests::script;
+    use Element::*;
+
+    #[test]
+    fn counts_speeches_words_and_scenes() {
+        let s = script(&[
+            (SceneHeading, "INT. LIGHTHOUSE - NIGHT"),
+            (Character, "Aina"),
+            (Dialogue, "Pak Man, is the big lamp dead?"),
+            (Character, "PAK MAN"),
+            (Parenthetical, "(without turning)"),
+            (Dialogue, "Not yet."),
+            (SceneHeading, "EXT. JETTY - DAWN"),
+            (Character, "PAK MAN (O.S.)"),
+            (Dialogue, "Aina!"),
+        ]);
+        let c = cast(&s);
+        assert_eq!((c[0].name.as_str(), c[0].lines, c[0].words), ("PAK MAN", 2, 3));
+        assert_eq!(c[0].scenes, [(s[0].id, 1), (s[6].id, 1)]);
+        assert_eq!((c[1].name.as_str(), c[1].words, c[1].first), ("AINA", 7, s[1].id));
+        assert!(cast(&[]).is_empty());
+    }
+}

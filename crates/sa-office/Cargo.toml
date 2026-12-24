@@ -14,3 +14,6 @@ sa-page.workspace = true
 sa-element.workspace = true
 zip.workspace = true
 thiserror.workspace = true
+
+[dev-dependencies]
+quick-xml.workspace = true

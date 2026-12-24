@@ -83,13 +83,15 @@ impl Session {
         }
         let at = self.cursor();
         let mut p = (*self.paras()[at.para]).clone();
+        // only at the letter that makes it one: after ⌘Z the writer's choice stays
+        let was = recognise(p.element, &p.text);
         p.replace(at.at..at.at, &text);
         p.versions = None;
         let after = Pos::new(at.para, at.at + text.len());
         let join =
             self.typing.as_ref().is_some_and(|t| t.para == p.id && t.at == at.at && t.last.elapsed() < TYPING_PAUSE);
         let id = p.id;
-        let turned = recognise(p.element, &p.text);
+        let turned = if was.is_none() { recognise(p.element, &p.text) } else { None };
         self.put("Typing", at.para, 1, vec![Arc::new(p)], after, join);
         self.typing = Some(Typing { para: id, at: after.at, last: Instant::now() });
         if let Some(e) = turned {

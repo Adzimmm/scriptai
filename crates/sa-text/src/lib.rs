@@ -1,7 +1,28 @@
 //! Scripts from and to plain text: Fountain, TXT, and importing PDF and Word files by guessing each line's Element.
 
-use sa_model::{Element, Id, Project, TitlePage};
-use std::path::Path;
+mod docx;
+mod fountain;
+mod guess;
+mod import;
+#[cfg(target_os = "macos")]
+mod pdf;
+mod shape;
+mod txt;
+
+pub use docx::import_docx;
+pub use fountain::{read_fountain, write_fountain};
+pub use guess::guess;
+pub use import::import_text;
+#[cfg(target_os = "macos")]
+pub use pdf::import_pdf;
+pub use txt::write_txt;
+
+use sa_model::{Element, Project, TitlePage};
+
+#[cfg(not(target_os = "macos"))]
+pub fn import_pdf(_path: &std::path::Path) -> Result<Import, TextError> {
+    Err(TextError::Unreadable)
+}
 
 #[derive(Debug, thiserror::Error)]
 pub enum TextError {
@@ -13,24 +34,6 @@ pub enum TextError {
     Unreadable,
     #[error("The PDF is locked with a password.")]
     Locked,
-}
-
-pub fn read_fountain(text: &str, uid: &str) -> Project {
-    let _ = text;
-    Project::blank(uid)
-}
-
-/// Fountain, forcing an Element (".", "@", "!", ">") only where a reader would guess wrong.
-pub fn write_fountain(p: &Project, only: Option<&[Id]>) -> String {
-    let _ = (p, only);
-    String::new()
-}
-
-/// Plain text laid out with spaces as on the page, scene numbers in front of headings. PremiereAI's Script panel and
-/// `import_txt` can read it back.
-pub fn write_txt(p: &Project, only: Option<&[Id]>) -> String {
-    let _ = (p, only);
-    String::new()
 }
 
 /// One line (or paragraph) of an old script before its Element is known.
@@ -81,8 +84,15 @@ impl Import {
         let mut p = Project::blank(uid);
         p.paras.clear();
         for g in &self.lines {
+            let mut number = shape::scene_number(&g.raw.text).map(str::to_owned);
             for (e, t) in &g.parts {
-                let para = p.para(*e, t.clone());
+                let mut para = p.para(*e, t.clone());
+                if *e == Element::SceneHeading
+                    && let Some(n) = number.take()
+                {
+                    std::sync::Arc::make_mut(&mut para).scene =
+                        Some(Box::new(sa_model::SceneInfo { number: Some(n), ..Default::default() }));
+                }
                 p.paras.push(para);
             }
         }
@@ -92,29 +102,4 @@ impl Import {
         p.side = std::sync::Arc::new(sa_model::Side { title_page: self.title_page, ..Default::default() });
         p
     }
-}
-
-/// STUB: every line is an Action.
-pub fn guess(lines: Vec<RawLine>) -> Vec<Guess> {
-    lines
-        .into_iter()
-        .map(|raw| Guess { parts: vec![(Element::Action, raw.text.clone())], raw, sure: true, split: None })
-        .collect()
-}
-
-/// Pasted or typed text without positions (WhatsApp, Notes, .txt).
-pub fn import_text(text: &str, kind: SourceKind) -> Import {
-    let lines = text.lines().filter(|l| !l.trim().is_empty());
-    let raw = lines.map(|l| RawLine { text: l.trim().to_owned(), ..Default::default() }).collect();
-    Import { name: String::new(), kind, pages: 0, title_page: TitlePage::default(), lines: guess(raw) }
-}
-
-pub fn import_docx(bytes: &[u8]) -> Result<Import, TextError> {
-    let _ = bytes;
-    Err(TextError::Unreadable)
-}
-
-pub fn import_pdf(path: &Path) -> Result<Import, TextError> {
-    let _ = path;
-    Err(TextError::Unreadable)
 }

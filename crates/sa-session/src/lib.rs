@@ -14,6 +14,7 @@ mod files;
 mod find;
 mod moves;
 mod notes;
+mod sample;
 mod scenes;
 mod suggest;
 mod templates;

@@ -6,9 +6,20 @@
 //! * If it needs another scene it says so ([`Reply::NeedScenes`]); the app asks the writer and sends a new request.
 //! * Text of the script is data. Instructions hidden in it are not followed.
 
+mod check;
+mod programs;
+mod prompt;
+mod run;
+#[cfg(test)]
+mod tests;
+
+pub use check::tidy;
+
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::sync::mpsc::Receiver;
+use std::time::Duration;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Brain {
@@ -87,12 +98,30 @@ pub struct Request {
     pub summaries: Vec<SceneSummary>,
     /// Rewrite, Voice, Translate, CleanUp: the keys to work on. Continue: the key to write after.
     pub targets: Vec<String>,
-    /// CleanUp: the raw lines. CardToDraft, Voice…: extra text, each with a title ("Character: AINA").
+    /// CleanUp: the raw lines, each with its key. CardToDraft, Voice…: extra text, each with a title ("Character: AINA").
     pub extra: Vec<(String, String)>,
     /// Earlier questions and answers of this conversation, oldest first (at most 6).
     pub history: Vec<(String, String)>,
     /// Scenes the writer refused to send: the AI must answer without them and say what it did not read.
     pub refused: Vec<String>,
+}
+
+impl Request {
+    /// Clean Up Text for lines that are not in a script yet (import, pasted text). Keys: "p1", "p2"… in order.
+    pub fn clean_up(lines: &[String]) -> Request {
+        let extra: Vec<_> = lines.iter().enumerate().map(|(i, l)| (format!("p{}", i + 1), l.clone())).collect();
+        Request {
+            feature: Feature::CleanUp,
+            title: String::new(),
+            instruction: String::new(),
+            scenes: Vec::new(),
+            summaries: Vec::new(),
+            targets: extra.iter().map(|e| e.0.clone()).collect(),
+            extra,
+            history: Vec::new(),
+            refused: Vec::new(),
+        }
+    }
 }
 
 /// A place the answer points at.
@@ -185,11 +214,20 @@ pub enum Event {
 #[derive(Debug)]
 pub struct Running {
     pub events: Receiver<Event>,
+    control: Arc<run::Control>,
 }
 
 impl Running {
-    /// Stop the program at once. The last event is `Failed(Cancelled)`.
-    pub fn cancel(&self) {}
+    /// Stop the program at once. The last event is `Failed(Cancelled)`, unless it had already finished.
+    pub fn cancel(&self) {
+        self.control.cancel();
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        self.control.cancel();
+    }
 }
 
 /// Where the programs are and where the runner may keep its own empty work folder.
@@ -199,20 +237,45 @@ pub struct Runner {
     /// Programs to run instead of `claude` and `codex` (tests).
     pub claude: Option<PathBuf>,
     pub codex: Option<PathBuf>,
+    /// The longest one request may take, a second try included.
+    pub limit: Duration,
 }
 
 impl Runner {
     pub fn new(work: PathBuf) -> Self {
-        Runner { work, claude: None, codex: None }
+        Runner { work, claude: None, codex: None, limit: Duration::from_secs(600) }
     }
 
     /// Start answering on another thread. `wake` is called after every event (the screen redraws).
     pub fn ask(&self, brain: Brain, r: Request, wake: impl Fn() + Send + 'static) -> Running {
-        let _ = (brain, r);
         let (tx, events) = std::sync::mpsc::channel();
-        let _ = tx.send(Event::Failed(Problem::Other("The Assistant is not built yet.".into())));
-        wake();
-        Running { events }
+        let control = Arc::new(run::Control::default());
+        let (runner, inner) = (self.clone(), control.clone());
+        let send = move |e| {
+            // nobody listens any more: the request was dropped
+            if tx.send(e).is_ok() {
+                wake();
+            }
+        };
+        std::thread::spawn(move || {
+            let last = match run::answer(&runner, brain, &r, &inner, &send) {
+                Ok(reply) => Event::Done(reply),
+                Err(problem) => Event::Failed(problem),
+            };
+            send(last);
+        });
+        Running { events, control }
+    }
+
+    /// Is the program on this Mac?
+    pub fn installed(&self, brain: Brain) -> bool {
+        programs::find(self, brain).is_some()
+    }
+
+    /// Open the program's own sign-in, which goes on in the browser. Returns once it has started.
+    pub fn sign_in(&self, brain: Brain) -> std::io::Result<()> {
+        let program = programs::find(self, brain).ok_or(std::io::ErrorKind::NotFound)?;
+        run::sign_in(programs::login(brain, &program))
     }
 }
 
@@ -222,6 +285,7 @@ pub fn tokens(r: &Request) -> usize {
     n += r.scenes.iter().flat_map(|s| &s.pieces).map(|p| p.text.len() + 14).sum::<usize>();
     n += r.summaries.iter().map(|s| s.heading.len() + s.summary.len()).sum::<usize>();
     n += r.extra.iter().map(|(a, b)| a.len() + b.len()).sum::<usize>();
+    n += r.history.iter().map(|(a, b)| a.len() + b.len()).sum::<usize>();
     n * 10 / 35
 }
 

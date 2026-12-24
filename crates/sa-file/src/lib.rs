@@ -3,10 +3,27 @@
 //! The promise: at any moment, however the app or the Mac dies, the old file or the new file is whole, and at most
 //! 5 seconds of typing are lost.
 
-use sa_model::{Project, Transaction};
+use sa_model::Project;
 use serde::{Deserialize, Serialize};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
+
+mod extras;
+mod format;
+mod journal;
+mod load;
+mod recovery;
+mod save;
+mod store;
+#[cfg(test)]
+mod tests;
+mod util;
+
+pub use journal::Journal;
+pub use load::load;
+pub use recovery::{Unsaved, find_unsaved, ignore, recover};
+pub use save::{changed_outside, save};
+pub use store::{Recent, add_recent, back_up, recents};
 
 /// `major.minor` of the file format. A larger major is opened read only.
 pub const FORMAT: (u32, u32) = (1, 0);
@@ -76,23 +93,6 @@ pub struct Opened {
     pub repaired: Vec<String>,
 }
 
-/// Write a temporary file beside it, sync, read it back, check the hash, then rename over the old one.
-pub fn save(path: &Path, b: &Bundle) -> Result<Stamp, FileError> {
-    let _ = (path, b);
-    Err(FileError::NotOurs)
-}
-
-pub fn load(path: &Path) -> Result<Opened, FileError> {
-    let _ = path;
-    Err(FileError::NotOurs)
-}
-
-/// True when the file on disk is not the one we know (another program saved it, or it is gone).
-pub fn changed_outside(path: &Path, known: &Stamp) -> bool {
-    let _ = (path, known);
-    false
-}
-
 /// Where the app keeps its own files. `~/Library/Application Support/ScriptAI`, or `$SCRIPTAI_HOME` (tests, trials).
 #[derive(Clone, Debug)]
 pub struct Home(pub PathBuf);
@@ -109,91 +109,4 @@ impl Home {
     pub fn backups(&self) -> PathBuf {
         self.0.join("Backups")
     }
-}
-
-/// The record of every change since the last save: one file per open script in `recovery/`.
-#[derive(Debug)]
-pub struct Journal {}
-
-impl Journal {
-    /// Begin: writes the whole project once as the starting point.
-    pub fn start(home: &Home, project: &Project, path: Option<&Path>) -> Result<Journal, FileError> {
-        let _ = (home, project, path);
-        Ok(Journal {})
-    }
-    /// Remember a change. Cheap: the writing happens on another thread, on disk within 2 seconds.
-    pub fn record(&mut self, t: &Transaction) {
-        let _ = t;
-    }
-    /// The real file now holds everything: start over from this project (and its path, after Save As).
-    pub fn saved(&mut self, project: &Project, path: Option<&Path>) {
-        let _ = (project, path);
-    }
-    /// Wait until everything recorded is on disk.
-    pub fn flush(&mut self) {}
-    /// A clean close: nothing to recover, the file is removed.
-    pub fn close(self) {}
-}
-
-/// Work found at start that was never saved.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Unsaved {
-    /// The journal file.
-    pub journal: PathBuf,
-    /// Empty for a script with no name.
-    pub title: String,
-    /// The real file, if it had one.
-    pub path: Option<PathBuf>,
-    /// The last entry's time, seconds since 1970, UTC.
-    pub last: i64,
-    /// Paragraphs that are newer than the file (all of them when there is no file).
-    pub paragraphs: usize,
-}
-
-/// Journals left by a crash (not those of a ScriptAI that is still running), newest first.
-pub fn find_unsaved(home: &Home) -> Vec<Unsaved> {
-    let _ = home;
-    Vec::new()
-}
-
-/// Rebuild the script from its journal, with the old versions of its file when there is one.
-pub fn recover(u: &Unsaved) -> Result<Opened, FileError> {
-    let _ = u;
-    Err(FileError::Damaged)
-}
-
-/// The writer pressed Ignore: the journal moves to Backups, it is not deleted.
-pub fn ignore(home: &Home, u: &Unsaved) -> Result<(), FileError> {
-    let _ = (home, u);
-    Ok(())
-}
-
-/// Copy the file as it is on disk to Backups before it is replaced: the last 20 and one a day for 30 days for each
-/// project, 500 MB in all.
-pub fn back_up(home: &Home, path: &Path, uid: &str) -> Result<(), FileError> {
-    let _ = (home, path, uid);
-    Ok(())
-}
-
-/// A line of the Start screen's Recent files.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Recent {
-    pub path: PathBuf,
-    pub title: String,
-    pub pages: u32,
-    /// Time Estimate in seconds.
-    pub seconds: f32,
-    /// Last opened or saved, seconds since 1970, UTC.
-    pub time: i64,
-}
-
-/// Newest first, at most 20, without files that are gone.
-pub fn recents(home: &Home) -> Vec<Recent> {
-    let _ = home;
-    Vec::new()
-}
-
-pub fn add_recent(home: &Home, r: Recent) {
-    let _ = (home, r);
 }

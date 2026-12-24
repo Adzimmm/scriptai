@@ -10,3 +10,4 @@ workspace = true
 
 [dependencies]
 sa-model.workspace = true
+unicode-segmentation.workspace = true

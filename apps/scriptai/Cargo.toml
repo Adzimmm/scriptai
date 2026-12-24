@@ -9,6 +9,19 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+sa-model.workspace = true
+sa-element.workspace = true
+sa-file.workspace = true
+sa-fdx.workspace = true
+sa-text.workspace = true
+sa-ai.workspace = true
+sa-session.workspace = true
+sa-kit.workspace = true
+sa-canvas.workspace = true
+sa-ui-start.workspace = true
+sa-ui-files.workspace = true
+sa-ui-main.workspace = true
+sa-ui-assist.workspace = true
 eframe.workspace = true
 egui.workspace = true
 wgpu.workspace = true

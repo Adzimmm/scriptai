@@ -1,6 +1,13 @@
 //! `.fdx`, the Final Draft file: read and written so that nothing the app does not know is lost.
 
-use sa_model::{Id, Project};
+mod read;
+mod shared;
+#[cfg(test)]
+mod tests;
+mod write;
+mod xml;
+
+use sa_model::{Element, Id, MarkKind, Project};
 
 #[derive(Debug, thiserror::Error)]
 pub enum FdxError {
@@ -13,8 +20,7 @@ pub enum FdxError {
 /// Read a file's bytes. Unknown Elements become General with their own name kept; unknown attributes and children
 /// stay on the paragraph (`Foreign`), unknown top-level XML in `side.fdx`.
 pub fn read(bytes: &[u8], uid: &str) -> Result<Project, FdxError> {
-    let _ = (bytes, uid);
-    Err(FdxError::NotFdx)
+    read::read(bytes, uid)
 }
 
 #[derive(Clone, Debug)]
@@ -40,12 +46,50 @@ pub struct LeftOut {
 }
 
 pub fn write(p: &Project, o: &FdxOptions) -> String {
-    let _ = (p, o);
-    String::new()
+    write::write(p, o).xml
 }
 
 /// What an FDX file cannot hold of this script. On-Screen Text goes out as Action starting "ON-SCREEN TEXT:".
 pub fn left_out(p: &Project, o: &FdxOptions) -> Vec<LeftOut> {
-    let _ = (p, o);
-    Vec::new()
+    let count = |n: usize, one: &str| format!("{n} {one}{}", if n == 1 { "" } else { "s" });
+    let mut rows = Vec::new();
+    let mut row = |what, detail: String| rows.push(LeftOut { what, detail });
+    let list = write::chosen(p, o);
+    let side = &p.side;
+
+    let board: Vec<String> = [(side.cards.len(), "card"), (side.acts.len(), "act")]
+        .iter()
+        .filter(|x| x.0 > 0)
+        .map(|x| count(x.0, x.1))
+        .collect();
+    if !board.is_empty() {
+        row("Idea Cards and Storyline", board.join(", "));
+    }
+    let versions = list.iter().filter_map(|x| x.0.versions.as_ref()).map(|v| v.options.len());
+    let versions: usize = versions.filter(|n| *n > 1).sum();
+    if versions > 0 {
+        row("Dialogue Versions", format!("{}, only the active one goes", count(versions, "option")));
+    }
+    if !side.characters.is_empty() {
+        row("Character Book", count(side.characters.len(), "profile"));
+    }
+    let tags = list.iter().flat_map(|x| &x.0.marks).filter(|m| matches!(m.kind, MarkKind::Tag { .. })).count();
+    let breakdown: Vec<String> = [(side.items.len(), "item"), (tags, "tag"), (side.shots.len(), "shot")]
+        .iter()
+        .filter(|x| x.0 > 0)
+        .map(|x| count(x.0, x.1))
+        .collect();
+    if !breakdown.is_empty() {
+        row("Breakdown and Shot List", breakdown.join(", "));
+    }
+    let screen = list.iter().filter(|x| x.0.element == Element::OnScreenText).count();
+    if screen > 0 {
+        let become_ = if screen == 1 { "becomes" } else { "become" };
+        row("On-Screen Text", format!("{}, {become_} Action starting with ON-SCREEN TEXT:", count(screen, "line")));
+    }
+    let lost = write::write(p, o).lost;
+    if lost > 0 {
+        row("Unknown FDX data", format!("{}, the text there has changed", count(lost, "place")));
+    }
+    rows
 }
