@@ -4,7 +4,7 @@
 What tools/make_windows.sh left in dist/suite goes into a release of this repository; then ScriptAI's entry goes into
 suite.json of Adzimmm/AI-Suite. The other apps' entries stay as they are. The same steps as PremiereAI's publish-apps.ps1.
 """
-import hashlib, json, re, subprocess, sys, time, urllib.request, zipfile
+import hashlib, json, re, subprocess, sys, time, urllib.error, urllib.request, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -94,8 +94,16 @@ def main():
         if f.name not in there:
             gh("release", "upload", e["tag"], str(f), "-R", MINE)
     for f in (file, pic):  # as AI Suite asks for it, with no account
-        with urllib.request.urlopen(f"https://github.com/{MINE}/releases/download/{e['tag']}/{f.name}") as r:
-            assert hashlib.sha256(r.read()).hexdigest() == sha(f), f"{f.name} did not arrive whole"
+        for last in [False] * 20 + [True]:  # a new release takes some minutes to be there for all
+            try:
+                with urllib.request.urlopen(f"https://github.com/{MINE}/releases/download/{e['tag']}/{f.name}") as r:
+                    got = r.read()
+                break
+            except urllib.error.HTTPError:
+                if last:
+                    raise
+                time.sleep(20)
+        assert hashlib.sha256(got).hexdigest() == sha(f), f"{f.name} did not arrive whole"
     new_file = OUT / "suite.json"
     new_file.write_text(json.dumps(new, indent=2, ensure_ascii=False) + "\n")
     (OUT / f"suite-{old['revision']}.json").write_text(text)
