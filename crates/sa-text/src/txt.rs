@@ -63,7 +63,9 @@ pub fn write_txt(p: &Project, only: Option<&[Id]>) -> String {
     for (para, _) in p.paras.iter().zip(keep).filter(|(para, keep)| *keep && !para.is_blank()) {
         let e = para.element;
         let speech = matches!(e, Element::Parenthetical | Element::Dialogue) && before.is_some_and(Element::is_speech);
-        if before.is_some() && !speech {
+        // two lines of one speech need a space, or they would read back as one
+        let two = e == Element::Dialogue && before == Some(Element::Dialogue);
+        if before.is_some() && (!speech || two) {
             out.push('\n');
         }
         before = Some(e);

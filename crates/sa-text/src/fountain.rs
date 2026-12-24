@@ -345,18 +345,29 @@ pub fn read_fountain(text: &str, uid: &str) -> Project {
             r.add(Element::OnScreenText, t[from..].trim_start());
         } else {
             let forced = line.trim_start().strip_prefix('!');
-            let mut block = vec![forced.unwrap_or(line).replace('\t', "    ")];
+            let mut block = forced.unwrap_or(line).replace('\t', "    ");
             while i < lines.len() {
                 let next = lines[i];
                 let n = bare(next);
-                // two spaces alone keep an empty line inside the paragraph
+                // two spaces alone do not end the block
                 if next != "  " && (next.trim().is_empty() || n.starts_with(['=', '#', '!'])) {
                     break;
                 }
-                block.push(if next == "  " { String::new() } else { next.replace('\t', "    ") });
                 i += 1;
+                if next == "  " {
+                    continue;
+                }
+                let lower = n.chars().next().is_some_and(char::is_lowercase);
+                if lower && !bare(&block).ends_with(['.', '!', '?', ':', '"', '”', ')', '…']) {
+                    block.truncate(block.trim_end().len());
+                    block.push(' ');
+                    block.push_str(next.trim_start());
+                } else {
+                    r.add(Element::Action, &block);
+                    block = next.replace('\t', "    ");
+                }
             }
-            r.add(Element::Action, &block.join("\n"));
+            r.add(Element::Action, &block);
         }
     }
     let rest: Vec<String> = r.notes.by_ref().collect();
@@ -386,14 +397,8 @@ fn set_dual(paras: &mut [sa_model::Para], right: usize) {
     }
 }
 
+/// Each line of a speech is its own paragraph; a line of two spaces is an empty one.
 fn speech(r: &mut Reader, lines: &[&str], mut i: usize) -> usize {
-    let mut said: Vec<String> = Vec::new();
-    let flush = |r: &mut Reader, said: &mut Vec<String>| {
-        if !said.is_empty() {
-            r.add(Element::Dialogue, &said.join("\n"));
-            said.clear();
-        }
-    };
     while i < lines.len() {
         let line = lines[i];
         let t = line.trim();
@@ -401,16 +406,14 @@ fn speech(r: &mut Reader, lines: &[&str], mut i: usize) -> usize {
             if line.len() < 2 {
                 break;
             }
-            said.push(String::new());
+            r.add(Element::Dialogue, "");
         } else if is_paren(&t.replace(PIN, "")) {
-            flush(r, &mut said);
             r.add(Element::Parenthetical, t);
         } else {
-            said.push(t.to_owned());
+            r.add(Element::Dialogue, t);
         }
         i += 1;
     }
-    flush(r, &mut said);
     i
 }
 
@@ -477,27 +480,12 @@ fn marked(p: &Paragraph, shown: &str) -> String {
 
 /// Would a reader take this Action for something else?
 fn misread(text: &str) -> bool {
-    let first = text.split('\n').next().unwrap_or("").trim();
-    let single = !text.contains('\n');
+    let first = text.trim();
     first.starts_with(['.', '@', '!', '>', '~', '#', '='])
         || is_heading(first)
-        || (single && (is_transition(first) || is_shot(first)))
-        || (!single && cue_line(first))
+        || is_transition(first)
+        || is_shot(first)
         || caps(first).starts_with(ON_SCREEN)
-}
-
-/// Empty lines inside a paragraph are two spaces; later lines must not look like something new.
-fn hold(body: &str) -> String {
-    let lines = body.split('\n').enumerate().map(|(n, l)| {
-        if l.trim().is_empty() {
-            "  ".to_owned()
-        } else if n > 0 && l.starts_with(['=', '#', '!']) {
-            format!("\\{l}")
-        } else {
-            l.to_owned()
-        }
-    });
-    lines.collect::<Vec<_>>().join("\n")
 }
 
 /// Fountain, forcing an Element (".", "@", "!", ">") only where a reader would guess wrong.
@@ -526,7 +514,9 @@ pub fn write_fountain(p: &Project, only: Option<&[Id]>) -> String {
     let mut before: Option<Element> = None;
     for (para, _) in p.paras.iter().zip(chosen(p, only)).filter(|(_, keep)| *keep) {
         let e = para.element;
-        if para.is_blank() && para.marks.is_empty() {
+        // an empty line inside a speech is kept
+        let gap = e == Dialogue && matches!(before, Some(Parenthetical | Dialogue));
+        if para.is_blank() && para.marks.is_empty() && !gap {
             continue;
         }
         let in_speech = matches!(e, Parenthetical | Dialogue) && before.is_some_and(Element::is_speech);
@@ -544,33 +534,31 @@ pub fn write_fountain(p: &Project, only: Option<&[Id]>) -> String {
                 let dot = if is_heading(&shown) { "" } else { "." };
                 let number = para.scene.as_ref().and_then(|s| s.number.as_deref()).filter(|n| !n.trim().is_empty());
                 let number = number.map(|n| format!(" #{}#", n.trim())).unwrap_or_default();
-                format!("{dot}{}{number}", body.replace('\n', " "))
+                format!("{dot}{}{number}", body)
             }
             Character => {
                 let at = if cue_line(&shown) && !is_heading(&shown) { "" } else { "@" };
                 let dual = if para.dual == Some(Dual::Right) { " ^" } else { "" };
-                format!("{at}{}{dual}", body.replace('\n', " "))
+                format!("{at}{}{dual}", body)
             }
-            Parenthetical if is_paren(&shown) => body.replace('\n', " "),
-            Parenthetical => format!("({})", body.replace('\n', " ")),
-            Dialogue => {
-                let lines = body.split('\n').map(|l| match l {
-                    "" => "  ".to_owned(),
-                    l if is_paren(l) => format!("\\{l}"),
-                    l => l.to_owned(),
-                });
-                lines.collect::<Vec<_>>().join("\n")
-            }
+            Parenthetical if is_paren(&shown) => body,
+            Parenthetical => format!("({})", body),
+            Dialogue if body.is_empty() => "  ".to_owned(),
+            Dialogue if is_paren(&body) => format!("\\{body}"),
+            Dialogue => body,
             Transition => {
-                let body = body.replace('\n', " ");
-                if is_transition(&shown) && shown.ends_with("TO:") { body } else { format!("> {body}") }
+                if is_transition(&shown) && shown.ends_with("TO:") {
+                    body
+                } else {
+                    format!("> {body}")
+                }
             }
             Shot if is_shot(&shown) => body,
-            OnScreenText => format!("!{ON_SCREEN} {}", hold(&body)),
+            OnScreenText => format!("!{ON_SCREEN} {body}"),
             Action | Shot | General => {
                 let looks_keyed = before == Some(e) && out.trim().is_empty() && key_of(&shown).is_some();
                 let force = misread(&shown) || looks_keyed;
-                format!("{}{}", if force { "!" } else { "" }, hold(&body))
+                format!("{}{body}", if force { "!" } else { "" })
             }
         };
         out.push_str(&line);

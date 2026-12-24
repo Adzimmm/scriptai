@@ -69,7 +69,7 @@ pub struct Line {
     /// Index of the paragraph it belongs to.
     pub para: usize,
     /// Bytes of the paragraph's text. A soft break's space belongs to the line before it, so the lines of a paragraph
-    /// cover its text with no gap. An empty paragraph has one line, 0..0.
+    /// cover its text with no gap; so does a '\n', which is not drawn. An empty paragraph has one line, 0..0.
     pub start: usize,
     pub end: usize,
     pub kind: LineKind,
@@ -147,7 +147,7 @@ impl Layout {
         let text = &paras[l.para].text[l.start..l.end];
         let want = (col - f32::from(l.col)).max(0.0);
         // the end of a wrapped line is not a place of its own: the cursor would jump to the next line
-        let wrapped = l.end < paras[l.para].text.len();
+        let wrapped = l.end < paras[l.para].text.len() || text.ends_with('\n');
         let (mut at, mut near, mut n) = (0, f32::MAX, 0usize);
         for (i, g) in text.grapheme_indices(true).map(|(i, g)| (i, g.chars().count())).chain([(text.len(), 0)]) {
             let off = (n as f32 - want).abs();

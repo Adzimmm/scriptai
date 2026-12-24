@@ -113,16 +113,15 @@ with the paragraph's key, the item's words copied letter by letter, and its cate
 Plan the shots for the scene. For each shot: size (such as Wide, Medium, Close-up), angle, movement, what is seen in \
 one sentence, and the items needed. In shooting order, no more shots than the scene needs."
         }
-        Feature::Titles => "Suggest 5 titles and 3 loglines. A logline is the story in one sentence, without the ending.",
+        Feature::Titles => {
+            "Suggest 5 titles and 3 loglines. A logline is the story in one sentence, without the ending."
+        }
     }
 }
 
 /// May the answer be "I need another scene"?
 pub fn can_need(f: Feature) -> bool {
-    !matches!(
-        f,
-        Feature::CleanUp | Feature::IdeaToCards | Feature::Translate | Feature::Breakdown | Feature::ShotList
-    )
+    !matches!(f, Feature::CleanUp | Feature::IdeaToCards | Feature::Translate | Feature::Breakdown | Feature::ShotList)
 }
 
 fn object(fields: &[(&str, Value)]) -> Value {

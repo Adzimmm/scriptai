@@ -133,3 +133,15 @@ fn running_header_and_split_speech() {
     let want = [(SceneHeading, "INT. JETTY - NIGHT"), (Character, "ZUL"), (Dialogue, speech), (Action, "He waits.")];
     assert_eq!(score(&got, &want), (4, 4), "{}", show(&got));
 }
+
+#[test]
+fn two_lines_of_one_speech() {
+    let page = vec![
+        [(1.5, 0.0, "INT. JETI - PAGI"), (3.5, 2.0, "ZUL"), (2.5, 3.0, "Kak!"), (2.5, 4.0, "Tunggu saya.")]
+            .map(|l| (l.0, l.1, l.2.to_string()))
+            .to_vec(),
+    ];
+    let got = load("two.pdf", &pdf(&page, false)).unwrap();
+    let want = [(SceneHeading, "INT. JETI - PAGI"), (Character, "ZUL"), (Dialogue, "Kak!"), (Dialogue, "Tunggu saya.")];
+    assert_eq!(score(&got, &want), (4, 4), "{}", show(&got));
+}

@@ -46,7 +46,9 @@ pub(crate) fn run(lines: Vec<(RawLine, Option<Element>)>) -> Vec<Guess> {
         if c.join(line, col) {
             continue;
         }
-        if line.gap > 0 {
+        // a speech typed with a space between two of its lines goes on
+        let same_speech = col == Some(Column::Dialogue) && c.last_col == Column::Dialogue;
+        if line.gap > 0 && !same_speech {
             c.speech = false;
             c.doubt = false;
         }
@@ -130,7 +132,9 @@ fn columns(lines: &[(RawLine, Option<Element>)]) -> Option<Columns> {
         let mut common: Vec<f32> =
             all.iter().copied().filter(|x| all.iter().filter(|y| (**y - x).abs() < 0.15).count() >= need).collect();
         common.sort_by(f32::total_cmp);
-        common.first().copied()
+        // one line of prose further left is enough to show where the Action margin is
+        let prose = lines.iter().filter(|l| l.0.text.chars().any(char::is_lowercase)).filter_map(|l| l.0.indent);
+        common.first().copied().map(|c| prose.fold(c, f32::min))
     })?;
     let indented = all.iter().filter(|x| **x - action > 0.6).count();
     if indented == 0 || (indented < 2 && all.len() > 6) {
@@ -263,6 +267,10 @@ impl Ctx {
         let [(e, text)] = prev.parts.as_mut_slice() else { return false };
         let new_page = l.page != prev.raw.page;
         let lower = l.text.chars().next().is_some_and(char::is_lowercase);
+        // room was left for the next word, so the writer broke the line, not the page
+        let width = if *e == Dialogue { 35 } else { 60 };
+        let next_word = l.text.split(' ').next().map_or(0, |w| w.chars().count());
+        let meant = ended(text) && self.last_len + 1 + next_word <= width;
         let goes = match (col, *e) {
             _ if prev.split.is_some() => false,
             // an open bracket is closed on a later line
@@ -276,7 +284,7 @@ impl Ctx {
                 };
                 let across = new_page && (e == Dialogue || (!ended(text) && lower));
                 // a speech cut by (MORE) goes on under the next page's name, which is already gone
-                l.page > 0 && same && col == self.last_col && (across || (!new_page && l.gap == 0))
+                l.page > 0 && same && col == self.last_col && (across || (!new_page && l.gap == 0 && !meant))
             }
             (None, Action | Dialogue) => l.gap == 0 && lower && !ended(text) && self.last_len > 40,
             _ => false,

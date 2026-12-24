@@ -1,5 +1,6 @@
 //! Word files: the paragraphs of the body with their indent and style name.
 
+use crate::shape::all_caps;
 use crate::{Import, RawLine, SourceKind, TextError, guess, import};
 use quick_xml::events::{BytesStart, Event};
 use sa_model::Element;
@@ -175,7 +176,22 @@ pub fn import_docx(bytes: &[u8]) -> Result<Import, TextError> {
             gap = gap.saturating_add(1);
             continue;
         }
+        // a line break in the middle of a sentence is only wrapping
+        let mut pieces: Vec<String> = Vec::new();
         for piece in p.text.split('\n') {
+            let lower = piece.trim_start().starts_with(char::is_lowercase);
+            match pieces.last_mut() {
+                Some(last)
+                    if lower && !last.trim_end().ends_with(['.', '!', '?', ':', ')', '…']) && !all_caps(last) =>
+                {
+                    last.truncate(last.trim_end().len());
+                    last.push(' ');
+                    last.push_str(piece.trim_start());
+                }
+                _ => pieces.push(piece.to_owned()),
+            }
+        }
+        for piece in &pieces {
             let text = piece.trim();
             if text.is_empty() {
                 continue;

@@ -229,7 +229,9 @@ fn fountain_read() {
             (SceneHeading, "INT. LIGHTHOUSE - NIGHT"),
             (Action, "Rain hammers the windows. PAK MAN pours oil into an old lantern."),
             (Character, "AINA"),
-            (Dialogue, "Pak Man, lampu besar tu mati ke?\n\nJawablah."),
+            (Dialogue, "Pak Man, lampu besar tu mati ke?"),
+            (Dialogue, ""),
+            (Dialogue, "Jawablah."),
             (Character, "PAK MAN"),
             (Parenthetical, "(without turning)"),
             (Dialogue, "Not yet. 2 * 3 = 6."),
@@ -247,7 +249,8 @@ fn fountain_read() {
             (SceneHeading, "DALAM. BILIK LAMPU - SIANG"),
             (OnScreenText, "Tiga perkara."),
             (Shot, "CLOSE ON THE LAMP"),
-            (Action, "BOOM\nBOOM"),
+            (Action, "BOOM"),
+            (Action, "BOOM"),
         ]
     );
     let t = &p.side.title_page;
@@ -262,9 +265,9 @@ fn fountain_read() {
     assert!(styled("hammers", Style::ITALIC) && styled("windows", Style::BOLD) && styled("oil", Style::UNDERLINE));
     assert!(styled("PAK MAN", Style::BOLD.with(Style::ITALIC)));
     assert_eq!(a.notes().next().map(|(m, n)| (m.start, n.text.as_str())), Some((a.text.len(), "check the lantern")));
-    assert_eq!(p.paras[9].dual, Some(sa_model::Dual::Right));
-    assert_eq!(p.paras[7].dual, Some(sa_model::Dual::Left));
-    assert_eq!(p.paras[20].notes().count(), 1);
+    assert_eq!(p.paras[11].dual, Some(sa_model::Dual::Right));
+    assert_eq!(p.paras[9].dual, Some(sa_model::Dual::Left));
+    assert_eq!(p.paras[22].notes().count(), 1);
 }
 
 #[test]
@@ -299,7 +302,8 @@ fn fountain_keeps_awkward_text() {
         (Dialogue, "(not a parenthetical)"),
         (Parenthetical, "(pause)"),
         (Dialogue, "é ’ 🙂"),
-        (Action, "First.\n\n#second\n=third"),
+        (Action, "#second"),
+        (Action, "=third"),
         (Shot, "CLOSE ON ZUL"),
         (Transition, "SMASH CUT TO:"),
     ]);
@@ -344,4 +348,24 @@ fn fountain_edges() {
     }
     let p = built(&[(Action, "x")]);
     assert_eq!(write_fountain(&p, Some(&[Id(999)])), "");
+}
+
+#[test]
+fn two_dialogue_lines_are_two_paragraphs() {
+    let long = "Lampu tu dah lama rosak tapi Pak Man tak pernah nak mengaku pun";
+    let p = built(&[
+        (Character, "AINA"),
+        (Dialogue, long),
+        (Dialogue, "Sebab tu dia diam."),
+        (Dialogue, "Kan?"),
+        (Action, "Hujan."),
+    ]);
+    let view = |p: &Project| p.paras.iter().map(|p| (p.element, p.text.clone())).collect::<Vec<_>>();
+    assert_eq!(view(&read_fountain(&write_fountain(&p, None), "u")), view(&p));
+    let back = import_text(&write_txt(&p, None), SourceKind::Text);
+    assert!(back.lines.iter().all(|g| g.sure), "{}", show(&back));
+    assert_eq!(view(&back.into_project("u")), view(&p));
+    let soft = read_fountain("He waits for the boat\nthat never comes.\nThen he leaves.", "u");
+    let text: Vec<&str> = soft.paras.iter().map(|p| p.text.as_str()).collect();
+    assert_eq!(text, ["He waits for the boat that never comes.", "Then he leaves."]);
 }

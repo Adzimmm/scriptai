@@ -347,8 +347,15 @@ impl Lines {
         ]) {
             Problem::Offline
         } else if has(&["unknown option", "unexpected argument", "unknown configuration", "unknown feature"]) {
-            Problem::Other(format!("This version of the {} program does not fit ScriptAI. Update it.", self.brain.name()))
+            Problem::Other(format!(
+                "This version of the {} program does not fit ScriptAI. Update it.",
+                self.brain.name()
+            ))
         } else {
+            // codex passes on the server's JSON as it came
+            let inner = serde_json::from_str::<Value>(text).ok();
+            let inner = inner.as_ref().and_then(|v| v["error"]["message"].as_str());
+            let text = inner.unwrap_or(text);
             let first: String = text.trim().lines().next().unwrap_or("").chars().take(140).collect();
             let name = self.brain.name();
             Problem::Other(match first.is_empty() {

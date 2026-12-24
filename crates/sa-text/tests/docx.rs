@@ -90,3 +90,12 @@ fn bad_files() {
     assert!(bomb.len() < 100_000);
     assert!(matches!(import_docx(&bomb), Err(TextError::Unreadable)));
 }
+
+#[test]
+fn soft_breaks_leave_no_newline() {
+    let br = |a: &str, b: &str| format!("<w:p><w:r><w:t>{a}</w:t><w:br/><w:t>{b}</w:t></w:r></w:p>");
+    let body = br("He waits for the boat", "that never comes.") + &br("Rain.", "Wind.");
+    let got = import_docx(&docx(&body, "")).unwrap();
+    let text: Vec<String> = parts(&got.lines).into_iter().map(|p| p.1).collect();
+    assert_eq!(text, ["He waits for the boat that never comes.", "Rain.", "Wind."]);
+}

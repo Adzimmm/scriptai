@@ -1,13 +1,27 @@
 use unicode_segmentation::GraphemeCursor;
 
 /// The lines of a text, `width` letters at most: byte ranges that cover it with no gap. Spaces at a break hang past
-/// the width, so a line never starts with one (only the text itself can).
+/// the width, so a line never starts with one (only the text itself can). A '\n' ends its line and belongs to it; after
+/// a last '\n' comes an empty line.
 pub fn breaks(text: &str, width: usize) -> Vec<(usize, usize)> {
     let width = width.max(1);
     let ascii = text.is_ascii();
-    let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(if ascii { text.len() / width + 1 } else { 1 });
     let mut start = 0;
+    for (end, _) in text.match_indices('\n') {
+        wrap(&text[..end], start, width, ascii, &mut out);
+        if let Some(last) = out.last_mut() {
+            last.1 = end + 1;
+        }
+        start = end + 1;
+    }
+    wrap(text, start, width, ascii, &mut out);
+    out
+}
+
+/// The lines from `start` to the end of `text`, which has no '\n' there. At least one.
+fn wrap(text: &str, mut start: usize, width: usize, ascii: bool, out: &mut Vec<(usize, usize)>) {
+    let bytes = text.as_bytes();
     loop {
         // the first letter that does not fit
         let full = if ascii {
@@ -31,7 +45,6 @@ pub fn breaks(text: &str, width: usize) -> Vec<(usize, usize)> {
         start = cut;
     }
     out.push((start, text.len()));
-    out
 }
 
 /// After a space, or after the hyphen of a "well-known" word (not after a dash that stands before a word).

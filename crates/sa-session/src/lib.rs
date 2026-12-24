@@ -17,6 +17,7 @@ mod notes;
 mod sample;
 mod scenes;
 mod suggest;
+mod tags;
 mod templates;
 #[cfg(test)]
 mod tests;

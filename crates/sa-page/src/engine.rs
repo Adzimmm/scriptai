@@ -300,7 +300,7 @@ fn cue_at<'a>(paras: &'a [Para], from: &'a Start, cut: Cut) -> Option<&'a str> {
 
 /// The name in a Character line, without "(V.O.)" or a "(CONT'D)" the writer typed.
 fn name(text: &str) -> &str {
-    text.split('(').next().unwrap_or("").trim().trim_end_matches('^').trim_end()
+    text.trim_start().split(['(', '\n']).next().unwrap_or("").trim().trim_end_matches('^').trim_end()
 }
 
 /// In capitals, and short enough for "NAME (CONT'D)" to stay on one line.

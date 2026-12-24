@@ -40,6 +40,11 @@ impl Session {
         s
     }
 
+    /// Set up a script nobody has typed in yet (the writer's name, paper): not an Undo step.
+    pub fn prepare(&mut self, f: impl FnOnce(&mut Side)) {
+        f(Arc::make_mut(&mut self.project.side));
+    }
+
     /// The import screen's result, as a script of its own.
     pub fn from_import(i: sa_text::Import) -> Session {
         Session::new(i.into_project(&new_uid()))

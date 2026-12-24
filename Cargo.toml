@@ -52,6 +52,7 @@ egui = { version = "0.37", default-features = false }
 eframe = { version = "0.37", default-features = false, features = ["accesskit", "clipboard", "links", "system_fonts", "wgpu_no_default_features"] }
 egui_kittest = { version = "0.37", default-features = false, features = ["wgpu"] }
 wgpu = { version = "30", default-features = false, features = ["metal", "wgsl", "std"] }
+winit = { version = "0.30", default-features = false }
 muda = { version = "0.21", default-features = false }
 rfd = "0.17"
 arboard = { version = "3.7", default-features = false }

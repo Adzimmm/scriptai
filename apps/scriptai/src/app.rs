@@ -1,0 +1,725 @@
+//! What is on screen, and what connects the screens.
+
+use crate::doc::{self, Loaded};
+use crate::mac;
+use crate::menu::{Bar, Cmd, as_key, chosen};
+use eframe::egui::{self, Context, Panel, Ui, ViewportCommand};
+use sa_ai::{Brain, Feature, Runner};
+use sa_canvas::Canvas;
+use sa_file::{Home, Recent, Unsaved};
+use sa_kit::{Language, pal, tr, trf};
+use sa_model::{PaperColor, Template};
+use sa_session::{SaveState, SendTo, Session};
+use sa_ui_assist::Assistant;
+use sa_ui_files::{ExportSheet, ImportReview, Look, Outcome, Prefs, ScriptInfo, SettingsSheet};
+use sa_ui_main::{Chrome, FindBar, Scenes, ScriptMap, View};
+use sa_ui_start::Start;
+use std::path::PathBuf;
+use std::sync::mpsc::Receiver;
+use std::time::{Duration, Instant};
+
+enum Screen {
+    Start,
+    Loading(Receiver<Result<Loaded, String>>, String),
+    Import(Box<ImportReview>),
+    Script(Box<Desk>),
+}
+
+/// An open script and the state of the views on it.
+struct Desk {
+    s: Session,
+    canvas: Canvas,
+    map: ScriptMap,
+    find: FindBar,
+    scenes: Scenes,
+    info: ScriptInfo,
+    export: ExportSheet,
+    /// The save time already noted under Recent files.
+    noted: Option<i64>,
+}
+
+impl Desk {
+    fn new(s: Session, zoom: f32) -> Box<Desk> {
+        let mut canvas = Canvas { zoom, ..Default::default() };
+        canvas.reveal();
+        Box::new(Desk {
+            noted: s.saved_at(),
+            s,
+            canvas,
+            map: Default::default(),
+            find: Default::default(),
+            scenes: Default::default(),
+            info: Default::default(),
+            export: Default::default(),
+        })
+    }
+}
+
+pub struct App {
+    home: Home,
+    prefs: Prefs,
+    kept: Prefs,
+    menu: Bar,
+    menu_malay: bool,
+    dark: Option<bool>,
+    title: String,
+    screen: Screen,
+    start: Start,
+    settings: SettingsSheet,
+    chrome: Chrome,
+    assistant: Assistant,
+    runner: Runner,
+    unsaved: Vec<Unsaved>,
+    recent: Vec<Recent>,
+    problem: Option<String>,
+    /// A line at the bottom for a few seconds.
+    toast: Option<(String, Instant)>,
+    commands: Vec<Cmd>,
+    quitting: bool,
+}
+
+impl App {
+    pub fn new(cc: &eframe::CreationContext<'_>) -> App {
+        let ctx = &cc.egui_ctx;
+        let _ = mac::WAKE.set(ctx.clone());
+        ctx.options_mut(|o| o.zoom_with_keyboard = false);
+        let home = Home::locate();
+        let prefs: Prefs = std::fs::read(home.0.join("prefs.json"))
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_default();
+        sa_kit::set_language(if prefs.malay { Language::Malay } else { Language::English });
+        let runner = Runner::new(home.0.join("work"));
+        let brain = if prefs.chatgpt { Brain::ChatGpt } else { Brain::Claude };
+        App {
+            menu: Bar::new(ctx),
+            menu_malay: prefs.malay,
+            unsaved: sa_file::find_unsaved(&home),
+            recent: sa_file::recents(&home),
+            chrome: Chrome { map: prefs.map, assistant: prefs.assistant, ..Default::default() },
+            assistant: Assistant::new(runner.clone(), brain),
+            runner,
+            home,
+            kept: prefs.clone(),
+            prefs,
+            dark: None,
+            title: String::new(),
+            screen: Screen::Start,
+            start: Start::default(),
+            settings: SettingsSheet::default(),
+            problem: None,
+            toast: None,
+            commands: Vec::new(),
+            quitting: false,
+        }
+    }
+
+    fn say(&mut self, t: impl Into<String>) {
+        self.toast = Some((t.into(), Instant::now()));
+    }
+
+    // ---- opening and closing -------------------------------------------------------------------------------------
+
+    fn show(&mut self, mut s: Session) {
+        if let Err(e) = s.start_journal(&self.home) {
+            log::error!("journal: {e}");
+        }
+        self.chrome.view = View::Script;
+        self.problem = None;
+        self.screen = Screen::Script(Desk::new(s, self.prefs.zoom));
+        self.note_recent();
+    }
+
+    /// Leave the open script. False when the writer pressed Cancel.
+    fn leave(&mut self) -> bool {
+        let Screen::Script(d) = &mut self.screen else {
+            self.screen = Screen::Start;
+            return true;
+        };
+        let _ = d.s.finish_saving();
+        if d.s.is_dirty() && !d.s.is_read_only() {
+            let untouched = d.s.path().is_none() && d.s.can_undo().is_none() && d.s.revision() <= 1;
+            if !untouched {
+                let saved = if d.s.path().is_some() && d.s.save_state() != SaveState::ChangedOutside {
+                    d.s.save() && d.s.finish_saving().is_ok()
+                } else {
+                    false
+                };
+                if !saved {
+                    match ask_save(d.s.title()) {
+                        Some(true) => {
+                            if !self.save_as() {
+                                return false;
+                            }
+                        }
+                        Some(false) => {}
+                        None => return false,
+                    }
+                }
+            }
+        }
+        self.note_recent();
+        if let Screen::Script(d) = std::mem::replace(&mut self.screen, Screen::Start) {
+            d.s.close();
+        }
+        self.assistant = Assistant::new(self.runner.clone(), self.assistant.brain);
+        self.recent = sa_file::recents(&self.home);
+        self.unsaved = sa_file::find_unsaved(&self.home);
+        true
+    }
+
+    fn open(&mut self, path: PathBuf, ctx: &Context) {
+        if let Screen::Script(d) = &self.screen
+            && d.s.path() == Some(path.as_path())
+        {
+            return;
+        }
+        if !self.leave() {
+            return;
+        }
+        let (tx, rx) = std::sync::mpsc::channel();
+        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let _ = tx.send(doc::load(&path));
+            ctx.request_repaint();
+        });
+        self.problem = None;
+        self.screen = Screen::Loading(rx, name);
+    }
+
+    fn choose_file(&mut self, ctx: &Context) {
+        let d = rfd::FileDialog::new().add_filter(tr("Scripts"), doc::TYPES);
+        let dir = doc::folder();
+        let d = if dir.exists() { d.set_directory(dir) } else { d };
+        if let Some(p) = d.pick_file() {
+            self.open(p, ctx);
+        }
+    }
+
+    fn new_script(&mut self, t: Template) {
+        let mut s = Session::from_template(t);
+        let (writer, letter) = (self.prefs.writer.clone(), self.prefs.letter);
+        s.prepare(|side| {
+            if !matches!(t, Template::Blank) {
+                side.title_page.writer = writer;
+            }
+            if letter {
+                side.settings.paper = sa_model::Paper::Letter;
+            }
+        });
+        self.show(s);
+    }
+
+    /// Ask where, then save. False when the writer pressed Cancel or it failed.
+    fn save_as(&mut self) -> bool {
+        let Screen::Script(d) = &mut self.screen else { return false };
+        let title = d.s.title().to_owned();
+        let dir = d.s.path().and_then(|p| p.parent()).map_or_else(doc::folder, PathBuf::from);
+        let _ = std::fs::create_dir_all(&dir);
+        let picked = rfd::FileDialog::new()
+            .set_directory(&dir)
+            .set_file_name(format!("{}.scriptai", doc::file_name(&title)))
+            .add_filter("ScriptAI", &["scriptai"])
+            .save_file();
+        let Some(mut path) = picked else { return false };
+        if path.extension().is_none_or(|e| e != "scriptai") {
+            path.as_mut_os_string().push(".scriptai");
+        }
+        if d.s.side().title_page.title.trim().is_empty() {
+            let name = path.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            d.s.edit_side("Name the script", |x| x.title_page.title = name);
+        }
+        d.s.save_as(path);
+        match d.s.finish_saving() {
+            Ok(()) => {
+                self.note_recent();
+                true
+            }
+            Err(e) => {
+                self.say(trf("Not saved: {}", &[&e]));
+                false
+            }
+        }
+    }
+
+    fn note_recent(&mut self) {
+        if let Screen::Script(d) = &mut self.screen
+            && let Some(path) = d.s.path()
+        {
+            let r = Recent {
+                path: path.to_owned(),
+                title: d.s.title().to_owned(),
+                pages: d.s.layout().pages.len() as u32,
+                seconds: d.s.total_seconds(),
+                time: now(),
+            };
+            sa_file::add_recent(&self.home, r);
+        }
+    }
+
+    fn recover(&mut self, i: usize) {
+        if i >= self.unsaved.len() {
+            return;
+        }
+        let u = self.unsaved.remove(i);
+        match sa_file::recover(&u) {
+            Ok(o) => {
+                let path = if o.repaired.is_empty() { u.path.clone() } else { None };
+                self.show(Session::from_file(o, path));
+                // the work is in the new journal now
+                let _ = sa_file::ignore(&self.home, &u);
+            }
+            Err(e) => self.problem = Some(e.to_string()),
+        }
+    }
+
+    fn quit(&mut self, ctx: &Context) {
+        if self.leave() {
+            self.quitting = true;
+            ctx.send_viewport_cmd(ViewportCommand::Close);
+        }
+    }
+
+    // ---- commands ------------------------------------------------------------------------------------------------
+
+    fn command(&mut self, c: Cmd, ctx: &Context) {
+        match c {
+            Cmd::Settings => return self.settings.open = true,
+            Cmd::Quit => return self.quit(ctx),
+            Cmd::New => {
+                self.leave();
+                return;
+            }
+            Cmd::NewWindow => return mac::new_window(None),
+            Cmd::Open => return self.choose_file(ctx),
+            Cmd::Cut => return ctx.send_viewport_cmd(ViewportCommand::RequestCut),
+            Cmd::Copy => return ctx.send_viewport_cmd(ViewportCommand::RequestCopy),
+            Cmd::Paste => return ctx.send_viewport_cmd(ViewportCommand::RequestPaste),
+            Cmd::CloseScript if !matches!(self.screen, Screen::Script(_)) => {
+                return ctx.send_viewport_cmd(ViewportCommand::Close);
+            }
+            Cmd::CloseScript => {
+                self.leave();
+                return;
+            }
+            Cmd::SaveAs => {
+                self.save_as();
+                return;
+            }
+            Cmd::Save => {
+                if let Screen::Script(d) = &mut self.screen
+                    && !d.s.save()
+                    && d.s.path().is_none()
+                {
+                    self.save_as();
+                }
+                return;
+            }
+            _ => {}
+        }
+        let Screen::Script(d) = &mut self.screen else { return };
+        match c {
+            Cmd::SaveVersion => d.info.name_version(),
+            Cmd::ScriptInfo => d.info.open = true,
+            Cmd::Export => d.export.open = true,
+            Cmd::ShowFile => {
+                if let Some(p) = d.s.path() {
+                    mac::show_in_finder(p);
+                }
+            }
+            Cmd::Find | Cmd::Replace => {
+                self.chrome.view = View::Script;
+                d.find.start(&d.s, c == Cmd::Replace);
+            }
+            Cmd::FindNext | Cmd::FindBack => {
+                if d.find.next(&mut d.s, c == Cmd::FindBack) {
+                    d.canvas.reveal();
+                }
+            }
+            Cmd::AddNote => {
+                let id = d.s.add_note("", PaperColor::Yellow);
+                self.chrome.map = true;
+                d.map.open_note(id);
+            }
+            Cmd::ElementMenu => d.canvas.open_element_menu(),
+            Cmd::Script => {
+                self.chrome.view = View::Script;
+                d.canvas.reveal();
+            }
+            Cmd::Scenes => self.chrome.view = View::Scenes,
+            Cmd::Map => self.chrome.map = !self.chrome.map,
+            Cmd::Assistant => self.chrome.assistant = !self.chrome.assistant,
+            Cmd::Focus => {
+                d.canvas.focus_mode = !d.canvas.focus_mode;
+                self.chrome.view = View::Script;
+                d.canvas.reveal();
+            }
+            Cmd::ZoomIn => d.canvas.zoom = (d.canvas.zoom * 1.1).min(3.0),
+            Cmd::ZoomOut => d.canvas.zoom = (d.canvas.zoom / 1.1).max(0.5),
+            Cmd::ZoomReset => d.canvas.zoom = 1.0,
+            Cmd::Ask | Cmd::Continue | Cmd::Rewrite | Cmd::CleanUp | Cmd::AskScript => {
+                self.chrome.assistant = true;
+                d.canvas.focus_mode = false;
+                match c {
+                    Cmd::Continue => self.assistant.choose(Feature::Continue),
+                    Cmd::Rewrite => self.assistant.choose(Feature::Rewrite),
+                    Cmd::CleanUp => self.assistant.choose(Feature::CleanUp),
+                    Cmd::AskScript => self.assistant.choose(Feature::Ask),
+                    _ => self.assistant.focus(),
+                }
+            }
+            _ => {}
+        }
+    }
+
+    // ---- the screens ---------------------------------------------------------------------------------------------
+
+    fn draw_start(&mut self, ui: &mut Ui) {
+        use sa_ui_start::Event as E;
+        let ctx = ui.ctx().clone();
+        for e in self.start.show(ui, &self.unsaved, &self.recent, self.problem.as_deref()) {
+            match e {
+                E::New(t) => self.new_script(t),
+                E::Choose => self.choose_file(&ctx),
+                E::Open(p) => self.open(p, &ctx),
+                E::PasteText(t) => {
+                    let i = sa_text::import_text(&t, sa_text::SourceKind::Pasted);
+                    self.screen = Screen::Import(Box::new(ImportReview::new(i)));
+                }
+                E::Recover(i) => self.recover(i),
+                E::Ignore(i) => {
+                    if i < self.unsaved.len() {
+                        let u = self.unsaved.remove(i);
+                        if let Err(e) = sa_file::ignore(&self.home, &u) {
+                            self.problem = Some(e.to_string());
+                        }
+                        if let Some(p) = u.path {
+                            self.open(p, &ctx);
+                        }
+                    }
+                }
+                E::Language(l) => self.prefs.malay = l == Language::Malay,
+                E::ShowFolder => mac::open_folder(&doc::folder()),
+            }
+        }
+    }
+
+    fn draw_script(&mut self, ui: &mut Ui) {
+        let ctx = ui.ctx().clone();
+        let full = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
+        let p = pal(ui);
+        let Screen::Script(d) = &mut self.screen else { return };
+        let plain = |fill| egui::Frame::new().fill(fill);
+        let focus = d.canvas.focus_mode && self.chrome.view == View::Script;
+        let mut around = Vec::new();
+        if !focus {
+            Panel::top("toolbar").exact_size(52.0).frame(plain(p.panel)).show_separator_line(false).show(ui, |ui| {
+                around.extend(sa_ui_main::toolbar(ui, &mut d.s, &mut self.chrome, !full));
+            });
+            Panel::bottom("status").exact_size(28.0).frame(plain(p.panel)).show_separator_line(true).show(ui, |ui| {
+                let c = (self.chrome.view == View::Script).then(|| d.canvas.completion()).flatten().map(str::to_owned);
+                around.extend(sa_ui_main::status_bar(ui, &mut d.s, c.as_deref()));
+            });
+            if self.chrome.view == View::Script && self.chrome.map {
+                let f = plain(p.panel);
+                Panel::left("map").default_size(224.0).size_range(180.0..=340.0).frame(f).resizable(true).show(
+                    ui,
+                    |ui| {
+                        around.extend(d.map.show(ui, &mut d.s));
+                    },
+                );
+            }
+            if self.chrome.assistant {
+                let f = plain(p.panel);
+                let shown =
+                    Panel::right("assistant").default_size(280.0).size_range(250.0..=420.0).frame(f).resizable(true);
+                let events = shown.show(ui, |ui| self.assistant.show(ui, &mut d.s)).inner;
+                for e in events {
+                    match e {
+                        sa_ui_assist::Event::Reveal => around.push(sa_ui_main::Event::Reveal),
+                        sa_ui_assist::Event::OpenPrivate => d.info.open = true,
+                    }
+                }
+            }
+        }
+        let mut asked = None;
+        egui::CentralPanel::default().frame(plain(p.desk)).show(ui, |ui| match self.chrome.view {
+            View::Scenes => around.extend(d.scenes.show(ui, &mut d.s)),
+            _ => {
+                if d.find.open {
+                    Panel::top("find").frame(plain(p.panel)).show(ui, |ui| around.extend(d.find.show(ui, &mut d.s)));
+                }
+                for e in d.canvas.show(ui, &mut d.s) {
+                    match e {
+                        sa_canvas::Event::Ask(f) => asked = Some(f),
+                        sa_canvas::Event::OpenNote(id) => {
+                            self.chrome.map = true;
+                            d.map.open_note(id);
+                        }
+                    }
+                }
+            }
+        });
+        if let Some(f) = asked {
+            self.chrome.assistant = true;
+            self.assistant.choose(f);
+        }
+
+        let (mut copy, mut sent, mut wrote) = (None, None, None);
+        for e in d.info.show(&ctx, &mut d.s).into_iter().chain(d.export.show(&ctx, &mut d.s)) {
+            use sa_ui_files::Event as E;
+            match e {
+                E::Reveal => around.push(sa_ui_main::Event::Reveal),
+                E::OpenCopy(id) => copy = Some(id),
+                E::PickFolder => {
+                    if let Some(dir) = rfd::FileDialog::new().pick_folder() {
+                        d.export.set_folder(dir);
+                    }
+                }
+                E::Written(p) => wrote = Some(p),
+                E::SendTo(app, p) => sent = Some((app, p)),
+            }
+        }
+        for e in around {
+            use sa_ui_main::Event as E;
+            match e {
+                E::Reveal => {
+                    self.chrome.view = View::Script;
+                    if let Screen::Script(d) = &mut self.screen {
+                        d.canvas.reveal();
+                    }
+                }
+                E::ScriptInfo => self.command(Cmd::ScriptInfo, &ctx),
+                E::Export => self.command(Cmd::Export, &ctx),
+                E::Find => self.command(Cmd::Find, &ctx),
+                E::Save => self.command(Cmd::Save, &ctx),
+                E::SaveAs => self.command(Cmd::SaveAs, &ctx),
+                E::SaveOver => {
+                    if let Screen::Script(d) = &mut self.screen
+                        && let Some(p) = d.s.path().map(PathBuf::from)
+                    {
+                        d.s.save_as(p);
+                    }
+                }
+            }
+        }
+        if let Some(p) = wrote {
+            mac::show_in_finder(&p);
+            self.say(trf("Saved {}", &[&p.file_name().unwrap_or_default().to_string_lossy()]));
+        }
+        if let Some((app, p)) = sent {
+            self.send_to(app, &p);
+        }
+        if let Some(id) = copy {
+            self.open_copy(id);
+        }
+    }
+
+    fn send_to(&mut self, app: SendTo, file: &std::path::Path) {
+        // PremiereAI takes the script through its Script panel; opening a .txt would load it as media
+        let direct = matches!(app, SendTo::GridAi | SendTo::WordAi);
+        if !mac::open_app(app.name(), direct.then_some(file)) {
+            mac::show_in_finder(file);
+            self.say(trf("{} is not on this Mac. The file is shown in Finder.", &[&app.name()]));
+        } else if app == SendTo::PremiereAi {
+            self.say(tr("In PremiereAI, press Import in the Script panel."));
+        }
+    }
+
+    /// An old version as a file of its own, in a window of its own.
+    fn open_copy(&mut self, id: u64) {
+        let Screen::Script(d) = &self.screen else { return };
+        let (Some(p), Some(v)) = (d.s.version_copy(id), d.s.versions().iter().find(|v| v.id == id)) else { return };
+        let dir = d.s.path().and_then(|p| p.parent()).map_or_else(doc::folder, PathBuf::from);
+        let _ = std::fs::create_dir_all(&dir);
+        let name = doc::file_name(&format!("{} ({})", d.s.title(), v.name));
+        let path = doc::free(dir.join(format!("{name}.scriptai")));
+        match sa_file::save(&path, &sa_file::Bundle::new(p)) {
+            Ok(_) => mac::new_window(Some(&path)),
+            Err(e) => self.say(trf("Not saved: {}", &[&e])),
+        }
+    }
+
+    fn draw_toast(&mut self, ctx: &Context) {
+        let Some((t, at)) = &self.toast else { return };
+        let left = Duration::from_secs(6).saturating_sub(at.elapsed());
+        if left.is_zero() {
+            self.toast = None;
+            return;
+        }
+        ctx.request_repaint_after(left);
+        egui::Area::new(egui::Id::unique("toast"))
+            .anchor(egui::Align2::CENTER_BOTTOM, [0.0, -44.0])
+            .order(egui::Order::Foreground)
+            .interactable(false)
+            .show(ctx, |ui| {
+                let p = pal(ui);
+                sa_kit::menu_frame(&p).inner_margin(egui::Margin::symmetric(14, 8)).show(ui, |ui| sa_kit::text(ui, t));
+            });
+    }
+
+    /// Language, look and what is open, kept between runs.
+    fn keep_prefs(&mut self, ctx: &Context) {
+        let mut look_changed = false;
+        if let Screen::Script(d) = &self.screen {
+            self.prefs.zoom = d.canvas.zoom;
+            self.prefs.map = self.chrome.map;
+            self.prefs.assistant = self.chrome.assistant;
+        }
+        if self.settings.open {
+            self.assistant.brain = if self.prefs.chatgpt { Brain::ChatGpt } else { Brain::Claude };
+        } else {
+            self.prefs.chatgpt = self.assistant.brain == Brain::ChatGpt;
+        }
+        if self.prefs != self.kept {
+            look_changed = self.prefs.look != self.kept.look;
+            sa_kit::set_language(if self.prefs.malay { Language::Malay } else { Language::English });
+            self.kept = self.prefs.clone();
+            let _ = std::fs::create_dir_all(&self.home.0);
+            if let Ok(b) = serde_json::to_vec_pretty(&self.prefs) {
+                let _ = std::fs::write(self.home.0.join("prefs.json"), b);
+            }
+        }
+        if self.menu_malay != self.prefs.malay {
+            self.menu_malay = self.prefs.malay;
+            self.menu = Bar::new(ctx);
+        }
+        let dark = match self.prefs.look {
+            Look::Light => false,
+            Look::Dark => true,
+            Look::Mac => ctx.system_theme() == Some(egui::Theme::Dark),
+        };
+        if self.dark != Some(dark) || look_changed {
+            self.dark = Some(dark);
+            sa_kit::setup(ctx, dark);
+            let t = match self.prefs.look {
+                Look::Mac => egui::SystemTheme::SystemDefault,
+                Look::Light => egui::SystemTheme::Light,
+                Look::Dark => egui::SystemTheme::Dark,
+            };
+            ctx.send_viewport_cmd(ViewportCommand::SetTheme(t));
+        }
+    }
+}
+
+impl eframe::App for App {
+    fn raw_input_hook(&mut self, _ctx: &Context, raw: &mut egui::RawInput) {
+        for c in chosen() {
+            match as_key(c) {
+                Some(e) => {
+                    let Some(m) = (if let egui::Event::Key { modifiers, .. } = &e { Some(*modifiers) } else { None })
+                    else {
+                        continue;
+                    };
+                    raw.events.extend([
+                        egui::Event::ModifiersChanged(m),
+                        e,
+                        egui::Event::ModifiersChanged(egui::Modifiers::NONE),
+                    ]);
+                }
+                None => self.commands.push(c),
+            }
+        }
+    }
+
+    fn logic(&mut self, ctx: &Context, frame: &mut eframe::Frame) {
+        self.keep_prefs(ctx);
+        frame.set_traffic_lights_position(ctx, egui::Rangef::new(0.0, 52.0), 20.0);
+        if ctx.input(|i| i.viewport().close_requested()) && !self.quitting {
+            ctx.send_viewport_cmd(ViewportCommand::CancelClose);
+            self.commands.push(Cmd::Quit);
+        }
+        for c in std::mem::take(&mut self.commands) {
+            self.command(c, ctx);
+        }
+        let mut files: Vec<PathBuf> = mac::OPEN.lock().map(|mut o| std::mem::take(&mut *o)).unwrap_or_default();
+        files.extend(ctx.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.clone()).collect::<Vec<_>>()));
+        if !files.is_empty() {
+            let first = files.remove(0);
+            files.iter().for_each(|f| mac::new_window(Some(f)));
+            self.open(first, ctx);
+        }
+        if let Screen::Loading(rx, _) = &self.screen
+            && let Ok(r) = rx.try_recv()
+        {
+            match r {
+                Ok(Loaded::Script { session, repaired }) => {
+                    self.show(*session);
+                    if let Some(first) = repaired.first() {
+                        self.say(trf("The file was damaged and opens as a copy. {}", &[first]));
+                    }
+                }
+                Ok(Loaded::Import(i)) => self.screen = Screen::Import(Box::new(ImportReview::new(i))),
+                Err(e) => {
+                    self.problem = Some(e);
+                    self.screen = Screen::Start;
+                }
+            }
+        }
+        let mut title = "ScriptAI".to_owned();
+        let mut saved = false;
+        if let Screen::Script(d) = &mut self.screen {
+            d.s.tick();
+            self.assistant.tick(&mut d.s, ctx);
+            if d.s.is_dirty() || d.s.save_state() == SaveState::Saving {
+                ctx.request_repaint_after(Duration::from_secs(1));
+            }
+            title = d.s.title().to_owned();
+            saved = d.noted != d.s.saved_at();
+            d.noted = d.s.saved_at();
+        }
+        if saved {
+            self.note_recent();
+        }
+        self.menu.has_script(matches!(self.screen, Screen::Script(_)));
+        if title != self.title {
+            ctx.send_viewport_cmd(ViewportCommand::Title(title.clone()));
+            self.title = title;
+        }
+    }
+
+    fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
+        let full = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
+        match &mut self.screen {
+            Screen::Start => self.draw_start(ui),
+            Screen::Loading(_, name) => {
+                let t = trf("Opening {}…", &[name]);
+                ui.centered_and_justified(|ui| ui.label(t));
+            }
+            Screen::Import(r) => match r.show(ui, &self.runner, self.assistant.brain, !full) {
+                Some(Outcome::Cancel) => self.screen = Screen::Start,
+                Some(Outcome::Open(i)) => self.show(Session::from_import(i)),
+                None => {}
+            },
+            Screen::Script(_) => self.draw_script(ui),
+        }
+        if self.settings.open {
+            self.settings.show(&ctx, &mut self.prefs, &self.runner);
+        }
+        self.draw_toast(&ctx);
+    }
+}
+
+fn now() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
+}
+
+/// The Mac's own question. Some(true) = save, Some(false) = don't, None = stay.
+fn ask_save(title: &str) -> Option<bool> {
+    use rfd::{MessageButtons, MessageDialogResult as R};
+    let (yes, no, stay) = (tr("Save…"), tr("Don’t Save"), tr("Cancel"));
+    let r = rfd::MessageDialog::new()
+        .set_title(trf("Save “{}”?", &[&title]))
+        .set_description(tr("If you don’t save, your changes are lost."))
+        .set_buttons(MessageButtons::YesNoCancelCustom(yes.into(), no.into(), stay.into()))
+        .show();
+    match r {
+        R::Yes => Some(true),
+        R::No => Some(false),
+        R::Custom(c) if c == yes => Some(true),
+        R::Custom(c) if c == no => Some(false),
+        _ => None,
+    }
+}

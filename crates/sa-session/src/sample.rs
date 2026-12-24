@@ -84,7 +84,7 @@ const TEXT: &[(Element, &str)] = &[
 impl Session {
     /// For tests and pictures only: 3 scenes, summaries and two notes, cursor in Scene 1.
     pub fn sample() -> Session {
-        let mut p = Project::blank("sample".into());
+        let mut p = Project::blank("sample");
         p.paras = TEXT.iter().map(|(e, t)| p.para(*e, *t)).collect();
         let title_page = TitlePage {
             title: "The Last Lamp".into(),

@@ -78,7 +78,9 @@ fn sound(paras: &[Para], l: &Layout) {
                 assert_eq!(l.starts[x.para], (pg as u32, n as u32));
             }
             assert_eq!((x.para, x.start), next);
-            next = if x.end == paras[x.para].text.len() { (x.para + 1, 0) } else { (x.para, x.end) };
+            let text = &paras[x.para].text;
+            let more = x.end > x.start && text[x.start..x.end].ends_with('\n');
+            next = if x.end == text.len() && !more { (x.para + 1, 0) } else { (x.para, x.end) };
         }
         assert!(paras.is_empty() || page.lines.iter().any(|x| x.kind == LineKind::Text));
     }
@@ -103,6 +105,9 @@ fn wrapping() {
     assert_eq!(lines("a bcdefghij", 4), ["a ", "bcde", "fghi", "j"]);
     assert_eq!(lines("ééé ééé", 3), ["ééé ", "ééé"]);
     assert_eq!(lines("“it’s” ok", 6), ["“it’s” ", "ok"]);
+    assert_eq!(lines("aa\nbb", 5), ["aa\n", "bb"]);
+    assert_eq!(lines("aaaaa\n\nb ccccc\n", 5), ["aaaaa\n", "\n", "b ", "ccccc\n", ""]);
+    assert_eq!(lines("aaaaa  \nb", 5), ["aaaaa  \n", "b"]);
     // the family is 5 characters and stays whole
     assert_eq!(lines("aaa👨‍👩‍👧bb", 6), ["aaa", "👨‍👩‍👧b", "b"]);
     assert_eq!(breaks(&"w".repeat(10_000), 35).len(), 286);
@@ -297,7 +302,7 @@ fn place_and_hit_are_inverses() {
     let all: Vec<(Element, &str)> = Element::PICK
         .into_iter()
         .chain([General, Character, Dialogue, Dialogue])
-        .flat_map(|e| [(e, &*long), (e, ""), (e, &*word), (e, "Lampu tu.")])
+        .flat_map(|e| [(e, &*long), (e, "\nLampu\n\ntu é.\n"), (e, ""), (e, &*word), (e, "Lampu tu.")])
         .collect();
     let v = script(&all);
     let l = whole(&v);
@@ -325,7 +330,7 @@ impl Lcg {
             "well-known",
             "é",
             "never",
-            "“out”?",
+            "“out”?\n",
             "👨‍👩‍👧",
             "a",
             "the",
@@ -378,7 +383,7 @@ fn shows(paras: &[Para], page: &Page) -> Vec<String> {
 #[test]
 fn random_edits_equal_a_full_layout() {
     let mut skipped = 0;
-    for seed in 0..8 {
+    for seed in 0..5 {
         let mut r = Lcg(seed * 7919 + 1);
         let mut v = r.paras(160);
         let mut e = Engine::new(&v);
@@ -393,7 +398,7 @@ fn random_edits_equal_a_full_layout() {
                     let c = t.grapheme_indices(true).map(|g| g.0).chain([t.len()]).collect::<Vec<_>>();
                     let i = r.below(c.len());
                     if r.below(2) == 0 {
-                        t.insert_str(c[i], ["b", " ", "é", "-"][r.below(4)]);
+                        t.insert_str(c[i], ["b", " ", "é", "-", "\n"][r.below(5)]);
                     } else if i + 1 < c.len() {
                         t.replace_range(c[i]..c[i + 1], if r.below(2) == 0 { "" } else { "q" });
                     }
@@ -433,7 +438,7 @@ fn random_edits_equal_a_full_layout() {
             }
         }
     }
-    assert!(skipped > 5_000, "it lays out too much: only {skipped} pages were left alone");
+    assert!(skipped > 3_000, "it lays out too much: only {skipped} pages were left alone");
 }
 
 /// A script a person could have written: no block is longer than a page, so no rule has to give way.

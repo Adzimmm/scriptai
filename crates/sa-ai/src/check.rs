@@ -218,7 +218,7 @@ fn keeps(old: &[String], new: &[String]) -> bool {
         }
     }
     let added = left.iter().filter(|w| !matches!(w.as_str(), "int" | "ext")).count();
-    lost.max(added) <= old.len().div_ceil(10)
+    lost.max(added) <= old.len() / 8
 }
 
 /// Capitals, curly quotes and spaces do not matter in a quote; letters, digits and marks do.
@@ -309,7 +309,8 @@ fn review(r: &Request, v: &Value) -> Result<Reply, String> {
 /// The words as they stand in the paragraph.
 fn tag(r: &Request, v: &Value) -> Option<(String, String, String)> {
     let key = target(r, v)?;
-    let category = TagCategory::ALL.into_iter().find(|c| eq_ignore_case(c.name(), v["category"].as_str().unwrap_or("")))?;
+    let category =
+        TagCategory::ALL.into_iter().find(|c| eq_ignore_case(c.name(), v["category"].as_str().unwrap_or("")))?;
     let whole = &pieces(r).find(|p| p.1.key == key)?.1.text;
     let find = v["words"].as_str()?.trim();
     let n = find.chars().count();

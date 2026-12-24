@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>ScriptAI</string>
+  <key>CFBundleDisplayName</key><string>ScriptAI</string>
+  <key>CFBundleIdentifier</key><string>my.adzim.scriptai</string>
+  <key>CFBundleExecutable</key><string>ScriptAI</string>
+  <key>CFBundleIconFile</key><string>ScriptAI</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>@VERSION@</string>
+  <key>CFBundleVersion</key><string>@BUILD@</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
+  <key>NSHumanReadableCopyright</key><string>Page font: Courier Prime (SIL Open Font License).</string>
+  <key>UTExportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key><string>my.adzim.scriptai.script</string>
+      <key>UTTypeDescription</key><string>ScriptAI Script</string>
+      <key>UTTypeIconFile</key><string>document</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
+      <key>UTTypeTagSpecification</key>
+      <dict><key>public.filename-extension</key><array><string>scriptai</string></array></dict>
+    </dict>
+  </array>
+  <key>UTImportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key><string>com.finaldraft.fdx</string>
+      <key>UTTypeDescription</key><string>Final Draft Document</string>
+      <key>UTTypeConformsTo</key><array><string>public.xml</string></array>
+      <key>UTTypeTagSpecification</key>
+      <dict><key>public.filename-extension</key><array><string>fdx</string></array></dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>io.fountain</string>
+      <key>UTTypeDescription</key><string>Fountain Script</string>
+      <key>UTTypeConformsTo</key><array><string>public.plain-text</string></array>
+      <key>UTTypeTagSpecification</key>
+      <dict><key>public.filename-extension</key><array><string>fountain</string></array></dict>
+    </dict>
+  </array>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>ScriptAI Script</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Owner</string>
+      <key>CFBundleTypeIconFile</key><string>document</string>
+      <key>LSItemContentTypes</key><array><string>my.adzim.scriptai.script</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>Script</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>com.finaldraft.fdx</string><string>io.fountain</string><string>com.adobe.pdf</string>
+        <string>org.openxmlformats.wordprocessingml.document</string><string>public.plain-text</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>

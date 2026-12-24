@@ -16,6 +16,7 @@ sa-file.workspace = true
 sa-fdx.workspace = true
 sa-text.workspace = true
 sa-pdf.workspace = true
+sa-office.workspace = true
 sa-ai.workspace = true
 serde.workspace = true
 serde_json.workspace = true

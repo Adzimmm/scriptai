@@ -131,7 +131,8 @@ impl Session {
             }
             Format::Fountain => Ok(sa_text::write_fountain(self.project(), only).into_bytes()),
             Format::Txt => Ok(sa_text::write_txt(self.project(), only).into_bytes()),
-            Format::Xlsx | Format::Docx => Err("This file type is not ready yet.".into()),
+            Format::Xlsx => sa_office::xlsx(self.project(), self.layout()).map_err(|e| e.to_string()),
+            Format::Docx => sa_office::docx(self.project()).map_err(|e| e.to_string()),
         }
     }
 

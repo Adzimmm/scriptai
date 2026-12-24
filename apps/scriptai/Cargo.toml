@@ -24,15 +24,13 @@ sa-ui-main.workspace = true
 sa-ui-assist.workspace = true
 eframe.workspace = true
 egui.workspace = true
-wgpu.workspace = true
 muda.workspace = true
 rfd.workspace = true
-arboard.workspace = true
-serde.workspace = true
 serde_json.workspace = true
 log.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
+winit.workspace = true
 objc2.workspace = true
 objc2-foundation.workspace = true
 objc2-app-kit.workspace = true

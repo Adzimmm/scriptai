@@ -2892,10 +2892,12 @@ dependencies = [
  "egui",
  "sa-ai",
  "sa-element",
+ "sa-file",
  "sa-kit",
  "sa-model",
  "sa-page",
  "sa-session",
+ "unicode-segmentation",
 ]
 
 [[package]]
@@ -2996,6 +2998,7 @@ dependencies = [
  "sa-fdx",
  "sa-file",
  "sa-model",
+ "sa-office",
  "sa-page",
  "sa-pdf",
  "sa-text",
@@ -3043,6 +3046,7 @@ dependencies = [
  "sa-kit",
  "sa-model",
  "sa-page",
+ "sa-pdf",
  "sa-session",
  "sa-text",
  "serde",
@@ -3102,7 +3106,6 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 name = "scriptai"
 version = "0.1.0"
 dependencies = [
- "arboard",
  "eframe",
  "egui",
  "log",
@@ -3124,9 +3127,8 @@ dependencies = [
  "sa-ui-files",
  "sa-ui-main",
  "sa-ui-start",
- "serde",
  "serde_json",
- "wgpu",
+ "winit",
 ]
 
 [[package]]

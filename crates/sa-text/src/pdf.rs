@@ -111,7 +111,7 @@ fn lines_of(mut pieces: Vec<Piece>, page: u32, height: f32) -> Vec<Line> {
                         l.text.push(' ');
                     }
                     // the scene number in the margin does not move the heading
-                    if is_number(&l.text.trim_end().to_owned()) && p.text.len() > 4 {
+                    if is_number(l.text.trim_end()) && p.text.len() > 4 {
                         l.left = p.left;
                     }
                     l.text.push_str(&p.text);

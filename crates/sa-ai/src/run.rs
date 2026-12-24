@@ -61,7 +61,8 @@ impl Folder {
         std::fs::create_dir_all(work)?;
         // what a crash left behind
         for e in std::fs::read_dir(work)?.flatten() {
-            let old = e.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|d| d.as_secs() > 86_400));
+            let old =
+                e.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|d| d.as_secs() > 86_400));
             if old && e.file_name().to_string_lossy().starts_with("ask-") {
                 let _ = std::fs::remove_dir_all(e.path());
             }
@@ -100,7 +101,9 @@ pub fn answer(
                     Problem::Other("ScriptAI could not switch off ChatGPT's tools, so nothing was sent.".into())
                 })?;
                 let (m, s) = (folder.0.join("models.json"), folder.0.join("schema.json"));
-                std::fs::write(&m, models).and_then(|()| std::fs::write(&s, schema.to_string())).map_err(|_| no_folder())?;
+                std::fs::write(&m, models)
+                    .and_then(|()| std::fs::write(&s, schema.to_string()))
+                    .map_err(|_| no_folder())?;
                 programs::codex(&program, &empty, &m, &s)
             }
         })

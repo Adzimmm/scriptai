@@ -1,1 +1,30 @@
-fn main() {}
+//! ScriptAI's window. Everything it shows comes from the `sa-ui-*` crates; everything it changes goes through
+//! `sa-session`.
+
+mod app;
+mod doc;
+mod mac;
+mod menu;
+
+use eframe::egui;
+use egui::vec2;
+use std::path::PathBuf;
+
+fn main() -> eframe::Result {
+    // `scriptai file.scriptai`; Finder's own arguments (-psn_…) are not files
+    for a in std::env::args_os().skip(1).map(PathBuf::from).filter(|p| p.exists()) {
+        mac::OPEN.lock().unwrap().push(std::path::absolute(&a).unwrap_or(a));
+    }
+    let viewport = egui::ViewportBuilder::default()
+        .with_title("ScriptAI")
+        .with_app_id("my.adzim.scriptai")
+        .with_inner_size(vec2(1280.0, 820.0))
+        .with_min_inner_size(vec2(760.0, 480.0))
+        .with_fullsize_content_view(true)
+        .with_titlebar_shown(false)
+        .with_title_shown(false);
+    let mut options = eframe::NativeOptions { viewport, centered: true, persist_window: false, ..Default::default() };
+    // one frame waiting at most: letters appear sooner
+    options.wgpu_options.surface.desired_maximum_frame_latency = Some(1);
+    mac::run("ScriptAI", options, Box::new(|cc| Ok(Box::new(app::App::new(cc)))))
+}
