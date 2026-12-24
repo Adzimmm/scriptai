@@ -36,6 +36,9 @@ struct Desk {
     board: Board,
     breakdown: Breakdown,
     characters: Characters,
+    /// Closing it untouched loses nothing: a new template, or a file that is still where it was. Never for
+    /// recovered or imported work.
+    fresh: bool,
     /// The view of the last frame.
     was: View,
     info: ScriptInfo,
@@ -58,6 +61,7 @@ impl Desk {
             board: Default::default(),
             breakdown: Default::default(),
             characters: Default::default(),
+            fresh: false,
             was: View::Script,
             info: Default::default(),
             export: Default::default(),
@@ -158,7 +162,7 @@ impl App {
         d.finish();
         let _ = d.s.finish_saving();
         if d.s.is_dirty() && !d.s.is_read_only() {
-            let untouched = d.s.path().is_none() && d.s.can_undo().is_none() && d.s.revision() <= 1;
+            let untouched = d.fresh && d.s.path().is_none() && d.s.can_undo().is_none();
             if !untouched {
                 let saved = if d.s.path().is_some() && d.s.save_state() != SaveState::ChangedOutside {
                     d.s.save() && d.s.finish_saving().is_ok()
@@ -229,6 +233,13 @@ impl App {
             }
         });
         self.show(s);
+        self.fresh();
+    }
+
+    fn fresh(&mut self) {
+        if let Screen::Script(d) = &mut self.screen {
+            d.fresh = true;
+        }
     }
 
     /// Ask where, then save. False when the writer pressed Cancel or it failed.
@@ -717,6 +728,7 @@ impl eframe::App for App {
             match r {
                 Ok(Loaded::Script { session, repaired }) => {
                     self.show(*session);
+                    self.fresh();
                     if let Some(first) = repaired.first() {
                         self.say(trf("The file was damaged and opens as a copy. {}", &[first]));
                     }

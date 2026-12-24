@@ -368,8 +368,10 @@ fn unsaved_work_is_found_and_rebuilt() {
     k.record(&edit(&mut other, 2, "?"));
     drop(k);
 
-    let found = find_unsaved(&home);
+    let mut found = find_unsaved(&home);
     assert_eq!(found.len(), 2);
+    // times are whole seconds: these two may come in either order
+    found.sort_by_key(|u| u.path.is_some());
     assert_eq!((found[0].title.as_str(), found[0].path.as_ref(), found[0].paragraphs), ("", None, 18));
     assert_eq!((found[1].title.as_str(), found[1].paragraphs), ("THE LAST LAMP", 1));
     let o = recover(&found[1]).unwrap();

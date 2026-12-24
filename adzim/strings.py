@@ -12,6 +12,7 @@ for f in sorted(glob.glob('crates/*/src/**/*.rs', recursive=True) + glob.glob('a
     if 'tests' in os.path.basename(f) or '/sa-fdx/' in f and 'not_carried' not in open(f).read(): continue
     s = open(f, encoding='utf8').read().split('#[cfg(test)]')[0]
     for m in re.finditer(r'\btrf?\(\s*' + LIT, s): add(m.group(1), f)
+    for m in re.finditer(r'\bmany\([^"]*?' + LIT + r'\s*,\s*' + LIT, s): add(m.group(1), f); add(m.group(2), f)
     # tr(if a { "x" } else { "y" }) and tr(match ...)
     for m in re.finditer(r'\btrf?\(\s*(?:if|match)\b(.{0,700}?)\}\s*[,)]', s, re.S):
         for x in re.finditer(LIT, m.group(1)): add(x.group(1), f)

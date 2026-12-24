@@ -798,8 +798,8 @@ fn a_sheet_over_the_page_has_the_keyboard() {
 #[test]
 fn whole_letters_and_a_very_long_paragraph() {
     let mut r = Rig::blank();
-    // a family of three characters, and an e with an accent of its own
-    for t in ["a", "👩\u{200d}👧", "é", "e\u{301}", "b"] {
+    // a family of three characters, and an x with an accent that no single letter has
+    for t in ["a", "👩\u{200d}👧", "é", "x\u{301}", "b"] {
         r.frame(vec![egui::Event::Text(t.into())]);
     }
     let steps: Vec<usize> = (0..5)
@@ -811,7 +811,7 @@ fn whole_letters_and_a_very_long_paragraph() {
     assert_eq!(steps, [17, 14, 12, 1, 0]);
     r.plain(Key::Delete);
     r.plain(Key::Delete);
-    assert_eq!(r.s.para().text, "ée\u{301}b");
+    assert_eq!(r.s.para().text, "éx\u{301}b");
 
     for t in ["word ".repeat(8000), "x".repeat(9000)] {
         r.key(Key::A, CMD);
