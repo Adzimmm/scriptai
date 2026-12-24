@@ -59,3 +59,8 @@ this repository tagged `v<version>-<first 8 of the commit>`, and the entry into 
 On the first screen, under the four of the app, with the same look: Final Draft templates (`.fdxt`, or a zip of them; dropping works too) are copied to `Templates` in
 the app's own folder. Beats of the first outline level become Acts, the others Idea Cards; outline text that repeats
 them is left out. Final Draft's own templates are its property: never put them in this repository or in a release.
+
+## Windows graphics
+
+DirectX 12 first (`apps/scriptai/src/graphics.rs`), as in the other apps of the family: up to 0.1.1 wgpu could
+take Vulkan, and the window was reported to flicker on a PC. That Vulkan was the cause is likely, not proven. `SHOT_STEADY=1` with any `shots` example checks that a screen stands still at Windows' scales.

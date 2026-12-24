@@ -105,10 +105,49 @@ impl Shot {
             }
         }
         h.run_steps(12);
+        if std::env::var_os("SHOT_STEADY").is_some() {
+            steady(&mut h, to.as_ref());
+            return;
+        }
         let image = h.render().expect("draw the screen");
         if let Some(d) = to.as_ref().parent() {
             std::fs::create_dir_all(d).expect("make the folder");
         }
         image.save(to).expect("write the picture");
+    }
+}
+
+/// With `SHOT_STEADY` set: does the screen stand still when nothing happens? At the scales Windows has, a size that is
+/// rounded one way and then the other makes it flicker. Says where the frames differ.
+fn steady(h: &mut egui_kittest::Harness<'_>, name: &Path) {
+    let name = name.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+    for scale in [1.0, 1.25, 1.5, 1.75] {
+        h.set_pixels_per_point(scale);
+        h.run_steps(12);
+        let frame = |h: &mut egui_kittest::Harness<'_>| {
+            h.step();
+            h.output().shapes.iter().map(|s| format!("{s:?}")).collect::<Vec<_>>()
+        };
+        let mut before = frame(h);
+        let (mut changes, mut first) = (0, None);
+        for _ in 0..30 {
+            let now = frame(h);
+            if now != before {
+                changes += 1;
+                let i = now.iter().zip(&before).position(|(a, b)| a != b).unwrap_or(now.len().min(before.len()));
+                first.get_or_insert_with(|| {
+                    let cut = |v: &[String]| v.get(i).map(|s| s.chars().take(260).collect::<String>());
+                    format!(
+                        "{} and {} shapes, number {i}: {:?} / {:?}",
+                        before.len(),
+                        now.len(),
+                        cut(&before),
+                        cut(&now)
+                    )
+                });
+            }
+            before = now;
+        }
+        println!("{name} at {scale}: {changes} changes in 30 frames. {}", first.unwrap_or_default());
     }
 }

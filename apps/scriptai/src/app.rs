@@ -334,6 +334,8 @@ impl App {
         self.start.templates = sa_file::templates(&self.home);
         // one may have replaced another with the same name
         self.start.peeks.clear();
+        // what is being read now may be the one that was replaced
+        self.peeking = None;
         let said = why.unwrap_or_else(|| match n {
             0 => tr("There is no Final Draft template in it.").into(),
             1 => tr("1 template added.").into(),

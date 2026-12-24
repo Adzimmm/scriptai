@@ -7,6 +7,9 @@
 mod agent;
 mod app;
 mod doc;
+#[cfg(any(windows, test))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod graphics;
 mod menu;
 mod system;
 
@@ -46,5 +49,7 @@ fn main() -> eframe::Result {
     let mut options = eframe::NativeOptions { viewport, centered: true, persist_window: false, ..Default::default() };
     // one frame waiting at most: letters appear sooner
     options.wgpu_options.surface.desired_maximum_frame_latency = Some(1);
+    #[cfg(windows)]
+    graphics::configure(&mut options);
     system::run("ScriptAI", options, Box::new(|cc| Ok(Box::new(app::App::new(cc)))))
 }
