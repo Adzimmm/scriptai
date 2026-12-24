@@ -90,11 +90,7 @@ pub fn free(path: PathBuf) -> PathBuf {
     (2..).map(|n| path.with_file_name(format!("{stem} {n}.{ext}"))).find(|p| !p.exists()).unwrap_or(path)
 }
 
-pub fn file_name(title: &str) -> String {
-    let t: String = title.chars().map(|c| if "/:\\\0".contains(c) { '-' } else { c }).take(100).collect();
-    let t = t.trim().trim_start_matches('.').to_owned();
-    if t.is_empty() { "Untitled".into() } else { t }
-}
+pub use sa_session::file_name;
 
 #[cfg(test)]
 mod tests {
@@ -102,6 +98,5 @@ mod tests {
     fn old_text_files_keep_their_letters() {
         assert_eq!(super::decode(b"caf\xe9 \x93hi\x94"), "café “hi”");
         assert_eq!(super::decode(b"\xff\xfeA\0"), "A");
-        assert_eq!(super::file_name("A/B: C"), "A-B- C");
     }
 }

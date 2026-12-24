@@ -2,7 +2,7 @@
 use egui::pos2;
 use sa_file::{Recent, Unsaved};
 use sa_kit::shot::{Do, Shot};
-use sa_ui_start::Start;
+use sa_ui_start::{Start, Welcome};
 
 fn now() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64
@@ -105,6 +105,18 @@ fn main() {
         case("least-recover-dark", (760.0, 480.0), true, 2, 7),
         case("least-first", (760.0, 480.0), false, 0, 0),
     ];
+    for (name, dark, at) in [("welcome-light", false, 1.0), ("welcome-dark", true, 1.0), ("welcome-going", true, 2.35)]
+    {
+        if name.contains(&only) {
+            sa_kit::set_glass(Some([0x2F, 0x86, 0xE8]));
+            let recent = recents();
+            Shot::new(big.0, big.1).dark(dark).run(format!("target/shots/sa-ui-start/{name}.png"), |ui| {
+                Start::default().show(ui, &[], &recent, None);
+                Welcome::at(at).show(ui);
+            });
+            sa_kit::set_glass(None);
+        }
+    }
     for c in cases.into_iter().filter(|c| c.name.contains(&only)) {
         let mut start = Start::default();
         let recent: Vec<_> = recents().into_iter().take(c.recent).collect();

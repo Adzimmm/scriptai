@@ -28,8 +28,13 @@ Documents\ScriptAI and %APPDATA%\ScriptAI, `claude.exe`/`codex.exe` found in the
 Not proven: ScriptAI has never been run on Windows. To look at first: the icons, the menus with the keyboard, saving over
 an open file, recovery after a crash, Claude and ChatGPT, log in and log out.
 
+## The super (24 December 2026)
+
+"Welcome to ScriptAI" stands over the first screen for about two and a half seconds when the app opens. A click or a key
+ends it; opening a file at once skips it (`sa-ui-start/src/welcome.rs`).
+
 ## Glass and log out (24 December 2026)
 
-Settings: Look (Same as the Mac, Light, Dark), Liquid Glass with seven colours or the writer's own, and Log in / Log out
-for Claude and ChatGPT (View > Light or Dark, View > Liquid Glass, Assistant > Log In or Log Out…). The glass is drawn by
+Settings: Look (Same as the Mac, Light, Dark), Liquid Glass (always on, no switch) in seven colours or the writer's own, and Log in / Log out
+for Claude and ChatGPT (View > Light or Dark, Assistant > Log In or Log Out…). The glass is drawn by
 `sa_kit::area`: use it for every part of the window that lies under the rest, never `rect_filled(…, p.panel)`.

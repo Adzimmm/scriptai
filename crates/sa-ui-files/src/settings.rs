@@ -132,11 +132,7 @@ impl SettingsSheet {
                 });
                 labelled(ui, tr("Liquid Glass"), LABEL, |ui| {
                     ui.spacing_mut().item_spacing.x = 9.0;
-                    sa_kit::switch(ui, &mut p.glass, tr("Liquid Glass"));
-                    if p.glass {
-                        ui.add_space(6.0);
-                        lights(ui, &mut p.ambience);
-                    }
+                    lights(ui, &mut p.ambience);
                 });
                 sa_kit::hairline(ui);
                 labelled(ui, tr("Your name"), LABEL, |ui| {

@@ -165,8 +165,35 @@ impl Session {
 }
 
 /// A title as a file name.
-pub(crate) fn file_name(title: &str) -> String {
-    let t: String = title.chars().map(|c| if matches!(c, '/' | ':' | '\\' | '\0') { '-' } else { c }).collect();
-    let t = t.trim().trim_start_matches('.').trim();
-    if t.is_empty() { "Untitled".into() } else { t.chars().take(100).collect() }
+pub fn file_name(title: &str) -> String {
+    clean_name(title, cfg!(windows))
+}
+
+/// Windows refuses more letters than the Mac, a dot or space at the end, and the names of its old devices.
+fn clean_name(title: &str, windows: bool) -> String {
+    let bad = |c: char| matches!(c, '/' | ':' | '\\') || c.is_control() || (windows && "<>\"|?*".contains(c));
+    let t: String = title.chars().map(|c| if bad(c) { '-' } else { c }).take(100).collect();
+    let mut t = t.trim().trim_start_matches('.').trim().to_owned();
+    if windows {
+        t.truncate(t.trim_end_matches(['.', ' ']).len());
+        let first = t.split('.').next().unwrap_or_default().trim_end().to_uppercase();
+        let port =
+            |p| first.strip_prefix(p).is_some_and(|n: &str| n.len() == 1 && n.chars().all(|c| c.is_ascii_digit()));
+        if matches!(first.as_str(), "CON" | "PRN" | "AUX" | "NUL") || port("COM") || port("LPT") {
+            t.insert(0, '_');
+        }
+    }
+    if t.is_empty() { "Untitled".into() } else { t }
+}
+
+#[test]
+fn a_title_becomes_a_name_the_system_takes() {
+    assert_eq!(clean_name("Siapa Dia?", false), "Siapa Dia?");
+    assert_eq!(clean_name("A/B: C\n", false), "A-B- C-");
+    assert_eq!(clean_name("Siapa \"Dia\"?", true), "Siapa -Dia--");
+    assert_eq!(clean_name("Tamat... ", true), "Tamat");
+    assert_eq!(clean_name("con", true), "_con");
+    assert_eq!(clean_name("Com1.x", true), "_Com1.x");
+    assert_eq!(clean_name("Comel", true), "Comel");
+    assert_eq!(clean_name("...", true), "Untitled");
 }

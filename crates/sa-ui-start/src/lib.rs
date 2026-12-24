@@ -2,6 +2,7 @@
 
 mod pages;
 mod recent;
+mod welcome;
 
 use egui::{
     Align, Event as Input, Frame, Id, Key, Layout, Margin, Modifiers, Rect, Sense, Stroke, Ui, UiBuilder,
@@ -12,6 +13,7 @@ use sa_file::{Recent, Unsaved};
 use sa_kit::{Button, Face, Icon, Kind, Language, Who, font, language, line, pal, tr, trf};
 use sa_model::Template;
 use std::path::{Path, PathBuf};
+pub use welcome::Welcome;
 
 pub enum Event {
     New(Template),

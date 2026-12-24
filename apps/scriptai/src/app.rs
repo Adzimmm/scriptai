@@ -14,7 +14,7 @@ use sa_ui_assist::Assistant;
 use sa_ui_files::{ExportSheet, ImportReview, Look, Outcome, Prefs, ScriptInfo, SettingsSheet};
 use sa_ui_main::{Chrome, FindBar, Scenes, ScriptMap, View};
 use sa_ui_plan::{Board, Breakdown, Characters};
-use sa_ui_start::Start;
+use sa_ui_start::{Start, Welcome};
 use std::path::PathBuf;
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
@@ -86,6 +86,7 @@ pub struct App {
     title: String,
     screen: Screen,
     start: Start,
+    welcome: Welcome,
     settings: SettingsSheet,
     chrome: Chrome,
     assistant: Assistant,
@@ -129,6 +130,7 @@ impl App {
             title: String::new(),
             screen: Screen::Start,
             start: Start::default(),
+            welcome: Welcome::default(),
             settings: SettingsSheet::default(),
             problem: None,
             toast: None,
@@ -322,7 +324,6 @@ impl App {
             Cmd::LightDark => {
                 return self.prefs.look = if self.dark == Some(true) { Look::Light } else { Look::Dark };
             }
-            Cmd::Glass => return self.prefs.glass = !self.prefs.glass,
             Cmd::New => {
                 self.leave();
                 return;
@@ -665,8 +666,7 @@ impl App {
         }
         self.plan_ai.brain = self.assistant.brain;
         if self.prefs != self.kept {
-            look_changed = (self.prefs.look, self.prefs.glass, self.prefs.ambience)
-                != (self.kept.look, self.kept.glass, self.kept.ambience);
+            look_changed = (self.prefs.look, self.prefs.ambience) != (self.kept.look, self.kept.ambience);
             sa_kit::set_language(if self.prefs.malay { Language::Malay } else { Language::English });
             self.kept = self.prefs.clone();
             let _ = std::fs::create_dir_all(&self.home.0);
@@ -685,7 +685,7 @@ impl App {
         };
         if self.dark != Some(dark) || look_changed {
             self.dark = Some(dark);
-            sa_kit::set_glass(self.prefs.glass.then_some(self.prefs.ambience));
+            sa_kit::set_glass(Some(self.prefs.ambience));
             sa_kit::setup(ctx, dark);
             let t = match self.prefs.look {
                 Look::Mac => egui::SystemTheme::SystemDefault,
@@ -812,6 +812,12 @@ impl eframe::App for App {
             self.settings.show(&ctx, &mut self.prefs, &self.runner);
         }
         self.draw_toast(&ctx);
+        if matches!(self.screen, Screen::Start) {
+            self.welcome.show(ui);
+        } else {
+            // a file opened at once: no waiting
+            self.welcome.end();
+        }
     }
 }
 

@@ -227,7 +227,7 @@ fn settings(o: &Out, dark: bool, n: &dyn Fn(&str) -> String) {
     let runner = Runner { codex: Some("/none".into()), ..runner };
     let mut s = SettingsSheet::default();
     s.open = true;
-    let mut p = Prefs { writer: "Sofia".into(), glass: true, ..Default::default() };
+    let mut p = Prefs { writer: "Sofia".into(), ..Default::default() };
     sa_kit::set_glass(Some(p.ambience));
     o.shot(&n("settings"), dark, BIG, vec![], |ui| {
         desk(ui);

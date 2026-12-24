@@ -25,7 +25,7 @@ mod tests;
 pub use assist::{Asked, Built, ReadList, build_request, take_reply};
 pub use clip::Clip;
 pub use edit::{Did, Unit};
-pub use export::{ExportJob, Format, NotCarried, SendTo};
+pub use export::{ExportJob, Format, NotCarried, SendTo, file_name};
 pub use files::{SaveState, when};
 pub use find::{Find, Found};
 pub use moves::Step;

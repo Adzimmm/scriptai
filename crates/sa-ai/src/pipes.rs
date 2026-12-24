@@ -107,8 +107,8 @@ mod windows {
     use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
     use windows_sys::Win32::System::JobObjects::{
         AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
-        JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject,
-        TerminateJobObject,
+        JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation,
+        SetInformationJobObject, TerminateJobObject,
     };
 
     /// No black window for the program.
@@ -121,7 +121,8 @@ mod windows {
     unsafe impl Send for Group {}
 
     impl Group {
-        fn of(child: &Child) -> Result<Group> {
+        /// `all`: what the program starts belongs to the group too.
+        fn of(child: &Child, all: bool) -> Result<Group> {
             // SAFETY: null attributes and name are allowed; the sizes match the structure; the handles are live.
             unsafe {
                 let job = CreateJobObjectW(std::ptr::null(), std::ptr::null());
@@ -130,7 +131,8 @@ mod windows {
                 }
                 let job = Group(job);
                 let mut info: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
-                info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+                info.BasicLimitInformation.LimitFlags =
+                    JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | if all { 0 } else { JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK };
                 let size = size_of_val(&info) as u32;
                 let set =
                     SetInformationJobObject(job.0, JobObjectExtendedLimitInformation, (&raw const info).cast(), size);
@@ -204,7 +206,7 @@ mod windows {
     pub fn start(mut c: Command) -> Result<Started> {
         let c = c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).creation_flags(NO_WINDOW);
         let mut child = c.spawn()?;
-        let group = Group::of(&child).inspect_err(|_| {
+        let group = Group::of(&child, true).inspect_err(|_| {
             let _ = child.kill();
         })?;
         let gone = || std::io::Error::from(ErrorKind::BrokenPipe);
@@ -224,8 +226,11 @@ mod windows {
 
     pub fn start_quietly(mut c: Command) -> Result<(Child, Group)> {
         let c = c.stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).creation_flags(NO_WINDOW);
-        let child = c.spawn()?;
-        let group = Group::of(&child)?;
+        let mut child = c.spawn()?;
+        // not what it starts: that is the writer's browser, which must stay open when the sign-in is done
+        let group = Group::of(&child, false).inspect_err(|_| {
+            let _ = child.kill();
+        })?;
         Ok((child, group))
     }
 }

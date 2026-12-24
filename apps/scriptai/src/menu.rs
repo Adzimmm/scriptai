@@ -56,7 +56,6 @@ pub enum Cmd {
     ZoomOut,
     ZoomReset,
     LightDark,
-    Glass,
     // assistant
     Ask,
     Continue,
@@ -96,10 +95,7 @@ type Item = Option<(&'static str, &'static str, Cmd)>;
 
 fn always(c: Cmd) -> bool {
     use Cmd::*;
-    matches!(
-        c,
-        LightDark | Glass | Settings | Quit | New | NewWindow | Open | Cut | Copy | Paste | SelectAll | Undo | Redo
-    )
+    matches!(c, LightDark | Settings | Quit | New | NewWindow | Open | Cut | Copy | Paste | SelectAll | Undo | Redo)
 }
 
 const FILE: &[Item] = &[
@@ -164,7 +160,6 @@ const VIEW: &[Item] = &[
     Some(("Actual Size", "Cmd+0", Cmd::ZoomReset)),
     None,
     Some(("Light or Dark", "Cmd+Shift+L", Cmd::LightDark)),
-    Some(("Liquid Glass", "", Cmd::Glass)),
 ];
 const ASSISTANT: &[Item] = &[
     Some(("Message the Assistant", "Cmd+K", Cmd::Ask)),
