@@ -16,7 +16,7 @@ fn with_title(mut body: Vec<Vec<Placed>>) -> Vec<Vec<Placed>> {
     let title = [
         (3.6, 15.0, "THE LAST LAMP"),
         (3.7, 18.0, "written by"),
-        (3.9, 20.0, "Adzim"),
+        (3.9, 20.0, "Sofia"),
         (1.5, 45.0, "Draft 2"),
         (1.5, 46.0, "24 December 2026"),
         (1.5, 47.0, "012-555 0142"),
@@ -51,7 +51,7 @@ fn script_pdf_with_title_numbers_and_breaks() {
         let got = load("script.pdf", &pdf(&with_title(laid), letters)).unwrap();
         assert_eq!(got.pages, n);
         assert_eq!(got.title_page.title, "THE LAST LAMP", "{}", show(&got));
-        assert_eq!(got.title_page.writer, "Adzim");
+        assert_eq!(got.title_page.writer, "Sofia");
         assert_eq!(got.title_page.draft, "Draft 2");
         assert_eq!(got.title_page.date, "24 December 2026");
         assert_eq!(got.title_page.phone, "012-555 0142");

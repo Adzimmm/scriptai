@@ -18,9 +18,9 @@ fn recents() -> Vec<Recent> {
     };
     let day = 86400;
     vec![
-        r("Adzim/ScriptAI/The Last Lamp/The Last Lamp.scriptai", "The Last Lamp", 14, 805.0, 60),
-        r("Adzim/ScriptAI/Canned coffee ad.scriptai", "Canned coffee ad", 1, 28.0, day),
-        r("Adzim/ScriptAI/Next Door Ep 04.scriptai", "Next Door Ep 04", 31, 1800.0, 5 * day),
+        r("Documents/ScriptAI/The Last Lamp/The Last Lamp.scriptai", "The Last Lamp", 14, 805.0, 60),
+        r("Documents/ScriptAI/Canned coffee ad.scriptai", "Canned coffee ad", 1, 28.0, day),
+        r("Documents/ScriptAI/Next Door Ep 04.scriptai", "Next Door Ep 04", 31, 1800.0, 5 * day),
         r(
             "Documents/Work for clients 2026/x.scriptai",
             "The very long and winding story of the lighthouse keeper who would not leave",

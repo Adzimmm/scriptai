@@ -57,7 +57,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     p.side = Arc::new(Side {
         title_page: TitlePage {
             title: "The Last Lamp".into(),
-            writer: "Adzim".into(),
+            writer: "Sofia".into(),
             draft: "Draft 2".into(),
             date: "24 December 2026".into(),
             phone: "012-555 0142".into(),

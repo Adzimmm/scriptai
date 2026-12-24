@@ -138,7 +138,7 @@ Next Door Ep 04.scriptai
 THE LAST LAMP draft 1.fdx
 9 pages, FDX file12 Dec
 Files are saved in
-~/Adzim/ScriptAI
+~/Documents/ScriptAI
 Open the app, start new, or recover Phase 1Every time it opens, ScriptAI first looks for unsaved work. Only then does it show the Start screen.
 YouScriptAIFile on diskProblemDecisionStart or end
 Step by step
@@ -226,12 +226,12 @@ What gets turned off. All AI features stop, and no script text is sent. The AI f
 Swipe sideways to see the whole drawing.
 Script InfoTHE LAST LAMPDone
 Title page 1
-TitleTHE LAST LAMPWriterAdzimDraftDraft 2Date24 December 2026Phone012-555 0142
+TitleTHE LAST LAMPWriterSofiaDraftDraft 2Date24 December 2026Phone012-555 0142
 Empty fields are not printed. Drama Episode has one more field: the episode number.
 Preview 2
 THE LAST LAMP
 written by
-AdzimDraft 2
+SofiaDraft 2
 24 December 2026
 012-555 0142
 Private 7When on, no text from this script is sent to the AI.Off
@@ -439,7 +439,7 @@ By hand: select "flashlight" and press 1 for Props. Other categories use 2 to 7,
 AI suggestions have dashed lines. They are not on the list until you confirm them. Wrong ones are removed.
 The app collects items by scene number. Scene 3 needs a flashlight and a cracked lens.
 Want shots? The AI suggests, for example, "Close-up, cracked lens, camera still". You fix the table, then save.
-The app writes an .xlsx to the folder ~/Adzim/ScriptAI/THE LAST LAMP/ and opens GridAI.
+The app writes an .xlsx to the folder ~/Documents/ScriptAI/THE LAST LAMP/ and opens GridAI.
 No GridAI? The file is still made and shown in Finder. No internet for the AI? Tag by hand. All the other steps are the same.
 4HCharacter BookPhase 2
 4H
@@ -489,7 +489,7 @@ Pick a line…
 3 characters67 linesSaved 20:11
 4IExport and Send toPhase 1, more app connections in Phase 2 and 3
 4I
-Export gives you PDF, FDX, Fountain or TXT. Send to saves the file in ~/Adzim/ScriptAI, then opens the app you picked.
+Export gives you PDF, FDX, Fountain or TXT. Send to saves the file in ~/Documents/ScriptAI, then opens the app you picked.
 Phase 1: PremiereAI opens and the .txt script is ready in the folder. You press Import in the Script panel.
 Phase 2: the script goes into the Script panel by itself (PremiereAI needs a small change). GridAI gets .xlsx, WordAI gets .docx, AudioAI gets the VO script.
 Phase 3: PhotoAI gets picture prompts and sends back a storyboard.
@@ -536,7 +536,7 @@ PremiereAIPhase 1SendSaves and opens PremiereAI. There, press Import in the Scri
 GridAI7Phase 2SendBreakdown, Shot List, reports. .xlsx
 WordAIPhase 2SendScript, synopsis, Review. .docx
 AudioAIPhase 2SendNumbered VO script and temporary voice. .txt, .wav
-5~/Adzim/ScriptAI/THE LAST LAMP/THE LAST LAMP.fdxChange…CancelExport .fdx
+5~/Documents/ScriptAI/THE LAST LAMP/THE LAST LAMP.fdxChange…CancelExport .fdx
 Export and Send to another app Phase 1, apps other than PremiereAI in Phase 2 and 3Finished files always go to the same folder. Send to saves the file, then opens the app. In PremiereAI, you press Import yourself.
 YouScriptAIFile on diskProblemDecisionStart or end
 Five things Format Check looks for
@@ -550,7 +550,7 @@ You click Send to, PremiereAI. The app runs five format checks first.
 The app finds the name ZUL in Scene 2 with no dialogue under it. You can fix it now or carry on anyway.
 PremiereAI only takes .txt, so the app picks that type for you. For a normal export, you choose PDF, FDX, Fountain or TXT.
 Picked FDX? The app lists what will not be carried over, such as Idea Cards and Dialogue Versions. Unknown data from the original FDX file is written back only if the text in that place has not changed. The rest goes on that list.
-The file is written to ~/Adzim/ScriptAI/THE LAST LAMP/. If that fails, pick another folder. The script itself is not affected.
+The file is written to ~/Documents/ScriptAI/THE LAST LAMP/. If that fails, pick another folder. The script itself is not affected.
 PremiereAI opens. You press Import in the Script panel and pick that .txt file. Do not open the .txt directly, because PremiereAI treats it as media.
 Loading by itself without pressing Import comes in Phase 2, because PremiereAI must be changed first. GridAI, WordAI and AudioAI are also Phase 2. PhotoAI is Phase 3.
 4JColor Revisions and Lock PagesPhase 3

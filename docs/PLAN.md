@@ -1,7 +1,7 @@
 # State of the build (24 December 2026)
 
 Working and installed: Start, writing page, Script Map, Scenes, Assistant, Import, Export, Script Info and versions,
-Settings, Board and Storyline, Breakdown and Shot List, Characters, English and Malay (`adzim/strings.py` lists texts with
+Settings, Board and Storyline, Breakdown and Shot List, Characters, English and Malay (`tools/strings.py` lists texts with
 no Malay line).
 
 Tried in the real app: typing, Tab/Return flow, ⌘S, recovery after kill -9, opening a .fountain from Finder, Malay,

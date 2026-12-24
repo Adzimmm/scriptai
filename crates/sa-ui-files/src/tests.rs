@@ -105,7 +105,7 @@ fn a_field_is_kept_when_the_cursor_leaves_it() {
     let writer = |h: &Hand<(ScriptInfo, Session, Vec<Event>)>| h.on.1.side().title_page.writer.clone();
     assert_eq!((h.on.0.open, writer(&h).as_str()), (false, "Aina"));
     h.on.1.undo();
-    assert_eq!((title(&h).as_str(), writer(&h).as_str()), ("Lampu é 😀", "Adzim"));
+    assert_eq!((title(&h).as_str(), writer(&h).as_str()), ("Lampu é 😀", "Sofia"));
     h.on.1.undo();
     assert_eq!(title(&h), "The Last Lamp");
 }

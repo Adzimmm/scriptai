@@ -118,7 +118,7 @@ mod tests {
 
     #[test]
     fn words_of_a_row() {
-        let r = recent("/U/a/Adzim/ScriptAI/The Last Lamp/The Last Lamp.scriptai", "The Last Lamp", 14, 805.0);
+        let r = recent("/U/a/Documents/ScriptAI/The Last Lamp/The Last Lamp.scriptai", "The Last Lamp", 14, 805.0);
         assert_eq!((place(&r.path).as_str(), size(&r).as_str()), ("ScriptAI", "14 pages, 13 min"));
         assert_eq!(size(&recent("/a/b.scriptai", "", 1, 28.0)), "1 page, 28 sec");
         assert_eq!(size(&recent("/a/b.fdx", "", 0, 0.0)), "FDX file");

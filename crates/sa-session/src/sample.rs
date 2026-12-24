@@ -88,7 +88,7 @@ impl Session {
         p.paras = TEXT.iter().map(|(e, t)| p.para(*e, *t)).collect();
         let title_page = TitlePage {
             title: "The Last Lamp".into(),
-            writer: "Adzim".into(),
+            writer: "Sofia".into(),
             draft: "Draft 2".into(),
             date: "24 December 2026".into(),
             phone: "012-555 0142".into(),

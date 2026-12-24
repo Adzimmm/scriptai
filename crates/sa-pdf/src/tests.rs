@@ -157,7 +157,7 @@ fn title_page_has_only_what_was_filled_in() {
 
     side.title_page = TitlePage {
         title: "The Last Lamp".into(),
-        writer: "Adzim".into(),
+        writer: "Sofia".into(),
         draft: "Draft 2".into(),
         date: "24 December 2026".into(),
         phone: "012-555 0142".into(),
@@ -167,7 +167,7 @@ fn title_page_has_only_what_was_filled_in() {
     let pages = read(&p, &PdfOptions::default());
     assert_eq!(
         joined(&pages[..1]),
-        "THE LAST LAMP\nEpisode 4: The Letter\nwritten by\nAdzim\nDraft 2\n24 December 2026\n012-555 0142"
+        "THE LAST LAMP\nEpisode 4: The Letter\nwritten by\nSofia\nDraft 2\n24 December 2026\n012-555 0142"
     );
     let title = find(&pages[0], "THE LAST LAMP");
     near(title.0 + 13.0 * 3.6, 595.28 / 2.0);
@@ -210,13 +210,13 @@ fn inflate_streams(pdf: &[u8]) -> Vec<Vec<u8>> {
 #[test]
 fn the_file_holds_small_searchable_fonts_and_bookmarks() {
     let mut p = script(&[(E::SceneHeading, "int. jetty - dawn"), (E::Action, "Ré’s lamp.")]);
-    Arc::make_mut(&mut p.side).title_page.writer = "Adzim".into();
+    Arc::make_mut(&mut p.side).title_page.writer = "Sofia".into();
     let o = PdfOptions { watermark: Some("RAHSIA".into()), ..PdfOptions::default() };
     let pdf = write(&p, &layout(&p), &o).unwrap();
     assert!(pdf.starts_with(b"%PDF-1.7"));
     let text = String::from_utf8_lossy(&pdf);
     for key in
-        ["/CIDFontType2", "/Identity-H", "/ToUnicode", "/FontFile2", "/Outlines", "/Lang (en)", "(ScriptAI)", "(Adzim)"]
+        ["/CIDFontType2", "/Identity-H", "/ToUnicode", "/FontFile2", "/Outlines", "/Lang (en)", "(ScriptAI)", "(Sofia)"]
     {
         assert!(text.contains(key), "{key}");
     }

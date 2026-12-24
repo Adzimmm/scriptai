@@ -98,12 +98,12 @@ pub struct NotCarried {
 }
 
 impl Session {
-    /// `~/Adzim/ScriptAI/<Title>/<Title>.<ext>`: where a finished file goes unless the writer picks another place.
+    /// `~/Documents/ScriptAI/<Title>/<Title>.<ext>`: where a finished file goes unless the writer picks another place.
     pub fn export_path(&self, f: Format) -> PathBuf {
         let name = file_name(self.title());
         let root = std::env::var_os("SCRIPTAI_OUT").map(PathBuf::from);
         let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
-        let dir = root.unwrap_or_else(|| home.join("Adzim/ScriptAI"));
+        let dir = root.unwrap_or_else(|| home.join("Documents/ScriptAI"));
         dir.join(&name).join(format!("{name}.{}", f.extension()))
     }
 

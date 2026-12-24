@@ -4,7 +4,7 @@
 <dict>
   <key>CFBundleName</key><string>ScriptAI</string>
   <key>CFBundleDisplayName</key><string>ScriptAI</string>
-  <key>CFBundleIdentifier</key><string>my.adzim.scriptai</string>
+  <key>CFBundleIdentifier</key><string>com.scriptai.app</string>
   <key>CFBundleExecutable</key><string>ScriptAI</string>
   <key>CFBundleIconFile</key><string>ScriptAI</string>
   <key>CFBundlePackageType</key><string>APPL</string>
@@ -19,7 +19,7 @@
   <key>UTExportedTypeDeclarations</key>
   <array>
     <dict>
-      <key>UTTypeIdentifier</key><string>my.adzim.scriptai.script</string>
+      <key>UTTypeIdentifier</key><string>com.scriptai.app.script</string>
       <key>UTTypeDescription</key><string>ScriptAI Script</string>
       <key>UTTypeIconFile</key><string>document</string>
       <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
@@ -51,7 +51,7 @@
       <key>CFBundleTypeRole</key><string>Editor</string>
       <key>LSHandlerRank</key><string>Owner</string>
       <key>CFBundleTypeIconFile</key><string>document</string>
-      <key>LSItemContentTypes</key><array><string>my.adzim.scriptai.script</string></array>
+      <key>LSItemContentTypes</key><array><string>com.scriptai.app.script</string></array>
     </dict>
     <dict>
       <key>CFBundleTypeName</key><string>Script</string>

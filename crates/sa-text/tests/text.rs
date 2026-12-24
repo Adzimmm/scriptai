@@ -58,7 +58,7 @@ fn whatsapp_the_wireframe() {
 
 #[test]
 fn colon_dialogue_in_malay_and_chat_stamps() {
-    let text = "[24/12/26, 10:41] Adzim: INT. RUMAH API - MALAM\n*Hujan lebat. AINA masuk.*\nAINA: Pak Man, lampu tu mati ke?\nPAK MAN (tanpa menoleh): Belum. Dia penat je.\nAina: Esok orang pejabat datang.\nNota: bawa lampu suluh\nCUT TO:\nDALAM. BILIK LAMPU - SIANG\n";
+    let text = "[24/12/26, 10:41] Sofia: INT. RUMAH API - MALAM\n*Hujan lebat. AINA masuk.*\nAINA: Pak Man, lampu tu mati ke?\nPAK MAN (tanpa menoleh): Belum. Dia penat je.\nAina: Esok orang pejabat datang.\nNota: bawa lampu suluh\nCUT TO:\nDALAM. BILIK LAMPU - SIANG\n";
     let got = check(
         text,
         &[
@@ -122,7 +122,7 @@ fn txt_is_laid_out_and_read_back() {
     let mut p = built(&want);
     let side = std::sync::Arc::make_mut(&mut p.side);
     side.title_page.title = "THE LAST LAMP".into();
-    side.title_page.writer = "Adzim".into();
+    side.title_page.writer = "Sofia".into();
     side.title_page.draft = "Draft 2".into();
     side.title_page.date = "24 December 2026".into();
     side.title_page.phone = "012-555 0142".into();
@@ -163,7 +163,7 @@ fn same(a: &Project, b: &Project) {
 
 const FOUNTAIN: &str = r#"Title: THE LAST LAMP
 Credit: written by
-Author: Adzim
+Author: Sofia
 Draft date: 24 December 2026
 Contact:
     012-555 0142
@@ -254,7 +254,7 @@ fn fountain_read() {
         ]
     );
     let t = &p.side.title_page;
-    assert_eq!((t.title.as_str(), t.writer.as_str(), t.phone.as_str()), ("THE LAST LAMP", "Adzim", "012-555 0142"));
+    assert_eq!((t.title.as_str(), t.writer.as_str(), t.phone.as_str()), ("THE LAST LAMP", "Sofia", "012-555 0142"));
     let first = p.paras[0].scene.as_ref().unwrap();
     assert_eq!((first.number.as_deref(), first.summary.as_str()), (Some("12A"), "AINA comes home."));
     let a = &p.paras[1];

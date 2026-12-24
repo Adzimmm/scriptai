@@ -17,7 +17,7 @@ fn main() -> eframe::Result {
     }
     let viewport = egui::ViewportBuilder::default()
         .with_title("ScriptAI")
-        .with_app_id("my.adzim.scriptai")
+        .with_app_id("com.scriptai.app")
         .with_inner_size(vec2(1280.0, 820.0))
         .with_min_inner_size(vec2(760.0, 480.0))
         .with_fullsize_content_view(true)

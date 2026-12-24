@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Build ScriptAI.app and install it.
-#   adzim/make_app.sh [--skip-build] [--dest /Applications]
+#   tools/make_app.sh [--skip-build] [--dest /Applications]
 # Signed ad hoc: for this Mac only. Low parallelism, for an 8 GB Mac.
 set -e
 ROOT=${0:A:h:h}
@@ -15,9 +15,9 @@ BUILD=$(git rev-list --count HEAD)
 WORK=$ROOT/target/app; APP=$WORK/ScriptAI.app
 rm -rf "$WORK"; mkdir -p "$APP"/Contents/{MacOS,Resources}
 cp target/release/scriptai "$APP/Contents/MacOS/ScriptAI"
-cp adzim/brand/{ScriptAI,document}.icns "$APP/Contents/Resources/"
+cp tools/brand/{ScriptAI,document}.icns "$APP/Contents/Resources/"
 cp NOTICE assets/fonts/OFL-*.txt "$APP/Contents/Resources/"
-sed -e "s/@VERSION@/$VERSION/" -e "s/@BUILD@/$BUILD/" adzim/Info.plist.in > "$APP/Contents/Info.plist"
+sed -e "s/@VERSION@/$VERSION/" -e "s/@BUILD@/$BUILD/" tools/Info.plist.in > "$APP/Contents/Info.plist"
 plutil -lint -s "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 xattr -cr "$APP"
@@ -26,7 +26,7 @@ codesign --verify --strict "$APP"
 # only ever replace our own app
 if [[ -d $DEST/ScriptAI.app ]]; then
   ID=$(defaults read "$DEST/ScriptAI.app/Contents/Info" CFBundleIdentifier 2>/dev/null || true)
-  [[ $ID == my.adzim.scriptai ]] || { echo "$DEST/ScriptAI.app is another app; not replaced"; exit 1; }
+  [[ $ID == com.scriptai.app || $ID == my.*.scriptai ]] || { echo "$DEST/ScriptAI.app is another app; not replaced"; exit 1; }
   rm -rf "$DEST/ScriptAI.app"
 fi
 ditto "$APP" "$DEST/ScriptAI.app"

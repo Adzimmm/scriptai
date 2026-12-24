@@ -91,7 +91,7 @@ fn brain(dir: &Path, script: &str) -> Runner {
     r
 }
 
-const OLD: &str = "THE LAST LAMP\nwritten by\nAdzim\n\x0cINT. LIGHTHOUSE - NIGHT\n\nrain hammers the windows pak man pours oil into an old lantern\n\nAINA\nPak Man, is the big lamp dead?\n\nPAK MAN (without turning)\nNot yet. She's just tired.\n\nAINA puts down the toolbox. She looks up at the iron stairs spiraling to the top, where nothing has moved for three nights and nobody has said why.\n\nThe phone rings. ZUL\n\nKak, the boat is at six. Don't be late.\n\njetty dawn\n\nZUL\n(holding out the envelope)\nFrom the office.\n\nCUT TO:\n";
+const OLD: &str = "THE LAST LAMP\nwritten by\nSofia\n\x0cINT. LIGHTHOUSE - NIGHT\n\nrain hammers the windows pak man pours oil into an old lantern\n\nAINA\nPak Man, is the big lamp dead?\n\nPAK MAN (without turning)\nNot yet. She's just tired.\n\nAINA puts down the toolbox. She looks up at the iron stairs spiraling to the top, where nothing has moved for three nights and nobody has said why.\n\nThe phone rings. ZUL\n\nKak, the boat is at six. Don't be late.\n\njetty dawn\n\nZUL\n(holding out the envelope)\nFrom the office.\n\nCUT TO:\n";
 
 fn old(marks: bool) -> sa_text::Import {
     let mut i = import_text(OLD, SourceKind::Pdf);
@@ -154,7 +154,7 @@ fn info(o: &Out, dark: bool, n: &dyn Fn(&str) -> String) {
     let mut s = Session::from_template(Template::Episode);
     s.edit_side("x", |side| {
         side.title_page.title = LONG.into();
-        side.title_page.writer = "Adzim".into();
+        side.title_page.writer = "Sofia".into();
         side.title_page.episode = "Episode 4: The Letter".into();
         side.settings.private = true;
         side.settings.paper = sa_model::Paper::Letter;
@@ -227,7 +227,7 @@ fn settings(o: &Out, dark: bool, n: &dyn Fn(&str) -> String) {
     let runner = Runner { codex: Some("/none".into()), ..runner };
     let mut s = SettingsSheet::default();
     s.open = true;
-    let mut p = Prefs { writer: "Adzim".into(), ..Default::default() };
+    let mut p = Prefs { writer: "Sofia".into(), ..Default::default() };
     o.shot(&n("settings"), dark, BIG, vec![], |ui| {
         desk(ui);
         s.show(ui.ctx(), &mut p, &runner);

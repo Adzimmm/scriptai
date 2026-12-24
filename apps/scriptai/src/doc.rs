@@ -76,11 +76,11 @@ fn windows(c: u8) -> char {
     }
 }
 
-/// `~/Adzim/ScriptAI`, or `$SCRIPTAI_OUT` (tests).
+/// `~/Documents/ScriptAI`, or `$SCRIPTAI_OUT` (tests).
 pub fn folder() -> PathBuf {
     std::env::var_os("SCRIPTAI_OUT")
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join("Adzim/ScriptAI"))
+        .unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join("Documents/ScriptAI"))
 }
 
 /// The same name with a number when it is taken.

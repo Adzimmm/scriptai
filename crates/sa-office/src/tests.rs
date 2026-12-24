@@ -39,7 +39,7 @@ fn script() -> Project {
     let scene = p.paras[0].id;
     let shot = |content: &str| Shot { scene, content: content.into(), ..Shot::default() };
     p.side = Arc::new(Side {
-        title_page: TitlePage { title: "The Last Lamp".into(), writer: "Adzim".into(), ..TitlePage::default() },
+        title_page: TitlePage { title: "The Last Lamp".into(), writer: "Sofia".into(), ..TitlePage::default() },
         items: vec![
             item(201, TagCategory::Sound, "rain", "2, one spare"),
             item(202, TagCategory::Props, "unconfirmed", ""),
@@ -160,7 +160,7 @@ fn word_file_has_named_styles_numbers_and_every_word() {
     for q in &p.paras {
         assert!(text.contains(&esc(&q.shown())), "{}", q.text);
     }
-    assert!(text.starts_with("THE LAST LAMP\nwritten by\nAdzim\n"), "{text}");
+    assert!(text.starts_with("THE LAST LAMP\nwritten by\nSofia\n"), "{text}");
     assert!(text.contains("1INT. LIGHTHOUSE - NIGHT1") && text.contains("2EXT. JETTY - DAWN2"));
     assert!(doc.contains(r#"<w:r><w:rPr><w:b/><w:u w:val="single"/></w:rPr><w:t xml:space="preserve">Rain</w:t>"#));
     assert_eq!(doc.matches("<w:sectPr>").count(), 2);
